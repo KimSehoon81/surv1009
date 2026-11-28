@@ -97,7 +97,9 @@
       "fail": "Operation failed"
     },
     "tpLabel": "TP",
-    "opLabel": "OP"
+    "opLabel": "OP",
+    "chain": "Chain ×{n}  +{pct}%",
+    "dialogHq": "HQ radio"
   },
   "card": {
     "reject": {
@@ -211,7 +213,12 @@
       "capturedSub": "Healed · attack & speed up for {sec}s",
       "lost": "The hill was lost"
     },
-    "tpGain": "TP +{n}"
+    "tpGain": "TP +{n}",
+    "chain": "CHAIN ×{n}! Card damage +{pct}%",
+    "chainBroken": "Chain broken",
+    "desperate": "Last stand! Card damage +{pct}%",
+    "failTp": "Lesson learned — TP +{n}",
+    "echo": "Follow-up barrage!"
   },
   "prep": {
     "deckErr": {
@@ -350,7 +357,7 @@
     "reportFixed": "False report corrected"
   },
   "ending": {
-    "help": "Enter  skip · returns to menu at the end"
+    "help": "{ok}·click: next · returns to menu at the end"
   },
   "gallery": {
     "help": "Units {n} · arrows/wheel scroll · G guides"

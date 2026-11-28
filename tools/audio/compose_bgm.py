@@ -27,6 +27,8 @@ RHYTHMS = {
     'gallop': ['n . n n n . n n', 'n n n . n n n .', 'n . n n n n n .', 'n . n . n . n n'],
     'walk': ['n . . . n . n .', 'n . n . n . . .', 'n . . n n . n .', 'n . n . n n n .'],
     'epic': ['n . . . n . . .', 'n . . n n . . .', 'n . n . n . . .', 'n . . . n . n .'],
+    'boss': ['n n n . n n n n', 'n . n n n . n n', 'n n . n n n . n', 'n . n . n n n n'],
+    'hymn': ['n . . . n . . .', 'n . . . . . n .', 'n . n . n . . .', 'n . . . n . n .'],
 }
 ENDING = 'n . . . . . - -'
 BASS = {
@@ -35,6 +37,8 @@ BASS = {
     'gallop': lambda r, f, o: [r, '.', r, r, f, '.', f, f],
     'walk': lambda r, f, o: [r, '.', f, '.', o, '.', f, '.'],
     'epic': lambda r, f, o: [r, '.', '.', '.', f, '.', '.', '.'],
+    'boss': lambda r, f, o: [r, r, o, r, r, r, o, f],
+    'hymn': lambda r, f, o: [r, '.', '.', '.', '.', '.', f, '.'],
 }
 DRUMS = {
     'march': ('K H S H K H S H', 'K H S R K S R R'),
@@ -42,6 +46,8 @@ DRUMS = {
     'gallop': ('K H K K S H K K', 'K H K K S R R R'),
     'walk': ('K . H . S . H H', 'K . H . S S R R'),
     'epic': ('K . H . S . H .', 'K . S . R R R R'),
+    'boss': ('K H S H K K S H', 'K K S S K S R R'),
+    'hymn': ('K . . . . . . .', 'K . . . R R R R'),
 }
 
 # 코드: 음계 도수(0 = 으뜸). 16마디 진행 = A A' B A''
@@ -65,6 +71,24 @@ SONGS = [
          A=[0, 6, 5, 6], A2=[0, 6, 4, 0], B=[3, 4, 5, 4], note='C단조 — 평양 탈환, 무겁게 밀고 들어감'),
     dict(name='bgm_stage10', stage='S10', key='A', scale='minor', bpm=112, style='epic', duty=0.5, penta=True,
          A=[0, 5, 2, 6], A2=[0, 5, 6, 0], B=[3, 5, 6, 4], note='A단조 5음계 — 압록강의 겨울, 장엄하게'),
+]
+
+# 보스 곡(2026-11-28): 지역마다 다른 보스 음악. S1은 기존 bgm_boss. 화성단조·빠르게, 8분음표로 몰아붙이는 베이스
+BOSS_SONGS = [
+    dict(name='bgm_boss02', stage='S2', key='G', scale='harmonic', bpm=164, style='boss', duty=0.125, A=[0, 5, 3, 4], A2=[0, 5, 4, 0], B=[3, 0, 5, 4], note='G화성단조 — 호남 기갑 지휘관'),
+    dict(name='bgm_boss03', stage='S3', key='C', scale='harmonic', bpm=168, style='boss', duty=0.25, A=[0, 3, 4, 0], A2=[0, 3, 4, 0], B=[5, 3, 5, 4], note='C화성단조 — 대전 시가 요새'),
+    dict(name='bgm_boss04', stage='S4', key='A', scale='dorian', bpm=158, style='gallop', duty=0.125, A=[0, 6, 3, 4], A2=[0, 6, 4, 0], B=[3, 6, 0, 4], note='A도리아 — 산악 능선 사령부'),
+    dict(name='bgm_boss05', stage='S5', key='D', scale='harmonic', bpm=172, style='boss', duty=0.125, A=[0, 5, 6, 4], A2=[0, 5, 4, 0], B=[5, 3, 0, 4], note='D화성단조 — 해안 방어 사령관'),
+    dict(name='bgm_boss06', stage='S6', key='F#', scale='harmonic', bpm=166, style='boss', duty=0.25, A=[0, 3, 0, 4], A2=[0, 3, 4, 0], B=[5, 6, 3, 4], note='F#화성단조 — 서울 시가전 지휘부'),
+    dict(name='bgm_boss07', stage='S7', key='E', scale='harmonic', bpm=176, style='boss', duty=0.125, A=[0, 6, 5, 4], A2=[0, 6, 4, 0], B=[3, 4, 5, 4], note='E화성단조 — 38선 요새, 가장 빠르게'),
+    dict(name='bgm_boss08', stage='S8', key='B', scale='harmonic', bpm=162, style='gallop', duty=0.25, A=[0, 3, 5, 4], A2=[0, 3, 4, 0], B=[5, 3, 0, 4], note='B화성단조 — 청천강 도하 저지선'),
+    dict(name='bgm_boss09', stage='S9', key='D#', scale='harmonic', bpm=168, style='boss', duty=0.125, A=[0, 5, 3, 4], A2=[0, 5, 4, 0], B=[3, 0, 3, 4], note='D#화성단조 — 평양 방어 총사령관'),
+    dict(name='bgm_boss10', stage='S10', key='A', scale='harmonic', bpm=170, style='boss', duty=0.125, A=[0, 5, 2, 4], A2=[0, 5, 4, 0], B=[3, 5, 6, 4], note='A화성단조 — 마지막 결전'),
+]
+
+# 엔딩 곡: G장조 찬가(느리게, 노래하듯 이어지는 선율 + 아르페지오). 감동적인 남쪽의 승리 서사시 뒤에 흐름
+ENDING_SONGS = [
+    dict(name='bgm_ending', key='G', scale='major', bpm=72, style='hymn', duty=0.5, A=[0, 4, 5, 3], A2=[0, 4, 3, 0], B=[5, 3, 0, 4], note='G장조 찬가 — 엔딩'),
 ]
 
 
@@ -180,7 +204,7 @@ def compose(cfg: dict) -> dict:
         bass.append(' '.join(BASS[style](r, f, o)))
     beat, fill = DRUMS[style]
     drums = [fill if i % 4 == 3 else beat for i in range(16)]
-    if style == 'epic':
+    if style in ('epic', 'hymn'):
         # 아르페지오(삼각파, 높은 음역): 장엄한 겨울 분위기
         arp = []
         for deg in prog:
@@ -188,14 +212,15 @@ def compose(cfg: dict) -> dict:
             ns = [midi_name(k.midi(x, 3)) for x in (t[0], t[1], t[2])]
             arp.append(f'{ns[0]} {ns[1]} {ns[2]} {ns[1]} {ns[0]} {ns[1]} {ns[2]} {ns[1]}')
     melody = [
-        {'wave': 'square', 'duty': cfg['duty'], 'vol': 0.2, 'env': {'a': 0.004, 'd': 0.07, 's': 0.55, 'r': 0.04}, 'gate': 0.85 if style != 'epic' else 0.95,
-         'vibrato': [0.25, 5.5, 0.18], 'bars': lead},
+        {'wave': 'square', 'duty': cfg['duty'], 'vol': 0.2 if style != 'hymn' else 0.17, 'env': {'a': 0.004 if style != 'hymn' else 0.04, 'd': 0.07, 's': 0.55 if style != 'hymn' else 0.75, 'r': 0.04 if style != 'hymn' else 0.25},
+         'gate': 0.85 if style not in ('epic', 'hymn') else 0.97, 'vibrato': [0.25, 5.5, 0.18] if style != 'hymn' else [0.35, 5, 0.25], 'bars': lead},
         {'wave': 'square', 'duty': 0.5, 'vol': 0.08, 'env': {'a': 0.02, 'd': 0.2, 's': 0.5, 'r': 0.12}, 'gate': 0.95, 'bars': pad},
-        {'wave': 'triangle', 'vol': 0.42, 'env': {'a': 0.003, 'd': 0.05, 's': 0.8, 'r': 0.03}, 'gate': 0.8 if style != 'epic' else 0.95, 'bars': bass},
+        {'wave': 'triangle', 'vol': 0.42, 'env': {'a': 0.003, 'd': 0.05, 's': 0.8, 'r': 0.03}, 'gate': 0.8 if style not in ('epic', 'hymn') else 0.95, 'bars': bass},
     ]
-    if style == 'epic':
+    if style in ('epic', 'hymn'):
         melody.append({'wave': 'triangle', 'vol': 0.12, 'env': {'a': 0.002, 'd': 0.08, 's': 0.3, 'r': 0.05}, 'gate': 0.6, 'bars': arp})
-    return {'bpm': cfg['bpm'], 'steps': 8, 'vol': 1.35, 'melody': melody, 'drums': {'vol': 0.5 if style != 'epic' else 0.42, 'bars': drums}}
+    drum_vol = {'epic': 0.42, 'hymn': 0.3, 'boss': 0.55}.get(style, 0.5)
+    return {'bpm': cfg['bpm'], 'steps': 8, 'vol': 1.35, 'melody': melody, 'drums': {'vol': drum_vol, 'bars': drums}}
 
 
 def main() -> None:
@@ -210,6 +235,15 @@ def main() -> None:
         sfx['bgm']['tracks'].setdefault(cfg['name'], {'vol': 0.55, 'loopStart': 0, 'loopEnd': 0})
         stages['stages'][cfg['stage']]['bgm'] = cfg['name']
         print(f"{cfg['stage']} {cfg['name']}: {cfg['note']}")
+    for cfg in BOSS_SONGS:
+        music['songs'][cfg['name']] = compose(cfg)
+        sfx['bgm']['tracks'].setdefault(cfg['name'], {'vol': 0.6, 'loopStart': 0, 'loopEnd': 0})
+        stages['stages'][cfg['stage']]['bossBgm'] = cfg['name']
+        print(f"{cfg['stage']} {cfg['name']}: {cfg['note']}")
+    for cfg in ENDING_SONGS:
+        music['songs'][cfg['name']] = compose(cfg)
+        sfx['bgm']['tracks'].setdefault(cfg['name'], {'vol': 0.6, 'loopStart': 0, 'loopEnd': 0})
+        print(f"ending {cfg['name']}: {cfg['note']}")
     for path, data in ((mp, music), (sp, sfx), (tp, stages)):
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 

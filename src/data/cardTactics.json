@@ -1,0 +1,40 @@
+{
+  "$comment": "카드 전술(2026-11-28 사용자 요청: 카드가 약하다, 전략 요소). stageDamage=카드 피해 배율 = base + perStage×(지역−1) — 적 체력이 지역마다 +30%씩 느는 것을 따라감(1지역 ×1.6, 10지역 ×4.3). chain.bonus=연계 단계당 피해(연계 2 = +25%, 3 = +50%), desperation.bonus=배수진(체력이 lastDitch 아래) 카드 피해. shockwave=카드 작전이 성공할 때 주인공 둘레 충격파(공격력 배수 × 카드 배율, 조합은 combo 값). echo=연쇄 포격 업그레이드(cardEcho 확률)로 이어지는 추가 착탄. failTp는 업그레이드 능력치(failTp). 연계·배수진·연쇄 포격·실패 보급은 core/cardTactics + upgrades.json launchMs=카드가 손에서 날아가 전장에 닿기까지(실시간 아님, 전투 시계) — 충격파가 이때 터짐",
+  "stageDamage": {
+    "base": 1.6,
+    "perStage": 0.3
+  },
+  "chain": {
+    "bonus": 0.25
+  },
+  "desperation": {
+    "bonus": 0.6
+  },
+  "shockwave": {
+    "radius": 120,
+    "damage": 0.8,
+    "comboRadius": 180,
+    "comboDamage": 1.6
+  },
+  "echo": {
+    "count": 2,
+    "damage": 2.4,
+    "radius": 70,
+    "delayMs": 500,
+    "intervalMs": 220,
+    "fx": "explosion_l",
+    "fxScale": 0.7
+  },
+  "tagColors": {
+    "infantry": "#e8c070",
+    "artillery": "#ff8a40",
+    "armor": "#c0c8a0",
+    "air": "#7fd8ff",
+    "navy": "#5a9aff",
+    "intel": "#c8a0ff",
+    "engineer": "#ffd34d",
+    "medical": "#6fd06f",
+    "allied": "#f4ecd8"
+  },
+  "launchMs": 380
+}

@@ -13,9 +13,13 @@ describe('scaling (PRD §7.3)', () => {
 
   it('스테이지 10 레벨 10 경계값', () => {
     const s = enemyScale(10, 10);
-    expect(s.hp).toBeCloseTo((1 + HP * 9) * (1 + 0.06 * 9));
-    expect(s.attack).toBeCloseTo(1 + 0.25 * 9);
-    expect(s.density).toBeCloseTo(1 + DEN * 9);
+    // 10지역은 stageEase로 한 번 더 완화(2026-11-28)
+    const ease = (scaling as { stageEase: Record<string, { hp: number; attack: number; density: number }> }).stageEase['10'] ?? { hp: 1, attack: 1, density: 1 };
+    expect(s.hp).toBeCloseTo((1 + HP * 9) * (1 + 0.06 * 9) * ease.hp);
+    expect(s.attack).toBeCloseTo((1 + 0.25 * 9) * ease.attack);
+    expect(s.density).toBeCloseTo((1 + DEN * 9) * ease.density);
+    // 완화해도 9지역보다 약해지지는 않음(체력)
+    expect(s.hp).toBeGreaterThan(enemyScale(9, 10).hp * 0.9);
     expect(s.speed).toBe(1.2);
   });
 

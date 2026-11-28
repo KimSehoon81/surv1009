@@ -136,6 +136,8 @@ interface Run {
   player: TimelinePlayer;
   power: number;
   intercept: boolean;
+  /** 피해에만 곱하는 배율 */
+  dmgMul: number;
 }
 
 /** 시간에 따라 움직이는 연출 물체. update가 false면 끝(destroy 호출) */
@@ -197,24 +199,25 @@ export class TimelineSystem {
   }
 
   /** 타임라인 시작. power는 피해·회복 배수(조합 위력 능력치) */
-  play(id: string, power = 1, aim: Point = this.aimPoint(), depth = 0): boolean {
+  play(id: string, power = 1, aim: Point = this.aimPoint(), depth = 0, dmgMul = 1): boolean {
     const def = TIMELINES[id];
     if (!def) return false;
     const p = this.d.player;
     const events = expandTimeline(def, { aim, player: { x: p.x, y: p.y }, minFanDist: AIM.minFanDist }, () => this.d.rng.next());
-    const run = { id, player: new TimelinePlayer(events, this.d.clock.timeMs), power, intercept: def.intercept === true };
+    const run = { id, player: new TimelinePlayer(events, this.d.clock.timeMs), power, intercept: def.intercept === true, dmgMul };
     this.runs.push(run);
     this.fireDue(run, this.d.clock.timeMs);
     // with 순환(A→B→A)이 있어도 두 단계까지만
-    if (depth < 2) for (const other of def.with ?? []) if (other !== id) this.play(other, power, aim, depth + 1);
+    if (depth < 2) for (const other of def.with ?? []) if (other !== id) this.play(other, power, aim, depth + 1, dmgMul);
     return true;
   }
 
   private fireDue(run: Run, now: number): void {
-    for (const ev of run.player.due(now)) this.fire(ev, run.power, run.id, run.intercept);
+    for (const ev of run.player.due(now)) this.fire(ev, run.power, run.id, run.intercept, run.dmgMul);
   }
 
-  private fire(ev: FiredEvent, power: number, from?: string, intercept = false): void {
+  /** dmgMul = 피해에만 곱하는 배율(카드 조합: 지역·연계·배수진). 회복 등은 power만 */
+  private fire(ev: FiredEvent, power: number, from?: string, intercept = false, dmgMul = 1): void {
     const d = this.d;
     if (ev.cue === MARKER_CUE) {
       d.effects.marker(ev, ev.radius || 40, ev.durationMs, CUES[ev.for ?? '']?.whistle === true);
@@ -223,7 +226,7 @@ export class TimelineSystem {
     const c = CUES[ev.cue];
     if (!c) return;
     const now = d.clock.timeMs;
-    const dmg = ev.damage * power;
+    const dmg = ev.damage * power * dmgMul;
     const plain = dmg > 0 && !CARRIERS.some((k) => c[k] !== undefined);
     // 요격 단계(E23 방공포병): 항공 타임라인의 피해 이벤트 일부가 공중에서 터짐 — 피해 감소, 지상 연출 대신 공중 폭발
     if (intercept && plain && d.interceptActive?.() && d.rng.next() < INTERCEPT.chance) {

@@ -1,5 +1,5 @@
 {
-  "$comment": "스테이지 정의(PRD §3 타임라인·§7.1·§5.4). 공통 스키마: floor=floor.json 키, maxAlive=동시 적 상한, phases=[{from,to(null=끝까지),spawns:[{enemy,perSec}]}](시각은 전투 시계 초), pacing=스폰 밀도 배율 구간(대군집 ×1.8 90초 → 숨 고르기 ×0.5 20초, label이 있으면 HUD 예고), elites=[{at,enemy,warnSec}](등장 warnSec초 전 예고), boss={enemy,trigger:{level,time},warnSec,spawnMult}(Lv 도달 또는 time 중 먼저, warnSec초 경고 뒤 등장, 보스전 동안 일반 스폰 ×spawnMult), disruptions=[{type,category(a=카드를 가림),firstAt,intervalSec,durationSec,warnSec,minEnemiesOnScreen,priority,source}]. rules: 새 요소(적 첫 등장·엘리트·방해·NPC)는 newElementGapSec초에 1개 이하(테스트로 검사), 방해 동시 최대 maxDisruptions·카드 가림 maxCardObscuring. S1 시각: 1:30 척후병, 2:30 박격포병, 4:00 T-34, 5:00 첫 포연, 6:00·10:00 NPC(종군기자 → 군의관), 7:30 숨 고르기, 8~12분 대군집 2회, Lv10 또는 13:00 보스 npcs=이 스테이지에 나오는 NPC 순서(npcAt 시각마다 차례로) bgm·bossBgm=sfx.json bgm.tracks 이름(파일이 없으면 무음) S2 호남 수복(D27): 점령부대·저격수(통신 노이즈 방해원)·기관총반, 엘리트 SU-76, 보스 호남 점령사단장. S3 대전 탈환: 공병(지뢰 지대)·전령 오토바이·대전차포병, 엘리트 T-34/85, 보스 포병연대장. 환경 방해는 적이 건다(S2 저격수 노이즈·S3 공병 지뢰)라 disruptions 표는 비움. 스폰은 S1과 같은 시간 틀, 스테이지 배율(§7.3 core/scaling)이 체력·공격·밀도를 올림. S4 산악 능선(D28): 침투병(은신)·수류탄병·화염방사병, 엘리트 산악포 진지(고정), 환경 방해 뒤집힌 카드(스테이지 일정). S5 인천 상륙 후 북진: 돌격대(무리)·박격포 분대·방공포병(5:00부터, 등장 중 적 방공망 — 방해원이 거는 환경 방해), 엘리트 자주포 대대. S4부터 적 이동 ×1.1(scaling.json speedBands). S6 서울 수복(D32): 장애물 있는 첫 전장(floor S6 obstacles), 저격수·정치보위요원이 통신 노이즈 + 스테이지 포연(7:00부터) 복합 — 카드 가림은 동시 1개라 우선순위로 번갈아, 엘리트 중전차 대대, 보스 서울방어사령관. S7 38선 돌파(D33): 중공군 첫 등장, bursts=[{at,enemy,count,arcDeg,warnSec,label}] 대규모 군집(동시 상한 maxAlive 우선, 남은 수는 대기열), 보급선 차단은 척후병이 거는 방해. S8 청천강 전선(D34): 저격 분대(무리)·대전차 공격조·MiG-15(공중, 5:00부터), 엘리트 로켓포대, 환경 방해 악천후(7:00부터 3분마다 60초). S9 평양 탈환(D35): 근위병(무리)·특수부대원(대시)·대공 기관포(5:00부터 → 적 방공망), 엘리트 중전차 근위연대 = 포위망(스폰 +50% 사방·이동 −10%, 처치하면 해제), 보스 평양 방어 총사령관. S10 압록강 진격(D36, 최종): environment=상시 환경(혹한), disruptionPolicy=방해 겹침 결정 기록. 동계 정예보병(빙판 가속)·산악 정예(연사)·MiG 편대, 엘리트 기갑·로켓 합동 대대, 최종 보스 북방 연합 총사령관. spawnScale=스폰 표 전체 배율(D39 밸런스 1차: sim:balance의 'S1 대비 비율'이 S2 1.1 → S10 0.85로 완만히 어려워지게, docs/BALANCE.md). earlyDensity={untilSec,mult}=첫 untilSec초 스폰 밀도 ×mult(게임 테스트: S1 첫 4분 화면 적 3~16체로 한산함 → S1 1.5·S2 1.3·S3 1.15, 뒤 스테이지는 이미 붐벼 그대로). earlyDensity.only(단순성 점검)=초반 밀도는 이 적(돌격형 졸개)에만 곱함 — 박격포·저격 같은 원거리 위협까지 늘리면 입문 구간이 갑자기 아파짐(S1 봇 3~5분 박격포 16회 피격). rules.rush(2026-11-14, 초반 사건 밀도): 모든 지역에 firstSec부터 everySec마다 untilSec까지 '돌격대'(그 구간의 기본 적 base + grow×회차 체가 한 방향 arcDeg 원호에서, warnSec 전 방향 예고). 엘리트·기존 군집과 avoidSec 안이거나 대군집 구간·보스 임박이면 건너뜀. clearSec 안에 전부 격퇴하면 자석 + TP rewardTp. rules.overLevel(2026-11-15): 플레이어 레벨이 from을 넘는 1레벨마다 보스의 공격 사이 쉬는 시간(대기·회복)이 bossAttackRatePerLevel만큼 빨리 지나감(최대 bossAttackRateMax배). 예고·충전·판정 시간은 그대로라 피할 틈은 같고 공격이 잦아질 뿐.",
+  "$comment": "스테이지 정의(PRD §3 타임라인·§7.1·§5.4). 공통 스키마: floor=floor.json 키, maxAlive=동시 적 상한, phases=[{from,to(null=끝까지),spawns:[{enemy,perSec}]}](시각은 전투 시계 초), pacing=스폰 밀도 배율 구간(대군집 ×1.8 90초 → 숨 고르기 ×0.5 20초, label이 있으면 HUD 예고), elites=[{at,enemy,warnSec}](등장 warnSec초 전 예고), boss={enemy,trigger:{level,time},warnSec,spawnMult}(Lv 도달 또는 time 중 먼저, warnSec초 경고 뒤 등장, 보스전 동안 일반 스폰 ×spawnMult), disruptions=[{type,category(a=카드를 가림),firstAt,intervalSec,durationSec,warnSec,minEnemiesOnScreen,priority,source}]. rules: 새 요소(적 첫 등장·엘리트·방해·NPC)는 newElementGapSec초에 1개 이하(테스트로 검사), 방해 동시 최대 maxDisruptions·카드 가림 maxCardObscuring. S1 시각: 1:30 척후병, 2:30 박격포병, 4:00 T-34, 5:00 첫 포연, 6:00·10:00 NPC(종군기자 → 군의관), 7:30 숨 고르기, 8~12분 대군집 2회, Lv10 또는 13:00 보스 npcs=이 스테이지에 나오는 NPC 순서(npcAt 시각마다 차례로) bgm·bossBgm=sfx.json bgm.tracks 이름(파일이 없으면 무음) S2 호남 수복(D27): 점령부대·저격수(통신 노이즈 방해원)·기관총반, 엘리트 SU-76, 보스 호남 점령사단장. S3 대전 탈환: 공병(지뢰 지대)·전령 오토바이·대전차포병, 엘리트 T-34/85, 보스 포병연대장. 환경 방해는 적이 건다(S2 저격수 노이즈·S3 공병 지뢰)라 disruptions 표는 비움. 스폰은 S1과 같은 시간 틀, 스테이지 배율(§7.3 core/scaling)이 체력·공격·밀도를 올림. S4 산악 능선(D28): 침투병(은신)·수류탄병·화염방사병, 엘리트 산악포 진지(고정), 환경 방해 뒤집힌 카드(스테이지 일정). S5 인천 상륙 후 북진: 돌격대(무리)·박격포 분대·방공포병(5:00부터, 등장 중 적 방공망 — 방해원이 거는 환경 방해), 엘리트 자주포 대대. S4부터 적 이동 ×1.1(scaling.json speedBands). S6 서울 수복(D32): 장애물 있는 첫 전장(floor S6 obstacles), 저격수·정치보위요원이 통신 노이즈 + 스테이지 포연(7:00부터) 복합 — 카드 가림은 동시 1개라 우선순위로 번갈아, 엘리트 중전차 대대, 보스 서울방어사령관. S7 38선 돌파(D33): 중공군 첫 등장, bursts=[{at,enemy,count,arcDeg,warnSec,label}] 대규모 군집(동시 상한 maxAlive 우선, 남은 수는 대기열), 보급선 차단은 척후병이 거는 방해. S8 청천강 전선(D34): 저격 분대(무리)·대전차 공격조·MiG-15(공중, 5:00부터), 엘리트 로켓포대, 환경 방해 악천후(7:00부터 3분마다 60초). S9 평양 탈환(D35): 근위병(무리)·특수부대원(대시)·대공 기관포(5:00부터 → 적 방공망), 엘리트 중전차 근위연대 = 포위망(스폰 +50% 사방·이동 −10%, 처치하면 해제), 보스 평양 방어 총사령관. S10 압록강 진격(D36, 최종): environment=상시 환경(혹한), disruptionPolicy=방해 겹침 결정 기록. 동계 정예보병(빙판 가속)·산악 정예(연사)·MiG 편대, 엘리트 기갑·로켓 합동 대대, 최종 보스 북방 연합 총사령관. spawnScale=스폰 표 전체 배율(D39 밸런스 1차: sim:balance의 'S1 대비 비율'이 S2 1.1 → S10 0.85로 완만히 어려워지게, docs/BALANCE.md). earlyDensity={untilSec,mult}=첫 untilSec초 스폰 밀도 ×mult(게임 테스트: S1 첫 4분 화면 적 3~16체로 한산함 → S1 1.5·S2 1.3·S3 1.15, 뒤 스테이지는 이미 붐벼 그대로). earlyDensity.only(단순성 점검)=초반 밀도는 이 적(돌격형 졸개)에만 곱함 — 박격포·저격 같은 원거리 위협까지 늘리면 입문 구간이 갑자기 아파짐(S1 봇 3~5분 박격포 16회 피격). rules.rush(2026-11-14, 초반 사건 밀도): 모든 지역에 firstSec부터 everySec마다 untilSec까지 '돌격대'(그 구간의 기본 적 base + grow×회차 체가 한 방향 arcDeg 원호에서, warnSec 전 방향 예고). 엘리트·기존 군집과 avoidSec 안이거나 대군집 구간·보스 임박이면 건너뜀. clearSec 안에 전부 격퇴하면 자석 + TP rewardTp. rules.overLevel(2026-11-15): 플레이어 레벨이 from을 넘는 1레벨마다 보스의 공격 사이 쉬는 시간(대기·회복)이 bossAttackRatePerLevel만큼 빨리 지나감(최대 bossAttackRateMax배). 예고·충전·판정 시간은 그대로라 피할 틈은 같고 공격이 잦아질 뿐. bossLines(2026-11-28, 사용자: 보스 장면에 대사)=보스 등장 때 intro(보스, 차례로) → reply(아군 본부 무전), 체력 절반에 half, 쓰러질 때 defeat. 실존 인물 없음(가상의 지휘관), 잔혹한 표현 없음(PRD §1)",
   "rules": {
     "newElementGapSec": 60,
     "maxDisruptions": 2,
@@ -215,6 +215,15 @@
           "E01",
           "E02"
         ]
+      },
+      "bossLines": {
+        "intro": [
+          "강을 건너라! 이 방어선만 무너뜨리면 남쪽 끝이다!",
+          "부교를 더 놓아라. 밤이 오기 전에 저 고지를 넘는다!"
+        ],
+        "reply": "저 지휘관만 막으면 낙동강 전선은 버틴다. 물러서지 마라!",
+        "half": "어째서… 저 고지가 아직도 버티고 있단 말인가!",
+        "defeat": "도하… 실패다… 전군, 강 건너로 물러나라…"
       }
     },
     "S2": {
@@ -412,7 +421,7 @@
         "N01"
       ],
       "bgm": "bgm_stage02",
-      "bossBgm": "bgm_boss",
+      "bossBgm": "bgm_boss02",
       "spawnScale": 1.3,
       "earlyDensity": {
         "untilSec": 240,
@@ -421,6 +430,15 @@
           "E01",
           "E06"
         ]
+      },
+      "bossLines": {
+        "intro": [
+          "호남은 이미 우리 것이다. 반격 따위는 들판에서 멈춘다.",
+          "전차를 앞세워라! 한 걸음도 내주지 마라!"
+        ],
+        "reply": "들판을 되찾을 때다. 사단장의 지휘부를 끊어라!",
+        "half": "보급선이 끊겼다고? 이 들판이 이렇게 넓었던가…",
+        "defeat": "호남을… 지키지 못했다…"
       }
     },
     "S3": {
@@ -630,7 +648,7 @@
         "N04"
       ],
       "bgm": "bgm_stage03",
-      "bossBgm": "bgm_boss",
+      "bossBgm": "bgm_boss03",
       "spawnScale": 1.3,
       "earlyDensity": {
         "untilSec": 240,
@@ -639,6 +657,15 @@
           "E01",
           "E06"
         ]
+      },
+      "bossLines": {
+        "intro": [
+          "포대 전원, 좌표를 맞춰라. 이 도시는 불바다가 되어도 내주지 않는다!",
+          "포탄은 충분하다. 저들의 발걸음이 먼저 멈출 것이다."
+        ],
+        "reply": "포격 사이 틈을 노려라. 포병연대장만 잡으면 대전이 열린다!",
+        "half": "포성이… 줄어든다… 관측반은 무엇을 하고 있나!",
+        "defeat": "포대가 침묵했다… 대전은… 넘겨준다…"
       }
     },
     "S4": {
@@ -856,8 +883,17 @@
         "N03"
       ],
       "bgm": "bgm_stage04",
-      "bossBgm": "bgm_boss",
-      "spawnScale": 1.15
+      "bossBgm": "bgm_boss04",
+      "spawnScale": 1.15,
+      "bossLines": {
+        "intro": [
+          "이 능선은 하늘이 내린 요새다. 올라오는 자는 모두 굴러떨어질 것이다.",
+          "안개 속에 숨어라. 저들은 산을 모른다!"
+        ],
+        "reply": "능선을 하나씩 넘어라. 사령관은 꼭대기에 있다!",
+        "half": "산을… 이렇게 빨리 오른단 말인가…",
+        "defeat": "능선이… 무너졌다… 강원은 끝났다…"
+      }
     },
     "S5": {
       "name": "인천 상륙 후 북진",
@@ -1066,8 +1102,17 @@
         "N03"
       ],
       "bgm": "bgm_stage05",
-      "bossBgm": "bgm_boss",
-      "spawnScale": 1.0
+      "bossBgm": "bgm_boss05",
+      "spawnScale": 1.0,
+      "bossLines": {
+        "intro": [
+          "상륙했다고 기뻐하긴 이르다. 서울로 가는 길은 내가 막는다!",
+          "해안포가 침묵해도 군단은 아직 살아 있다!"
+        ],
+        "reply": "상륙은 성공했다. 이제 북진이다 — 군단장을 돌파하라!",
+        "half": "바다에서도, 땅에서도… 끝도 없이 밀려온다…",
+        "defeat": "서울로 가는 문이… 열려 버렸다…"
+      }
     },
     "S6": {
       "name": "서울 수복",
@@ -1288,8 +1333,17 @@
         "N06"
       ],
       "bgm": "bgm_stage06",
-      "bossBgm": "bgm_boss",
-      "spawnScale": 0.9
+      "bossBgm": "bgm_boss06",
+      "spawnScale": 0.9,
+      "bossLines": {
+        "intro": [
+          "골목 하나, 집 한 채마다 바리케이드다. 이 도시는 쉽게 내주지 않는다!",
+          "서울을 되찾으려면 이 사령부를 넘어야 할 것이다."
+        ],
+        "reply": "서울이 기다린다. 사령부만 무너뜨리면 다시 깃발을 올릴 수 있다!",
+        "half": "바리케이드가… 하나씩 무너진다…",
+        "defeat": "서울은… 다시 저들의 것이 되었다…"
+      }
     },
     "S7": {
       "name": "38선 돌파",
@@ -1512,8 +1566,17 @@
         "N07"
       ],
       "bgm": "bgm_stage07",
-      "bossBgm": "bgm_boss",
-      "spawnScale": 1.05
+      "bossBgm": "bgm_boss07",
+      "spawnScale": 1.05,
+      "bossLines": {
+        "intro": [
+          "38선 너머는 우리의 땅이다. 한 발짝도 들이지 마라!",
+          "지원 사단이 도착했다. 이제 밀어낼 차례다!"
+        ],
+        "reply": "38선을 넘는다. 오늘 우리는 멈추지 않는다!",
+        "half": "지원군이 왔는데도… 밀린다고?",
+        "defeat": "선이… 무너졌다. 북으로… 물러난다…"
+      }
     },
     "S8": {
       "name": "청천강 전선",
@@ -1734,8 +1797,17 @@
         "N03"
       ],
       "bgm": "bgm_stage08",
-      "bossBgm": "bgm_boss",
-      "spawnScale": 0.9
+      "bossBgm": "bgm_boss08",
+      "spawnScale": 0.9,
+      "bossLines": {
+        "intro": [
+          "청천강은 넘을 수 없다. 강물이 너희의 마지막 길이 될 것이다.",
+          "다리를 모두 끊어라. 강가에서 막는다!"
+        ],
+        "reply": "강은 건널 수 있다. 공병이 길을 냈다 — 군단장을 쓰러뜨려라!",
+        "half": "다리를 끊었는데도… 어떻게 건너온 것인가…",
+        "defeat": "강이… 저들을 막지 못했다…"
+      }
     },
     "S9": {
       "name": "평양 탈환",
@@ -1944,8 +2016,17 @@
         "N07"
       ],
       "bgm": "bgm_stage09",
-      "bossBgm": "bgm_boss",
-      "spawnScale": 0.85
+      "bossBgm": "bgm_boss09",
+      "spawnScale": 0.85,
+      "bossLines": {
+        "intro": [
+          "여기는 평양이다. 이 도시만은 결코 내주지 않는다!",
+          "마지막 방어선이다. 모든 부대는 자리를 지켜라!"
+        ],
+        "reply": "평양이 눈앞이다. 총사령관만 꺾으면 북쪽 길이 열린다!",
+        "half": "이 도시가… 함락된다고? 있을 수 없다…",
+        "defeat": "평양이… 떨어졌다…"
+      }
     },
     "S10": {
       "name": "압록강 진격",
@@ -2145,8 +2226,8 @@
           "type": "blizzard",
           "category": "a",
           "firstAt": 420,
-          "intervalSec": 180,
-          "durationSec": 40,
+          "intervalSec": 220,
+          "durationSec": 25,
           "warnSec": 10,
           "minEnemiesOnScreen": 10,
           "priority": 2,
@@ -2173,8 +2254,17 @@
         "N08"
       ],
       "bgm": "bgm_stage10",
-      "bossBgm": "bgm_boss",
-      "spawnScale": 0.6
+      "bossBgm": "bgm_boss10",
+      "spawnScale": 0.6,
+      "bossLines": {
+        "intro": [
+          "여기가 끝이다. 강 너머의 바람이 너희를 얼려 버릴 것이다!",
+          "모든 군을 모아라. 이 겨울이 우리의 편이다!"
+        ],
+        "reply": "저 강이 압록강이다. 마지막 결전이다 — 모두 끝까지 함께 간다!",
+        "half": "눈보라도… 저들을 멈추지 못한단 말인가…",
+        "defeat": "압록강에… 저들의 발걸음이 닿았다…"
+      }
     }
   }
 }

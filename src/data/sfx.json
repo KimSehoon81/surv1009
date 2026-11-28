@@ -1747,6 +1747,56 @@
         "vol": 0.55,
         "loopStart": 0,
         "loopEnd": 0
+      },
+      "bgm_boss02": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss03": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss04": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss05": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss06": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss07": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss08": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss09": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss10": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_ending": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
       }
     }
   },

@@ -338,6 +338,105 @@
           "fmt": "int"
         }
       ]
+    },
+    {
+      "id": "card_power",
+      "kind": "card",
+      "name": "작전 화력",
+      "icon": "icon_upgrade_attack",
+      "desc": "카드 작전 피해 +{0}%",
+      "maxLevel": 5,
+      "weight": 7,
+      "target": "player",
+      "mods": [
+        {
+          "stat": "cardDamage",
+          "op": "add",
+          "value": 0.2,
+          "fmt": "pct"
+        }
+      ]
+    },
+    {
+      "id": "chain_drill",
+      "kind": "card",
+      "name": "연계 훈련",
+      "icon": "icon_upgrade_attack_speed",
+      "desc": "연계 최대 +{0}단계, 연계 단계당 피해 +{1}% (같은 병과 카드로 이어 성공)",
+      "maxLevel": 2,
+      "weight": 5,
+      "target": "player",
+      "scales": false,
+      "mods": [
+        {
+          "stat": "chainMax",
+          "op": "add",
+          "value": 1,
+          "fmt": "int"
+        },
+        {
+          "stat": "chainBonus",
+          "op": "add",
+          "value": 0.1,
+          "fmt": "pct"
+        }
+      ]
+    },
+    {
+      "id": "last_ditch",
+      "kind": "card",
+      "name": "배수진",
+      "icon": "icon_upgrade_defense",
+      "desc": "체력 50% 아래면 카드 피해 +60% (기본은 30% 아래)",
+      "maxLevel": 1,
+      "weight": 4,
+      "target": "player",
+      "scales": false,
+      "mods": [
+        {
+          "stat": "lastDitch",
+          "op": "add",
+          "value": 0.2,
+          "fmt": "pct"
+        }
+      ]
+    },
+    {
+      "id": "card_echo",
+      "kind": "card",
+      "name": "연쇄 포격",
+      "icon": "icon_upgrade_weapon_grenade",
+      "desc": "카드 작전이 성공하면 {0}% 확률로 포탄 2발이 뒤따름",
+      "maxLevel": 3,
+      "weight": 5,
+      "target": "player",
+      "mods": [
+        {
+          "stat": "cardEcho",
+          "op": "add",
+          "value": 0.3,
+          "fmt": "pct"
+        }
+      ]
+    },
+    {
+      "id": "fail_supply",
+      "kind": "card",
+      "name": "실패도 경험",
+      "icon": "icon_upgrade_luck",
+      "desc": "작전이 실패하면 스킬 게이지 +{0}",
+      "maxLevel": 2,
+      "weight": 5,
+      "target": "player",
+      "scales": false,
+      "mods": [
+        {
+          "stat": "failTp",
+          "op": "add",
+          "value": 12,
+          "fmt": "int"
+        }
+      ]
     }
   ],
   "fallbacks": [

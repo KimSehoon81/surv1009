@@ -1,5 +1,5 @@
 {
-  "$comment": "난이도 스케일링(PRD §7.3). threatPerLevel은 뉴게임+ 위협 등급(D38)용 자리, 지금은 0단계만 사용 threat(D38 위협 등급, 뉴게임+마다 +1, 최대 max): 적 체력·공격 ×(1 + threatPerLevel×등급)(단일 배율, 밀도는 그대로), 전공 보상 ×(1 + rewardPerLevel×등급). PRD 밖 수치.",
+  "$comment": "난이도 스케일링(PRD §7.3). threatPerLevel은 뉴게임+ 위협 등급(D38)용 자리, 지금은 0단계만 사용 threat(D38 위협 등급, 뉴게임+마다 +1, 최대 max): 적 체력·공격 ×(1 + threatPerLevel×등급)(단일 배율, 밀도는 그대로), 전공 보상 ×(1 + rewardPerLevel×등급). PRD 밖 수치. stageEase(2026-11-28 사용자: 마지막 판이 너무 어렵다)=지역별로 위 배율에 한 번 더 곱함(체력·공격·밀도). 10지역은 혹한·눈보라·동계 정예병이 겹쳐 같은 공식이면 너무 버거움",
   "hpPerStage": 0.3,
   "hpPerLevel": 0.06,
   "attackPerStage": 0.25,
@@ -25,5 +25,17 @@
   "threat": {
     "max": 10,
     "rewardPerLevel": 0.2
+  },
+  "stageEase": {
+    "9": {
+      "hp": 0.9,
+      "attack": 0.9,
+      "density": 0.95
+    },
+    "10": {
+      "hp": 0.75,
+      "attack": 0.8,
+      "density": 0.85
+    }
   }
 }

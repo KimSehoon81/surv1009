@@ -97,7 +97,9 @@
       "fail": "작전 실패"
     },
     "tpLabel": "스킬",
-    "opLabel": "인장 조각"
+    "opLabel": "인장 조각",
+    "chain": "연계 ×{n}  +{pct}%",
+    "dialogHq": "본부 무전"
   },
   "card": {
     "reject": {
@@ -211,7 +213,12 @@
       "capturedSub": "체력 회복 · {sec}초간 공격력·이동 속도 상승",
       "lost": "고지를 놓쳤다"
     },
-    "tpGain": "스킬 게이지 +{n}"
+    "tpGain": "스킬 게이지 +{n}",
+    "chain": "연계 ×{n}! 카드 피해 +{pct}%",
+    "chainBroken": "연계 끊김",
+    "desperate": "배수진! 카드 피해 +{pct}%",
+    "failTp": "실패도 경험 — 스킬 게이지 +{n}",
+    "echo": "연쇄 포격!"
   },
   "prep": {
     "deckErr": {
@@ -350,7 +357,7 @@
     "reportFixed": "오보 정정"
   },
   "ending": {
-    "help": "Enter  넘기기 · 끝나면 메뉴로"
+    "help": "{ok}·클릭: 다음 · 끝나면 메뉴로"
   },
   "gallery": {
     "help": "유닛 {n} · 방향키/휠 스크롤 · G 기준선"

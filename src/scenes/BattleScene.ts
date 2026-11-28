@@ -86,6 +86,8 @@ import enemyData from '../data/enemies.json';
 import { manifest, type SheetSpec } from '../assets/manifest';
 import { battleUnitIds, finishUnits, prepareUnits } from '../systems/unitAssets';
 import { OutpostSystem } from '../systems/outposts';
+import cardTactics from '../data/cardTactics.json';
+import { cardDamageMul, emptyChain, stepChain, type CardTacticsCfg, type ChainState } from '../core/cardTactics';
 import { resolveLethal } from '../core/lastStand';
 import { uiText } from '../ui/text';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from '../config/display';
@@ -116,6 +118,8 @@ const DEBUG_SETS: [string, number][][] = [
   [['E46', 6], ['E47', 2], ['E48', 2], ['E49', 1]],
 ];
 const TP = skillsData.tp;
+const TACTICS = cardTactics as unknown as CardTacticsCfg & typeof cardTactics;
+const TACTICS_ECHO = cardTactics.echo;
 const ACH = achievementsData.achievements as AchievementDef[];
 /** 마지막 지역(엔딩): 작전지도 순서의 끝 */
 const FINAL_STAGE = mapData.nodes[mapData.nodes.length - 1]?.id ?? 'S10';
@@ -214,6 +218,10 @@ export class BattleScene extends Phaser.Scene {
   effects!: EffectRunner;
   support!: SupportSystem;
   outposts!: OutpostSystem;
+  /** 카드 연계(같은 병과로 이어 성공, core/cardTactics) */
+  chain: ChainState = emptyChain();
+  private bossHalfSaid = false;
+  private shockAt = -1;
   /** 구사일생을 쓴 횟수(판마다, combat.json lastStand) */
   lastStandUsed = 0;
   private heartAt = 0;
@@ -443,6 +451,7 @@ export class BattleScene extends Phaser.Scene {
         // 걷어낼 방해·디버프·오보가 없으면 통신 복구는 아껴 둠(Space 두 번이 헛카드를 내지 않게)
         holdCards: () => (battle.effects?.canClearDisruption() ? [] : CARD_DATA.rules.holdWithoutDisruption ?? []),
         onResult: (success, judged) => {
+          battle.onCardTactics(success, judged?.cards ?? []);
           battle.onJudged(success, judged);
           battle.feel.hit(success ? 'card_success' : 'card_fail', battle.player.x, battle.player.y - combat.bodyOffsetY, { groundY: battle.player.y });
           battle.events.emit('op:result', { success, combo: judged?.combo ?? null, card: judged?.cards[0]?.id ?? null });
@@ -607,6 +616,9 @@ export class BattleScene extends Phaser.Scene {
     });
     this.lastStandUsed = 0;
     this.heartAt = 0;
+    this.chain = emptyChain();
+    this.shockAt = -1;
+    this.bossHalfSaid = false;
     this.mines = new MineSystem(this, combat.mineCap);
     this.hazards = new HazardSystem(this);
     // 장애물(서울 시가전 등 floor.json obstacles) + 적이 세우는 바리케이드
@@ -1058,7 +1070,7 @@ export class BattleScene extends Phaser.Scene {
       this.disruptionInteractions(cards.map((c) => CARD_DATA.cards[c.id]?.tag ?? ''));
     }
     if (ev.type === 'cardEffect') this.runCard(ev.card.id, this.cardPower([ev.card]));
-    else if (ev.type === 'minusTriggered') this.runCard(ev.card.id, ev.mult);
+    else if (ev.type === 'minusTriggered') this.runCard(ev.card.id, ev.mult, false);
     else if (ev.type === 'lost') {
       const tag = CARD_DATA.cards[ev.card.id]?.tag ?? '';
       const r = RESIDUE[tag];
@@ -1070,7 +1082,7 @@ export class BattleScene extends Phaser.Scene {
       this.effects.schedule(s.comboDelayMs, () => {
         // 위력: 조합 배율 × 아군 공격(A20) × 태그 강화(A23 해군)
         const pow = s.comboPower * s.allyPower * this.cardPower(ev.cards);
-        if (this.timelines.play(ev.combo, pow)) return;
+        if (this.timelines.play(ev.combo, pow, undefined, 0, this.cardDmg().mul)) return;
         const power = cardsData.comboFallbackPower * pow;
         for (const c of ev.cards) if (CARD_DATA.cards[c.id]?.tag !== 'minus') this.runCard(c.id, power);
       });
@@ -1104,9 +1116,72 @@ export class BattleScene extends Phaser.Scene {
     return 1 + Math.max(0, ...cards.map((c) => cp[CARD_DATA.cards[c.id]?.tag ?? ''] ?? 0));
   }
 
-  private runCard(id: string, power: number): void {
+  /** 카드 효과 실행. boost면 카드 피해 배율(지역·연계·배수진)을 실은 실행기로(마이너스 카드는 그대로) */
+  private runCard(id: string, power: number, boost = true): void {
     const def = CARD_DATA.cards[id];
-    if (def) runEffect(def.effect, this.effects, def.params, power);
+    if (!def) return;
+    runEffect(def.effect, boost ? this.cardFx() : this.effects, def.params, power);
+  }
+
+  /** 지금 카드 피해 배율과 내역 */
+  cardDmg(): { mul: number; chainBonus: number; desperate: boolean } {
+    const s = this.player.stats;
+    return cardDamageMul(
+      { stage: stageNumber(this.payload.stage), chain: this.chain.count, hpRatio: this.player.hp / this.player.maxHp, cardDamage: s.cardDamage ?? 1, chainBonus: s.chainBonus ?? 0, lastDitch: s.lastDitch ?? 0.3 },
+      TACTICS,
+    );
+  }
+
+  /** 카드 피해 배율을 실은 효과 실행기(지연 폭발도 같은 배율을 들고 감) */
+  private cardFx(): EffectRunner {
+    return Object.create(this.effects, { dmgMul: { value: this.cardDmg().mul } }) as EffectRunner;
+  }
+
+  /**
+   * 카드 전술(판정 직후, 효과보다 먼저): 연계 갱신·알림, 실패 보급, 성공하면 작전 충격파·연쇄 포격·카드 발사 연출.
+   * cards = 이번 작전에 낸 카드
+   */
+  onCardTactics(success: boolean, cards: readonly { id: string }[]): void {
+    const s = this.player.stats;
+    const tags = cards.map((c) => CARD_DATA.cards[c.id]?.tag ?? '').filter((t) => t && t !== 'minus');
+    const prev = this.chain.count;
+    this.chain = stepChain(this.chain, success, tags, s.chainMax ?? 3);
+    const d = this.cardDmg();
+    if (!success) {
+      if (prev >= 2) this.toast(t('battle.chainBroken'), '#b0a890');
+      const tp = Math.round(s.failTp ?? 0);
+      if (tp > 0) {
+        this.skills.addTp(tp);
+        this.toast(t('battle.failTp', { n: tp }), '#7fd8ff');
+      }
+      this.events.emit('chain', this.chain.count, 0);
+      return;
+    }
+    if (tags.length === 0) return;
+    const p = this.player;
+    const combo = cards.filter((c) => CARD_DATA.cards[c.id]?.tag !== 'minus').length >= 2;
+    this.events.emit('card:launch', { ids: cards.map((c) => c.id).filter((id) => CARD_DATA.cards[id]?.tag !== 'minus'), combo, chain: this.chain.count });
+    this.events.emit('chain', this.chain.count, Math.round(d.chainBonus * 100));
+    if (this.chain.count >= 2) {
+      this.toast(t('battle.chain', { n: this.chain.count, pct: Math.round(d.chainBonus * 100) }), '#ffe14d');
+      this.audio.play('op_shine');
+    } else this.tip('chainHint');
+    if (d.desperate) this.toast(t('battle.desperate', { pct: Math.round(TACTICS.desperation.bonus * 100) }), '#ff8060');
+    // 작전 충격파: 카드가 전장에 내리꽂히는 순간 주인공 둘레의 적을 밀어냄(카드가 날아가 닿는 시간만큼 늦게)
+    const now = this.clock.timeMs;
+    if (now !== this.shockAt) {
+      this.shockAt = now;
+      const sw = TACTICS.shockwave;
+      this.effects.schedule(cardTactics.launchMs, () => {
+        this.explode(p.x, p.y, combo ? sw.comboRadius : sw.radius, (combo ? sw.comboDamage : sw.damage) * d.mul, combo ? 'explosion_l' : 'explosion_s', combo ? 0.9 : 0.6, combo ? 'impact_l' : 'impact_s', 'card');
+      });
+    }
+    // 연쇄 포격(업그레이드): 확률로 포탄이 뒤따름
+    if ((s.cardEcho ?? 0) > 0 && this.lootRng.next() < (s.cardEcho ?? 0)) {
+      const e = TACTICS_ECHO;
+      runEffect('strikes', this.cardFx(), { count: e.count, damage: e.damage, radius: e.radius, delayMs: e.delayMs, intervalMs: e.intervalMs, spreadPx: 60, fx: e.fx, fxScale: e.fxScale }, 1);
+      this.toast(t('battle.echo'), '#ff8a40');
+    }
   }
 
   private toast(msg: string, color?: string): void {
@@ -1290,8 +1365,27 @@ export class BattleScene extends Phaser.Scene {
     this.time.delayedCall(combat.defeatResultMs, () => this.showResult(false));
   }
 
+  /** 보스 대사(stages.json bossLines): intro는 보스가 차례로 → 아군 본부 무전, half·defeat는 보스 한 줄 */
+  private bossSay(when: 'intro' | 'half' | 'defeat'): void {
+    const lines = (this.stage as { bossLines?: { intro?: string[]; reply?: string; half?: string; defeat?: string } }).bossLines;
+    const id = this.boss?.id ?? (this.stage.boss as { enemy?: string } | undefined)?.enemy ?? '';
+    if (!lines || (when !== 'defeat' && !this.boss?.alive)) return;
+    const name = (enemyData.enemies as unknown as Record<string, { name: string }>)[id]?.name ?? '';
+    if (when === 'intro') {
+      for (const l of lines.intro ?? []) this.events.emit('dialog', { speaker: name, text: l, side: 'enemy' });
+      if (lines.reply) this.events.emit('dialog', { speaker: t('hud.dialogHq'), text: lines.reply, side: 'ally' });
+    } else {
+      const l = lines[when];
+      if (l) this.events.emit('dialog', { speaker: name, text: l, side: 'enemy', now: when === 'defeat' });
+    }
+  }
+
   /** 스테이지 진행: 스폰 표·밀도, 엘리트·방해·보스 예고와 등장 */
   private stageTick(now: number): void {
+    if (this.boss?.alive && !this.bossHalfSaid && this.boss.hp <= this.boss.maxHp * 0.5) {
+      this.bossHalfSaid = true;
+      this.bossSay('half');
+    }
     const sec = now / 1000;
     const view = this.cameras.main.worldView;
     let onScreen = 0;
@@ -1467,6 +1561,8 @@ export class BattleScene extends Phaser.Scene {
           this.timelines.cue('boss_intro', b.x, b.y);
           this.events.emit('boss:spawn', b);
           this.audio.playBgm(this.stage.bossBgm ?? null);
+          // 보스 대사: 등장 제목이 사라질 즈음부터
+          this.time.delayedCall(feelData.bossIntro.titleMs, () => this.bossSay('intro'));
         }
         break;
       }
@@ -1556,6 +1652,7 @@ export class BattleScene extends Phaser.Scene {
   private capture(x: number, y: number): void {
     this.run.captured = true;
     this.run.bossKill = true;
+    this.bossSay('defeat');
     this.boss = null;
     this.events.emit('boss:dead');
     this.enemies.setSpawns([], 0);

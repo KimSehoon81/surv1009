@@ -18,6 +18,7 @@
 | 모바일 실기 확인 | 터치 조작·가로 회전은 브라우저의 휴대폰 흉내로만 확인(2026-11-16). 실제 아이폰·안드로이드에서 안 해 봄 | 휴대폰으로 게임 주소 열기 → 세로로 들어도 가로로 나오는지, 조이스틱·버튼 크기, 끊김·꺼짐, 소리. 버튼은 `src/data/touch.json`·`index.html`의 `.t-*` |
 | 새 기믹 수치(2026-11-16) | 고지 점령(7초·40초 안·70초부터 95초마다)과 구사일생(판마다 1번, 체력 25%)은 사람이 해 보지 않고 정한 값 | 너무 쉬워지거나 번거로우면 `src/data/outpost.json`, `combat.json`의 `lastStand`(uses를 0으로 하면 끔). 눈부심 세기는 `feel.json`의 `glare` |
 | 지역별 음악(2026-11-18) | S2~S10 9곡은 작곡 규칙으로 만든 곡이라 사람이 들어 보고 고르지 않음 | 귀에 거슬리는 곡은 `tools/audio/compose_bgm.py`의 그 곡에 `seed=2`처럼 넣고 다시 돌리거나(`python3 tools/audio/compose_bgm.py`), 조·빠르기·코드 진행을 바꿈. 파일(`public/assets/audio/bgm_stage05.ogg` 등)을 두면 그쪽이 우선 |
+| 카드 강화·10지역 완화(2026-11-28) | 사람이 해 보지 않고 정한 값 | 카드가 너무 세면 `src/data/cardTactics.json`의 stageDamage, 10지역이 아직 어렵거나 쉬우면 `scaling.json` stageEase. 보스 곡·엔딩 곡은 `tools/audio/compose_bgm.py` |
 | 영문판 용어 | 한국어는 스킬 게이지·인장 조각·적 강도로 바꿨고 영문판은 TP·OP·Step 그대로 | 영어로도 내보낼 때 정리 |
 | 미스털이(mrlee.co.kr) 배너 | 배너 그림은 사용자가 직접 제작. 6.25 서바이벌 ↔ 고스트택틱스 슬라이드 코드(PC·모바일)는 docs/BANNER.md | 사용자가 사이트에 직접 넣음: 코드의 `[...]` 세 곳(배너 그림 주소 2개·고스트택틱스 주소)을 채우기 |
 | 성장 지도 수치(v2) | 36칸·90포인트 중 최대 80(숙련 Lv40). 한 갈래 정점까지 16포인트 = Lv8이지만 관문이 Lv14 | 너무 느리면 skillWeb.json `mastery`(base·step)·`levelGates`, 너무 빠르면 costs |

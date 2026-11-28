@@ -65,6 +65,8 @@ interface Marker {
 export class EffectRunner implements EffectContext {
   /** 피해 출처 표시(실패 잔효는 Object.create로 감싼 'residue' 실행기, 정산 집계) */
   readonly tag: string | undefined = undefined;
+  /** 피해 배율(카드 작전: 지역·연계·배수진, Object.create로 감싼 실행기만 1이 아님 — core/cardTactics) */
+  readonly dmgMul: number = 1;
   private timers: { atMs: number; fn: () => void }[] = [];
   private markers: Marker[] = [];
   private readonly gfx: Phaser.GameObjects.Graphics;
@@ -92,6 +94,7 @@ export class EffectRunner implements EffectContext {
 
   /** 발 기준 (fromX, fromY)에서 목표로 소총탄(지원군 사수 등 플레이어가 아닌 사수) */
   fireBulletFrom(fromX: number, fromY: number, toX: number, toY: number, damage: number, rangePx: number): void {
+    damage *= this.dmgMul;
     const spec: BulletSpec = {
       sprite: RIFLE.sprite,
       scale: RIFLE.scale,
@@ -112,7 +115,7 @@ export class EffectRunner implements EffectContext {
       flightMs: GRENADE.flightMs,
       arcHeight: GRENADE.arcHeight,
       aoeRadius: aoe,
-      damageMult: damage,
+      damageMult: damage * this.dmgMul,
       fx: GRENADE.fx,
       fxScale: GRENADE.fxScale,
       impact: GRENADE.impact,
@@ -122,7 +125,7 @@ export class EffectRunner implements EffectContext {
   }
 
   explode(x: number, y: number, radius: number, damage: number, fx: string, fxScale: number): void {
-    this.d.explode(x, y, radius, damage, fx, fxScale, 'impact_s', this.tag);
+    this.d.explode(x, y, radius, damage * this.dmgMul, fx, fxScale, 'impact_s', this.tag);
   }
 
   nearestEnemies(n: number, rangePx: number): Point[] {
@@ -159,6 +162,7 @@ export class EffectRunner implements EffectContext {
 
   /** 직선 돌파: 앞 토막부터 차례로 피해·밀어내기·흙먼지(전차 연출은 D10) */
   damageLine(from: Point, to: Point, width: number, damage: number, knockbackPx: number): void {
+    damage *= this.dmgMul;
     const hit = new Set<Enemy>();
     const dx = to.x - from.x;
     const dy = to.y - from.y;

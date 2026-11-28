@@ -23,10 +23,12 @@ export function enemyScale(stage: number, level: number, threat = 0): EnemyScale
   const l = clamp(Math.round(level), 1, LEVELS_PER_STAGE) - 1;
   const band = rules.speedBands.find((b) => s + 1 >= b.from && s + 1 <= b.to);
   const threatMul = 1 + rules.threatPerLevel * Math.max(0, threat);
+  // 지역별 완화(scaling.json stageEase): 마지막 지역 등 겹친 악조건을 덜어 줌
+  const ease = (rules as { stageEase?: Record<string, { hp?: number; attack?: number; density?: number }> }).stageEase?.[String(s + 1)] ?? {};
   return {
-    hp: (1 + rules.hpPerStage * s) * (1 + rules.hpPerLevel * l) * threatMul,
-    attack: (1 + rules.attackPerStage * s) * threatMul,
-    density: 1 + rules.densityPerStage * s,
+    hp: (1 + rules.hpPerStage * s) * (1 + rules.hpPerLevel * l) * threatMul * (ease.hp ?? 1),
+    attack: (1 + rules.attackPerStage * s) * threatMul * (ease.attack ?? 1),
+    density: (1 + rules.densityPerStage * s) * (ease.density ?? 1),
     speed: band?.mult ?? 1,
   };
 }

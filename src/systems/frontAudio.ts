@@ -13,6 +13,13 @@ export function playMenuMusic(scene: Phaser.Scene): void {
   front.update(CALM, 0, 0);
 }
 
+/** 공용 소리로 다른 곡(엔딩 등). 메뉴로 돌아가면 playMenuMusic이 메뉴 곡으로 바꿈 */
+export function playFrontMusic(scene: Phaser.Scene, name: string): void {
+  front ??= new AudioSystem(scene, createRng('front'));
+  front.playBgm(name);
+  front.update(CALM, 0, 0);
+}
+
 /** 메뉴 화면 효과음(sfx.json cues 이름) */
 export function frontSfx(scene: Phaser.Scene, cue: string): void {
   front ??= new AudioSystem(scene, createRng('front'));

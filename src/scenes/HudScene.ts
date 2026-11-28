@@ -12,7 +12,9 @@ import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from '../config/display';
 import { InputMap, type InputAction } from '../systems/input';
 import { PIXEL_FONT, ensurePixelFont } from '../ui/pixelFont';
 import { CardHud } from '../ui/cardHud';
-import { cardBackKey } from '../ui/cardFace';
+import { cardBackKey, cardFaceKey } from '../ui/cardFace';
+import cardTactics from '../data/cardTactics.json';
+import type { CardDef } from '../core/cards';
 import { drawMiniMap, type MiniMap } from '../ui/koreaMap';
 import mapData from '../data/map.json';
 import charactersData from '../data/characters.json';
@@ -192,6 +194,128 @@ export class HudScene extends Phaser.Scene {
     else fire();
   };
 
+  /** 카드 발사(작전 성공): 손패에서 카드가 솟아올라 → 주인공에게 내리꽂히며 병과 색 충격 고리. 조합은 카드가 부채꼴로 모였다 함께 */
+  private readonly onCardLaunch = (ev: { ids: string[]; combo: boolean; chain: number }) => {
+    const b = this.battle;
+    if (!b.player) return;
+    const cam = b.cameras.main;
+    const tx = (b.player.x - cam.midPoint.x) * cam.zoom + LOGICAL_WIDTH / 2;
+    const ty = (b.player.y - combat.bodyOffsetY - cam.midPoint.y) * cam.zoom + LOGICAL_HEIGHT / 2;
+    const ids = ev.ids.slice(0, 3);
+    const n = ids.length;
+    const colors = cardTactics.tagColors as Record<string, string>;
+    let ringColor = 0xffd34d;
+    ids.forEach((id, i) => {
+      const def = (cardsData.cards as unknown as Record<string, CardDef & { tag: string }>)[id];
+      if (!def) return;
+      ringColor = Phaser.Display.Color.HexStringToColor(colors[def.tag] ?? '#ffd34d').color;
+      const off = i - (n - 1) / 2;
+      const img = this.add.image(LOGICAL_WIDTH / 2 + off * 64, LOGICAL_HEIGHT - 60, cardFaceKey(this, id, def)).setScale(0.5).setDepth(1085);
+      // 1) 솟아오름: 크게, 조합이면 부채꼴로 펼쳐짐
+      this.tweens.add({ targets: img, x: LOGICAL_WIDTH / 2 + off * (ev.combo ? 84 : 0), y: LOGICAL_HEIGHT * 0.5, scale: ev.combo ? 0.85 : 1, angle: off * 10, duration: 200, ease: 'Back.Out' });
+      // 2) 내리꽂기: 주인공 쪽으로 빨려 들며 작아짐(잔상)
+      let ghostAt = 0;
+      this.tweens.add({
+        targets: img,
+        x: tx,
+        y: ty,
+        scale: 0.12,
+        angle: 0,
+        alpha: 0.6,
+        delay: 250,
+        duration: 150,
+        ease: 'Cubic.In',
+        onUpdate: () => {
+          const now = this.time.now;
+          if (now < ghostAt) return;
+          ghostAt = now + 24;
+          const g = this.add.image(img.x, img.y, img.texture.key).setScale(img.scale).setAngle(img.angle).setAlpha(0.35).setDepth(1084).setBlendMode(Phaser.BlendModes.ADD);
+          this.tweens.add({ targets: g, alpha: 0, scale: img.scale * 0.8, duration: 160, onComplete: () => g.destroy() });
+        },
+        onComplete: () => img.destroy(),
+      });
+    });
+    // 3) 닿는 순간: 병과 색 충격 고리 두 겹(연계가 높을수록 크게)
+    this.time.delayedCall(400, () => {
+      const big = 1 + Math.max(0, ev.chain - 1) * 0.25 + (ev.combo ? 0.4 : 0);
+      for (const [r, w, d] of [[150 * big, 5, 0], [95 * big, 3, 60]] as const) {
+        const ring = this.add.circle(tx, ty + combat.bodyOffsetY * 0.6, 8, ringColor, 0).setStrokeStyle(w, ringColor, 1).setDepth(1083).setScale(1, 0.6);
+        this.tweens.add({ targets: ring, radius: r, alpha: 0, delay: d, duration: 360, ease: 'Cubic.Out', onComplete: () => ring.destroy() });
+      }
+    });
+  };
+
+  /** 보스 대사 상자(보스 체력 막대 아래): 한 줄씩 타자 치듯, 끝나면 다음 줄 */
+  private dialogQueue: { speaker: string; text: string; side: 'enemy' | 'ally' }[] = [];
+  private dialogBox: Phaser.GameObjects.Container | null = null;
+  private readonly onDialog = (d: { speaker: string; text: string; side: 'enemy' | 'ally'; now?: boolean }) => {
+    if (d.now) {
+      this.dialogQueue = [];
+      this.closeDialog();
+    }
+    this.dialogQueue.push(d);
+    if (!this.dialogBox) this.nextDialog();
+  };
+
+  private closeDialog(): void {
+    const box = this.dialogBox;
+    this.dialogBox = null;
+    if (!box) return;
+    this.tweens.killTweensOf(box);
+    this.tweens.add({ targets: box, alpha: 0, duration: 200, onComplete: () => box.destroy() });
+  }
+
+  private nextDialog(): void {
+    const d = this.dialogQueue.shift();
+    if (!d) return;
+    const enemy = d.side === 'enemy';
+    const tag = enemy ? '#ff8a70' : '#7fd8ff';
+    const body = this.add.text(0, 6, '', { ...uiText(15, '#f4ecd8'), stroke: '#0a0604', strokeThickness: 3, wordWrap: { width: 560 } }).setOrigin(0.5, 0.5);
+    // 크기는 다 찍힌 글 기준
+    body.setText(d.text);
+    const w = Math.max(260, Math.min(600, body.width + 40));
+    const h = body.height + 30;
+    body.setText('');
+    const g = this.add.graphics();
+    g.fillStyle(0x0a0806, 0.82).fillRect(-w / 2, -h / 2, w, h);
+    g.fillStyle(Phaser.Display.Color.HexStringToColor(tag).color, 1).fillRect(-w / 2, -h / 2, 3, h);
+    g.lineStyle(1, 0x6a5a40, 0.9).strokeRect(-w / 2, -h / 2, w, h);
+    const who = this.add.text(-w / 2 + 10, -h / 2 - 2, d.speaker, { ...uiText(12, tag), stroke: '#0a0604', strokeThickness: 3 }).setOrigin(0, 0.5);
+    const box = this.add.container(LOGICAL_WIDTH / 2, 176, [g, who, body]).setDepth(1075).setAlpha(0);
+    this.dialogBox = box;
+    this.tweens.add({ targets: box, alpha: 1, duration: 160 });
+    this.battle.audio.play(enemy ? 'debuff' : 'select');
+    // 타자 치듯(실시간)
+    let shown = 0;
+    const chars = [...d.text];
+    const timer = this.time.addEvent({
+      delay: 32,
+      repeat: chars.length - 1,
+      callback: () => {
+        if (this.dialogBox !== box) return timer.remove();
+        shown++;
+        body.setText(chars.slice(0, shown).join(''));
+      },
+    });
+    this.time.delayedCall(chars.length * 32 + 1900 + chars.length * 25, () => {
+      if (this.dialogBox !== box) return;
+      this.closeDialog();
+      this.time.delayedCall(220, () => this.nextDialog());
+    });
+  }
+
+  private chainText: Phaser.GameObjects.Text | null = null;
+  /** 연계 표시(손패 왼쪽, 인장 조각 위): 2단계부터 */
+  private readonly onChain = (n: number, pct: number) => {
+    this.chainText ??= this.add.text(222, 458, '', { ...uiText(14, '#ffe14d'), stroke: '#2a1400', strokeThickness: 4 }).setOrigin(0.5).setDepth(40);
+    if (n < 2) {
+      this.chainText.setVisible(false);
+      return;
+    }
+    this.chainText.setText(t('hud.chain', { n, pct })).setVisible(true).setScale(1.6);
+    this.tweens.add({ targets: this.chainText, scale: 1, duration: 260, ease: 'Back.Out' });
+  };
+
   /** 컷인(F 궁극기): 0.3초 동안 화면 가운데 띠 + 스킬 이름이 실시간으로 지나감 */
   private readonly onCutIn = (name: string) => {
     const ms = skillsData.cutInMs;
@@ -233,6 +357,9 @@ export class HudScene extends Phaser.Scene {
     this.arrowGfx = null;
     // 지난 판의 글자 객체는 씬이 닫힐 때 파괴됨: 다시 쓰면 오류
     this.poiLabels.length = 0;
+    this.chainText = null;
+    this.dialogQueue = [];
+    this.dialogBox = null;
     this.snowGfx = null;
     this.resultPanel = null;
     this.resultMap = null;
@@ -302,6 +429,9 @@ export class HudScene extends Phaser.Scene {
     this.battle.events.on('boss:spawn', this.onBossSpawn);
     this.battle.events.on('cutin', this.onCutIn);
     this.battle.events.on('glare', this.onGlare);
+    this.battle.events.on('card:launch', this.onCardLaunch);
+    this.battle.events.on('chain', this.onChain);
+    this.battle.events.on('dialog', this.onDialog);
     this.battle.events.on('skill:cast', this.onSkillCast);
     this.battle.events.on('op:result', this.onOpResult);
     this.battle.events.on('achievement', this.onAchievement);
@@ -324,6 +454,9 @@ export class HudScene extends Phaser.Scene {
       this.battle.events.off('boss:spawn', this.onBossSpawn);
       this.battle.events.off('cutin', this.onCutIn);
       this.battle.events.off('glare', this.onGlare);
+      this.battle.events.off('card:launch', this.onCardLaunch);
+      this.battle.events.off('chain', this.onChain);
+      this.battle.events.off('dialog', this.onDialog);
       this.battle.events.off('skill:cast', this.onSkillCast);
       this.battle.events.off('op:result', this.onOpResult);
       this.battle.events.off('achievement', this.onAchievement);
