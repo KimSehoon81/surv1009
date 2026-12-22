@@ -30,7 +30,8 @@ describe('추천 조합', () => {
   });
 
   it('조합이 없으면 카드를 모아 성공률이 가장 높은 제출', () => {
-    const a = recommend(hand(['P08', 'P05', 'P11']), env(), DATA);
+    // 의무·공병·정보: 이 셋으로 되는 조합 없음
+    const a = recommend(hand(['P08', 'P07', 'P10']), env(), DATA);
     expect(a?.combo).toBeNull();
     expect(a?.uids).toHaveLength(3);
   });
@@ -48,9 +49,10 @@ describe('추천 조합', () => {
 
   it('아껴 둘 카드(holdCards: 걷어낼 방해가 없을 때 통신 복구)는 단독 추천에서 빠지고, 조합 재료로는 쓴다', () => {
     const hold = { holdCards: rulesData.holdWithoutDisruption };
-    const plain = recommend(hand(['P11', 'P01']), env(), DATA);
+    // 정보 + 의무: 조합 없음(정보 + 보병은 저격 지원 조합이라 재료로 쓰임)
+    const plain = recommend(hand(['P11', 'P08']), env(), DATA);
     expect(plain?.uids).toContain(1);
-    const held = recommend(hand(['P11', 'P01']), env(hold), DATA);
+    const held = recommend(hand(['P11', 'P08']), env(hold), DATA);
     expect(held?.uids).toEqual([2]);
     expect(recommend(hand(['P11']), env(hold), DATA)).toBeNull();
     // 정보 + 공군 = 조합이면 통신 복구도 재료로

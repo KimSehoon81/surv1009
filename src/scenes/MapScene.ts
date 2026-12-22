@@ -6,6 +6,7 @@ import { isUnlocked } from '../core/save';
 import { InputMap } from '../systems/input';
 import { loadProfile } from '../systems/save';
 import { uiText } from '../ui/text';
+import { drawAdvanceArrow } from '../ui/advanceArrow';
 import type { MapPayload, PrepPayload } from '../types/scenes';
 import { SceneKey } from './keys';
 import { t } from '../i18n';
@@ -62,8 +63,10 @@ export class MapScene extends Phaser.Scene {
       const hit = this.add.circle(n.x, n.y, 16, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
       // 지역 라벨(번호 + 도): 바다 쪽으로
       this.add
-        .text(n.left ? n.x - 13 : n.x + 13, n.y, `${i + 1} ${(n as { short?: string }).short ?? n.region}`, { ...uiText(11, '#f4ecd8'), stroke: '#1a1208', strokeThickness: 3 })
-        .setOrigin(n.left ? 1 : 0, 0.5);
+        .text(n.left ? n.x - 13 : n.x + 13, n.y, `${i + 1} ${(n as { short?: string }).short ?? n.region}`, { ...uiText(11, prof.stages[n.id]?.captured ? '#bfe0ff' : '#f4ecd8'), stroke: '#1a1208', strokeThickness: 3 })
+        .setOrigin(n.left ? 1 : 0, 0.5)
+        // 아직 못 가는 곳은 흐리게: 눈은 점령한 곳과 다음 목표로
+        .setAlpha(isUnlocked(prof, ORDER, n.id) ? 1 : 0.5);
       hit.on('pointerdown', () => {
         if (this.sel === i) this.confirm();
         this.sel = i;
@@ -192,33 +195,23 @@ export class MapScene extends Phaser.Scene {
   private draw(time: number): void {
     const prof = loadProfile();
     const g = this.gfx.clear();
-    // 진격로(남→북): 점령한 구간은 아군 파랑 실선, 다음 목표 구간은 흐르는 금색 점선, 나머지는 흐린 점선
-    for (let i = 1; i < NODES.length; i++) {
-      const a = NODES[i - 1];
-      const b = NODES[i];
-      if (!a || !b) continue;
-      const done = prof.stages[b.id]?.captured === true;
-      const next = !done && prof.stages[a.id]?.captured === true;
-      if (done) {
-        g.lineStyle(3, ALLY, 0.9).lineBetween(a.x, a.y, b.x, b.y);
-        continue;
-      }
-      const len = Math.hypot(b.x - a.x, b.y - a.y);
-      const off = next ? (time / 40) % 10 : 0;
-      for (let d = off; d < len; d += 10) {
-        const k = d / len;
-        g.fillStyle(next ? 0xffd84a : 0xe8dcc0, next ? 0.95 : 0.3).fillRect(a.x + (b.x - a.x) * k - 1, a.y + (b.y - a.y) * k - 1, 3, 3);
-      }
-    }
+    // 진격 표시: 마지막으로 점령한 곳 → 다음 목표 곡선 화살표 하나(전체 순서 선은 엇갈려서 그리지 않음)
+    const nextIdx = NODES.findIndex((n) => prof.stages[n.id]?.captured !== true);
+    const target = NODES[nextIdx];
+    const from = nextIdx > 0 ? NODES[nextIdx - 1] : undefined;
+    if (target && from) drawAdvanceArrow(g, from, target, time, 12);
     NODES.forEach((n, i) => {
       const open = isUnlocked(prof, ORDER, n.id);
       const cap = prof.stages[n.id]?.captured === true;
-      if (!open) {
-        // 안개: 흐린 회색 덩어리
-        g.fillStyle(0x9aa0a6, 0.45).fillCircle(n.x, n.y, 22).fillCircle(n.x - 10, n.y + 6, 14).fillCircle(n.x + 12, n.y + 4, 13);
+      // 다음 목표: 금색 맥박 고리(선택 고리와 별개)
+      if (n === target) {
+        const k = (time % 1400) / 1400;
+        g.lineStyle(2, 0xffd34d, 0.8 * (1 - k)).strokeCircle(n.x, n.y, 10 + k * 12);
       }
-      g.fillStyle(cap ? ALLY : open ? 0xd8b850 : 0x4a4a4a, 1).fillCircle(n.x, n.y, 8);
-      g.lineStyle(2, 0x1a1410, 1).strokeCircle(n.x, n.y, 8);
+      // 잠긴 곳은 작고 어둡게(안개 덩어리 대신)
+      const r = open || cap ? 8 : 5;
+      g.fillStyle(cap ? ALLY : open ? 0xd8b850 : 0x3a3630, open || cap ? 1 : 0.85).fillCircle(n.x, n.y, r);
+      g.lineStyle(2, 0x1a1410, 1).strokeCircle(n.x, n.y, r);
       // 점령: 흰 별(색 말고 형태로도 구분)
       if (cap) {
         const pts: { x: number; y: number }[] = [];

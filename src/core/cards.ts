@@ -13,6 +13,10 @@ export interface CardDef {
   grade: string;
   effect: string;
   params: Readonly<Record<string, number | string>>;
+  /** 그림이 아직 없으면 이 카드의 그림을 빌려 씀 */
+  art?: string;
+  /** 두 번째 효과(같은 power) */
+  extra?: { effect: string; params: Readonly<Record<string, number | string>> };
 }
 
 export interface CardRules extends ChanceRules {

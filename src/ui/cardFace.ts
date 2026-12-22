@@ -79,7 +79,9 @@ export function cardFaceKey(scene: Phaser.Scene, id: string, def: CardDef): stri
   const r = f.inner;
   ctx.fillStyle = '#181612';
   ctx.fillRect(r.x, r.y, r.w, r.h);
-  const art = source(scene, manifest.card(id).key);
+  // 새 카드는 그림이 생기기 전까지 비슷한 카드 그림을 빌림(cards.json art)
+  const own = manifest.has(`cards/${id}.png`);
+  const art = source(scene, manifest.card(own || !def.art ? id : def.art).key);
   if (art) {
     const { w, h } = sizeOf(art);
     // 칸 비율에 맞게 가운데 기준으로 양옆을 살짝 잘라 꽉 채움

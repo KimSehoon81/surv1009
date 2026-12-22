@@ -101,7 +101,8 @@
     "chain": "Chain ×{n}  +{pct}%",
     "dialogHq": "HQ radio",
     "introLabel": "OPERATION {n} / {total}  ·  {region}",
-    "introGoal": "Goal: survive and grow → defeat the boss (Lv {lv} or {time})"
+    "introGoal": "Goal: survive and grow → defeat the boss (Lv {lv} or {time})",
+    "doctrine": "Doctrine: {name}"
   },
   "card": {
     "reject": {
@@ -269,7 +270,13 @@
     "web": "Growth web",
     "webPoints": "Growth web ●{n}",
     "mastery": "Mastery Lv {level} · points {free}",
-    "skillCost": "TP {n}"
+    "skillCost": "TP {n}",
+    "doctrine": "Doctrine — one per battle (Enter to pick)",
+    "doctrineOn": "active",
+    "doctrineLocked": "Capture {name}",
+    "doctrinePicked": "Doctrine: {name} — {desc}",
+    "counter": "Counter: {counter}",
+    "skillCycle": "Enter for another skill"
   },
   "map": {
     "title": "Korean Peninsula Campaign Map",

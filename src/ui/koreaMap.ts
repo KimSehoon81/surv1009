@@ -1,4 +1,5 @@
 // 작은 한반도 지도(미션 클리어 화면): 바다·땅·강·38선·지역 점, 방금 점령한 곳 → 다음 목표로 흐르는 진격 화살표
+import { drawAdvanceArrow } from './advanceArrow';
 import type * as Phaser from 'phaser';
 import mapData from '../data/map.json';
 import { project, type LonLat, type Projection } from '../core/geo';
@@ -35,12 +36,6 @@ export function drawMiniMap(
   const y38 = pr(124, mapData.parallel38).y;
   for (let x = pr(124.6, 0).x; x < pr(129.4, 0).x; x += 6) g.fillStyle(0xd84a3a, 1).fillRect(x, y38, 3, 1);
   const nodes = mapData.nodes.map((n) => ({ id: n.id, ...pr(n.lon, n.lat) }));
-  // 지나온 진격로(점령한 곳끼리 파랑 실선)
-  for (let i = 1; i < nodes.length; i++) {
-    const a = nodes[i - 1];
-    const b = nodes[i];
-    if (a && b && state.captured.has(a.id) && state.captured.has(b.id)) g.lineStyle(2, 0x3a7bd5, 0.9).lineBetween(a.x, a.y, b.x, b.y);
-  }
   for (const n of nodes) {
     const cap = state.captured.has(n.id);
     g.fillStyle(cap ? 0x3a7bd5 : 0x4a4a4a, 1).fillCircle(n.x, n.y, cap ? 4 : 3);
@@ -64,15 +59,8 @@ export function drawMiniMap(
         fx.fillStyle(0xffffff, 1).fillCircle(cur.x, cur.y, 2);
       }
       if (!cur || !nxt) return;
-      // 진격 화살표: 점이 흐르고 끝에 화살촉
-      const len = Math.hypot(nxt.x - cur.x, nxt.y - cur.y) || 1;
-      const ux = (nxt.x - cur.x) / len;
-      const uy = (nxt.y - cur.y) / len;
-      const off = (time / 30) % 8;
-      for (let d = off; d < len - 8; d += 8) fx.fillStyle(0xffd34d, 0.95).fillRect(cur.x + ux * d - 1, cur.y + uy * d - 1, 3, 3);
-      const hx = nxt.x - ux * 8;
-      const hy = nxt.y - uy * 8;
-      fx.fillStyle(0xffd34d, 1).fillTriangle(nxt.x - ux * 3, nxt.y - uy * 3, hx - uy * 5, hy + ux * 5, hx + uy * 5, hy - ux * 5);
+      // 진격 화살표: 완만한 곡선 하나(ui/advanceArrow)
+      drawAdvanceArrow(fx, cur, nxt, time, 6, 0.6);
       const pulse = 0.5 + 0.5 * Math.sin(time / 160);
       fx.lineStyle(2, 0xffd34d, 0.5 + 0.5 * pulse).strokeCircle(nxt.x, nxt.y, 7 + pulse * 3);
     },

@@ -101,7 +101,8 @@
     "chain": "연계 ×{n}  +{pct}%",
     "dialogHq": "본부 무전",
     "introLabel": "작전 {n} / {total}  ·  {region}",
-    "introGoal": "목표: 살아남아 성장 → 보스 격파 (레벨 {lv} 또는 {time}에 등장)"
+    "introGoal": "목표: 살아남아 성장 → 보스 격파 (레벨 {lv} 또는 {time}에 등장)",
+    "doctrine": "작전 방침: {name}"
   },
   "card": {
     "reject": {
@@ -269,7 +270,13 @@
     "web": "성장 지도",
     "webPoints": "성장 지도 ●{n}",
     "mastery": "숙련 Lv {level} · 성장 포인트 {free}",
-    "skillCost": "게이지 {n}"
+    "skillCost": "게이지 {n}",
+    "doctrine": "작전 방침 — 판마다 하나 (Enter로 고르기)",
+    "doctrineOn": "선택됨",
+    "doctrineLocked": "{name} 점령",
+    "doctrinePicked": "작전 방침: {name} — {desc}",
+    "counter": "대응: {counter}",
+    "skillCycle": "Enter로 다른 스킬"
   },
   "map": {
     "title": "한반도 작전지도",

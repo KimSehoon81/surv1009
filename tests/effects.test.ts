@@ -53,10 +53,14 @@ function fakeCtx() {
 }
 
 describe('효과 레지스트리', () => {
-  it('카드 24장과 실패 잔효의 효과 ID가 모두 등록돼 있다', () => {
+  it('카드 41장(2026-12-22 확장)과 실패 잔효·두 번째 효과의 효과 ID가 모두 등록돼 있다', () => {
     const ids = Object.keys(CARDS);
-    expect(ids).toHaveLength(24);
+    expect(ids).toHaveLength(41);
     for (const id of ids) expect(EFFECTS[CARDS[id]?.effect ?? ''], id).toBeTypeOf('function');
+    for (const id of ids) {
+      const x = CARDS[id]?.extra;
+      if (x) expect(EFFECTS[x.effect], `${id} extra`).toBeTypeOf('function');
+    }
     for (const [tag, r] of Object.entries(RESIDUE)) expect(EFFECTS[r.effect], tag).toBeTypeOf('function');
   });
 
@@ -64,6 +68,7 @@ describe('효과 레지스트리', () => {
     for (const def of Object.values(CARDS)) {
       const { ctx } = fakeCtx();
       expect(runEffect(def.effect, ctx, def.params, 2)).toBe(true);
+      if (def.extra) expect(runEffect(def.extra.effect, ctx, def.extra.params, 2)).toBe(true);
     }
     for (const r of Object.values(RESIDUE)) expect(runEffect(r.effect, fakeCtx().ctx, r.params)).toBe(true);
     expect(runEffect('없는효과', fakeCtx().ctx, {})).toBe(false);

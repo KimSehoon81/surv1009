@@ -1,5 +1,5 @@
 {
-  "$comment": "카드 카탈로그(PRD §5.3.1). tag: infantry 보병, artillery 포병, armor 기갑, air 공군, navy 해군, intel 정보, engineer 공병, medical 의무, allied 연합, minus 마이너스. grade: common < rare < legendary(실패 시 낮은 등급부터 소멸), minus는 마이너스. effect=원자 효과 ID(systems/effects.ts 레지스트리), params=그 수치(damage는 공격력 배수, pct는 최대 체력 비율, ms·delayMs는 전투 시계). power(무리수 실패 2배·조합 대체 2배)는 피해·회복·버프 크기에 곱해짐. failResidue=실패로 사라진 카드의 병과별 약한 흔적(PRD §5.1 v0.2, 해군·기갑은 PRD 표에 없어 같은 계열로 추가). comboFallbackPower=조합 스킬 연출(D10~D11) 전까지 조합 성공 시 쓰인 카드 효과를 이 배수로 대신 냄. starterDeck=기본 덱 20장(P12·P14·P16은 해금 카드, PRD 밖 구성). desc=툴팁 문구 deckRules(D18 덱 편집): size=덱 장수(정확히), maxCopies=등급별 같은 카드 최대 장수, 마이너스 카드는 덱에 못 넣음, lockedByDefault=처음엔 잠긴 카드(점령 보상으로 해금, D19)",
+  "$comment": "카드 카탈로그(PRD §5.3.1). tag: infantry 보병, artillery 포병, armor 기갑, air 공군, navy 해군, intel 정보, engineer 공병, medical 의무, allied 연합, minus 마이너스. grade: common < rare < legendary(실패 시 낮은 등급부터 소멸), minus는 마이너스. effect=원자 효과 ID(systems/effects.ts 레지스트리), params=그 수치(damage는 공격력 배수, pct는 최대 체력 비율, ms·delayMs는 전투 시계). power(무리수 실패 2배·조합 대체 2배)는 피해·회복·버프 크기에 곱해짐. failResidue=실패로 사라진 카드의 병과별 약한 흔적(PRD §5.1 v0.2, 해군·기갑은 PRD 표에 없어 같은 계열로 추가). comboFallbackPower=조합 스킬 연출(D10~D11) 전까지 조합 성공 시 쓰인 카드 효과를 이 배수로 대신 냄. starterDeck=기본 덱 20장(P12·P14·P16은 해금 카드, PRD 밖 구성). desc=툴팁 문구 deckRules(D18 덱 편집): size=덱 장수(정확히), maxCopies=등급별 같은 카드 최대 장수, 마이너스 카드는 덱에 못 넣음, lockedByDefault=처음엔 잠긴 카드(점령 보상으로 해금, D19) (2026-12-22 확장) P17~P32 = 병과마다 새 카드 16장(같은 효과 부품, 수치만 다르게). art=카드 그림을 빌려 올 카드 id(새 그림이 없을 때 — public/assets/cards/<id>.png를 넣으면 그것을 씀), extra=두 번째 효과(같은 power). 희귀·전설 9장은 lockedByDefault, 지역 점령으로 해금(unlocks.json)",
   "tags": {
     "infantry": "보병",
     "artillery": "포병",
@@ -206,6 +206,273 @@
         "value": 1
       },
       "desc": "30초간 경험치 ×2"
+    },
+    "P17": {
+      "name": "기관총 사수",
+      "tag": "infantry",
+      "grade": "common",
+      "art": "P01",
+      "effect": "radialShots",
+      "params": {
+        "count": 20,
+        "damage": 0.55,
+        "range": 230
+      },
+      "desc": "기관총으로 사방 20발 연사"
+    },
+    "P18": {
+      "name": "저격수",
+      "tag": "infantry",
+      "grade": "rare",
+      "art": "P10",
+      "effect": "shots",
+      "params": {
+        "count": 3,
+        "damage": 4.5,
+        "range": 440
+      },
+      "desc": "가까운 적 3명 저격(큰 피해)"
+    },
+    "P19": {
+      "name": "박격포 반",
+      "tag": "artillery",
+      "grade": "common",
+      "art": "P03",
+      "effect": "strikes",
+      "params": {
+        "count": 5,
+        "damage": 1.3,
+        "radius": 40,
+        "delayMs": 500,
+        "intervalMs": 150,
+        "spreadPx": 80,
+        "fx": "explosion_s",
+        "fxScale": 0.8
+      },
+      "desc": "박격포 5발 흩뿌림"
+    },
+    "P20": {
+      "name": "155mm 곡사포",
+      "tag": "artillery",
+      "grade": "rare",
+      "art": "P03",
+      "effect": "strikes",
+      "params": {
+        "count": 2,
+        "damage": 4.2,
+        "radius": 80,
+        "delayMs": 900,
+        "intervalMs": 300,
+        "spreadPx": 30,
+        "fx": "explosion_l",
+        "fxScale": 0.7
+      },
+      "desc": "대구경 포탄 2발(넓은 폭발)"
+    },
+    "P21": {
+      "name": "중전차 소대",
+      "tag": "armor",
+      "grade": "rare",
+      "art": "P06",
+      "effect": "line",
+      "params": {
+        "length": 480,
+        "width": 64,
+        "damage": 3.6,
+        "knockback": 40
+      },
+      "desc": "중전차 장거리 돌진"
+    },
+    "P22": {
+      "name": "장갑 정찰차",
+      "tag": "armor",
+      "grade": "common",
+      "art": "P06",
+      "effect": "line",
+      "params": {
+        "length": 260,
+        "width": 40,
+        "damage": 1.6,
+        "knockback": 30
+      },
+      "extra": {
+        "effect": "scout",
+        "params": {
+          "flashMs": 400
+        }
+      },
+      "desc": "돌진 + 적 위치 표시, 다음 제출 +10%p"
+    },
+    "P23": {
+      "name": "전투기 로켓",
+      "tag": "air",
+      "grade": "common",
+      "art": "P04",
+      "effect": "strikes",
+      "params": {
+        "count": 4,
+        "damage": 1.5,
+        "radius": 46,
+        "delayMs": 500,
+        "intervalMs": 90,
+        "spreadPx": 110,
+        "fx": "explosion_s",
+        "fxScale": 0.9
+      },
+      "desc": "로켓 4발 연속 착탄"
+    },
+    "P24": {
+      "name": "B-29 대편대",
+      "tag": "air",
+      "grade": "legendary",
+      "art": "P04",
+      "effect": "strikes",
+      "params": {
+        "count": 7,
+        "damage": 3.4,
+        "radius": 72,
+        "delayMs": 900,
+        "intervalMs": 140,
+        "spreadPx": 150,
+        "fx": "explosion_l",
+        "fxScale": 0.7
+      },
+      "desc": "폭탄 7발 융단 투하"
+    },
+    "P25": {
+      "name": "구축함 포격",
+      "tag": "navy",
+      "grade": "common",
+      "art": "P05",
+      "effect": "strikes",
+      "params": {
+        "count": 2,
+        "damage": 2.4,
+        "radius": 56,
+        "delayMs": 700,
+        "intervalMs": 250,
+        "spreadPx": 40,
+        "fx": "explosion_l",
+        "fxScale": 0.55
+      },
+      "desc": "함포 2회 착탄"
+    },
+    "P26": {
+      "name": "해병 상륙대",
+      "tag": "navy",
+      "grade": "rare",
+      "art": "P09",
+      "effect": "support",
+      "params": {
+        "durationMs": 4000,
+        "intervalMs": 180,
+        "damage": 0.8
+      },
+      "desc": "해병 분대 4초 엄호 사격"
+    },
+    "P27": {
+      "name": "대형 폭약",
+      "tag": "engineer",
+      "grade": "rare",
+      "art": "P07",
+      "effect": "timebomb",
+      "params": {
+        "delayMs": 2000,
+        "damage": 7,
+        "radius": 110
+      },
+      "desc": "2초 뒤 넓은 대폭발"
+    },
+    "P28": {
+      "name": "철조망 가설",
+      "tag": "engineer",
+      "grade": "common",
+      "art": "P07",
+      "effect": "stunArea",
+      "params": {
+        "radius": 130,
+        "ms": 2500
+      },
+      "desc": "주변 적 2.5초 발 묶기"
+    },
+    "P29": {
+      "name": "위생병",
+      "tag": "medical",
+      "grade": "rare",
+      "art": "P08",
+      "effect": "heal",
+      "params": {
+        "pct": 0.4
+      },
+      "extra": {
+        "effect": "buff",
+        "params": {
+          "id": "medic_run",
+          "ms": 8000,
+          "stat": "moveSpeed",
+          "op": "mul",
+          "value": 0.2
+        }
+      },
+      "desc": "체력 40% 회복 + 8초 이동 속도 +20%"
+    },
+    "P30": {
+      "name": "군수 지원",
+      "tag": "allied",
+      "grade": "common",
+      "art": "P15",
+      "effect": "tp",
+      "params": {
+        "amount": 25
+      },
+      "desc": "스킬 게이지 +25"
+    },
+    "P31": {
+      "name": "첩보 공작",
+      "tag": "intel",
+      "grade": "rare",
+      "art": "P13",
+      "effect": "cooldownCut",
+      "params": {
+        "frac": 0.5
+      },
+      "desc": "고급 스킬 남은 재사용 시간 −50%"
+    },
+    "P32": {
+      "name": "사기 진작",
+      "tag": "allied",
+      "grade": "rare",
+      "art": "P16",
+      "effect": "buff",
+      "params": {
+        "id": "morale_card",
+        "ms": 20000,
+        "stat": "attack",
+        "op": "mul",
+        "value": 0.3
+      },
+      "desc": "20초간 공격력 +30%"
+    },
+    "P33": {
+      "name": "응급 처치",
+      "tag": "medical",
+      "grade": "common",
+      "art": "P08",
+      "effect": "heal",
+      "params": {
+        "pct": 0.15
+      },
+      "extra": {
+        "effect": "buff",
+        "params": {
+          "id": "first_aid",
+          "ms": 10000,
+          "stat": "defense",
+          "op": "add",
+          "value": 10
+        }
+      },
+      "desc": "체력 15% 회복 + 10초 방어력 +10"
     },
     "M01": {
       "name": "오보",
@@ -419,7 +686,16 @@
     "lockedByDefault": [
       "P12",
       "P14",
-      "P16"
+      "P16",
+      "P18",
+      "P20",
+      "P21",
+      "P24",
+      "P26",
+      "P27",
+      "P29",
+      "P31",
+      "P32"
     ]
   }
 }

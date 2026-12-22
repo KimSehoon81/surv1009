@@ -1,4 +1,8 @@
 import * as Phaser from 'phaser';
+import doctrineData from '../data/doctrines.json';
+import { availableDoctrines, pickDoctrine, type DoctrineDef } from '../core/doctrine';
+
+const DOCTRINES = doctrineData.list as DoctrineDef[];
 import stagesData from '../data/stages.json';
 import cardsData from '../data/cards.json';
 import combosData from '../data/combos.json';
@@ -31,7 +35,7 @@ const WEB = webJson as unknown as WebData;
 const CARDS = cardsData.cards as Record<string, DeckCard>;
 const RULES = cardsData.deckRules as DeckRules;
 const TAG_NAMES = cardsData.tags as Record<string, string>;
-const SKILLS = skillsData.skills as Record<string, { name: string; slot: string; tpCost: number; unlock: string; timeline?: string }>;
+const SKILLS = skillsData.skills as Record<string, { name: string; slot: string; tpCost: number; unlock: string; desc?: string; timeline?: string }>;
 const deckErr = (e: DeckError): string => t(`prep.deckErr.${e}`, { n: RULES.size });
 
 /**
@@ -46,6 +50,8 @@ export class PrepScene extends Phaser.Scene {
   private charList!: UiList;
   private deckList!: UiList;
   private skillList!: UiList;
+  private doctrineList!: UiList;
+  private doctrineHint!: Phaser.GameObjects.Text;
   private shopList!: UiList;
   private meritText!: Phaser.GameObjects.Text;
   private deckTitle!: Phaser.GameObjects.Text;
@@ -74,6 +80,7 @@ export class PrepScene extends Phaser.Scene {
     this.loadout = {
       char: saved && prof.unlocks.chars.includes(saved.char) ? saved.char : (prof.unlocks.chars[0] ?? 'A01'),
       deck: saved && validateDeck(saved.deck, CARDS, RULES, this.unlockedCards).length === 0 ? [...saved.deck] : [...cardsData.starterDeck],
+      doctrine: saved?.doctrine ?? doctrineData.default,
       skills: autoEquip({ ...Object.fromEntries(skillsData.slots.map((s) => [s.key, s.equip])), ...(saved?.skills ?? {}) }, openSlots(prof), prof.unlocks.skills, (id) => SKILLS[id]?.slot),
     };
 
@@ -95,14 +102,19 @@ export class PrepScene extends Phaser.Scene {
 
     // 우: 스킬 슬롯·스타팅 포인트·지역 정보
     panel(this, 596, 40, 352, 400, t('prep.skillSlots'));
-    this.skillList = new UiList(this, 600, 64, 344, 4);
+    const skillHint = (it: { hint?: string } | undefined) => hint.setText(it?.hint ?? '');
+    this.skillList = new UiList(this, 600, 64, 344, 4, 18, skillHint);
     this.add.text(604, 146, t('prep.starting', hintVars()), uiText(13, UI.hi));
     this.meritText = this.add.text(940, 146, '', uiText(12, UI.hi)).setOrigin(1, 0);
-    const hint = this.add.text(604, 270, '', uiText(11, UI.dim));
+    const hint = this.add.text(604, 270, '', { ...uiText(11, UI.dim), wordWrap: { width: 336 } });
     this.shopList = new UiList(this, 600, 166, 344, 6, 17, (it) => hint.setText(it?.hint ?? ''));
     const node = mapData.nodes.find((n) => n.id === this.payload.stage);
-    this.add.text(604, 290, t('prep.regionInfo'), uiText(13, UI.hi));
-    this.add.text(604, 310, node ? t('prep.regionBody', { enemies: node.enemies, boss: node.boss, disruption: node.disruption, counter: node.counter }) : '', { ...uiText(11), wordWrap: { width: 336 }, lineSpacing: 3 });
+    // 작전 방침(doctrines.json): 판마다 하나, 얻는 것과 잃는 것
+    this.add.text(604, 290, t('prep.doctrine'), uiText(13, UI.hi));
+    this.doctrineHint = this.add.text(604, 380, '', { ...uiText(11, '#e8dcc0'), wordWrap: { width: 336 }, lineSpacing: 2 });
+    this.doctrineList = new UiList(this, 600, 308, 344, 4, 17, (it) => this.doctrineHint.setText(it?.hint ?? ''));
+    // 지역 대응 요령 한 줄(적·보스·방해는 작전지도에)
+    this.add.text(604, 404, node ? t('prep.counter', { counter: node.counter }) : '', { ...uiText(11, UI.dim), wordWrap: { width: 336 } });
 
     // 아래: 덱 버튼 + 출정
     const by = 470;
@@ -115,9 +127,9 @@ export class PrepScene extends Phaser.Scene {
     this.add.text(12, LOGICAL_HEIGHT - 22, t('prep.help', hintVars()), uiText(11, UI.dim));
     this.message = this.add.text(LOGICAL_WIDTH / 2, by + 34, '', uiText(12, UI.hi)).setOrigin(0.5);
 
-    this.focus = new FocusGroup([this.charList, this.webBtn, this.deckList, this.skillList, this.shopList, btnRec, btnDef, btnSave, btnLoad, btnGo]);
+    this.focus = new FocusGroup([this.charList, this.webBtn, this.deckList, this.skillList, this.shopList, this.doctrineList, btnRec, btnDef, btnSave, btnLoad, btnGo]);
     // 첫 포커스는 출정: 기본 구성 그대로 Enter 한 번이면 출정
-    this.focus.focus(9);
+    this.focus.focus(10);
     this.refresh();
     if (params.auto) this.time.delayedCall(300, () => this.sortie());
   }
@@ -216,6 +228,28 @@ export class PrepScene extends Phaser.Scene {
         };
       }),
     );
+    // 작전 방침: 열린 것은 Enter로 고름, 잠긴 것은 여는 지역 표시
+    const captured = (id: string) => prof.stages[id]?.captured === true;
+    const cur = this.currentDoctrine();
+    this.doctrineList.setItems(
+      DOCTRINES.map((d) => {
+        const open = availableDoctrines(DOCTRINES, captured).includes(d);
+        const where = d.unlock ? ((stagesData.stages as Record<string, { name: string }>)[d.unlock]?.name ?? d.unlock) : '';
+        return {
+          label: `${d.id === cur?.id ? '▶ ' : '   '}${d.name}`,
+          right: open ? (d.id === cur?.id ? t('prep.doctrineOn') : '') : t('prep.doctrineLocked', { name: where }),
+          color: !open ? UI.dim : d.id === cur?.id ? UI.hi : UI.text,
+          disabled: !open,
+          hint: d.desc,
+          onSelect: () => {
+            l.doctrine = d.id;
+            this.say(t('prep.doctrinePicked', { name: d.name, desc: d.desc }), UI.good);
+            this.refresh();
+          },
+        };
+      }),
+    );
+    if (!this.doctrineHint.text && cur) this.doctrineHint.setText(cur.desc);
     // 스킬 슬롯: 열린 슬롯만 장착(세이브 해금), Enter로 해금된 스킬 중 돌려 고르기
     const open = openSlots(prof);
     this.skillList.setItems(
@@ -229,7 +263,8 @@ export class PrepScene extends Phaser.Scene {
         }
         return {
           label: `${slot.key}  ${def?.name ?? t('prep.emptySlot')}`,
-          right: def ? t('prep.skillCost', { n: def.tpCost }) : '',
+          right: def ? `${choices.length > 1 ? `${choices.indexOf(cur ?? '') + 1}/${choices.length}  ` : ''}${t('prep.skillCost', { n: def.tpCost })}` : '',
+          hint: def ? `${def.desc ?? ''}${choices.length > 1 ? ` — ${t('prep.skillCycle')}` : ''}` : '',
           onSelect: () => {
             if (choices.length === 0) return;
             const i = cur ? choices.indexOf(cur) : -1;
@@ -241,11 +276,16 @@ export class PrepScene extends Phaser.Scene {
     );
   }
 
+  private currentDoctrine(): DoctrineDef | undefined {
+    const prof = loadProfile();
+    return pickDoctrine(DOCTRINES, this.loadout.doctrine, (id) => prof.stages[id]?.captured === true, doctrineData.default);
+  }
+
   /** 성장 지도: 지금 고른 캐릭터·구성을 저장하고 연다(닫으면 이 준비 화면으로) */
   private openWeb(): void {
     const l = this.loadout;
     updateProfile((d) => {
-      d.loadout = { char: l.char, deck: [...l.deck], skills: { ...l.skills } };
+      d.loadout = { char: l.char, deck: [...l.deck], skills: { ...l.skills }, doctrine: l.doctrine };
     });
     const payload: WebPayload = { char: l.char, stage: this.payload.stage };
     this.scene.start(SceneKey.Web, payload);
@@ -258,11 +298,11 @@ export class PrepScene extends Phaser.Scene {
       this.say(t('prep.cannotGo', { list: errs.map(deckErr).join(', ') }), UI.bad);
       return;
     }
-    const loadout: Loadout = { char: l.char, deck: [...l.deck], skills: { ...l.skills } };
+    const loadout: Loadout = { char: l.char, deck: [...l.deck], skills: { ...l.skills }, doctrine: this.currentDoctrine()?.id };
     updateProfile((d) => {
       d.loadout = loadout;
     });
-    const payload: BattlePayload = { stage: this.payload.stage, char: (isCharacterId(l.char) ? l.char : 'A01') as CharacterId, deck: loadout.deck, skills: loadout.skills };
+    const payload: BattlePayload = { stage: this.payload.stage, char: (isCharacterId(l.char) ? l.char : 'A01') as CharacterId, deck: loadout.deck, skills: loadout.skills, doctrine: loadout.doctrine };
     this.scene.start(SceneKey.Battle, payload);
   }
 

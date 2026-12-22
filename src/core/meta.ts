@@ -84,6 +84,34 @@ export function applyCapture(
 }
 
 /**
+ * 이미 점령한 지역의 해금 묶음에 나중에 더해진 것(캐릭터·스킬·카드)을 채워 줌 — 업데이트 전 세이브용.
+ * 바뀐 게 없으면 같은 객체를 돌려줌
+ */
+export function backfillUnlocks(save: SaveData, schedule: Readonly<Record<string, UnlockEntry>>): SaveData {
+  const u = save.unlocks as SaveData['unlocks'] & { cards?: string[]; slots?: string[] };
+  const slots = [...(u.slots ?? [])];
+  const chars = [...u.chars];
+  const skills = [...u.skills];
+  const cards = [...(u.cards ?? [])];
+  let changed = false;
+  const add = (list: string[], items: readonly string[]) => {
+    for (const id of items) if (!list.includes(id)) {
+      list.push(id);
+      changed = true;
+    }
+  };
+  for (const [id, rec] of Object.entries(save.stages)) {
+    const e = schedule[id];
+    if (!rec?.captured || !e) continue;
+    add(chars, e.chars);
+    add(skills, e.skills);
+    add(cards, e.cards);
+    if (e.slot) add(slots, [e.slot]);
+  }
+  return changed ? { ...save, unlocks: { ...u, chars, skills, cards, ...(slots.length > 0 ? { slots } : {}) } as SaveData['unlocks'] } : save;
+}
+
+/**
  * 뉴게임+(D38): 엔딩을 본 뒤에만. 위협 등급 +1(최대 max), 점령 상태만 초기화(기록·해금·스타팅 포인트·전공은 유지)
  */
 export function startNewGamePlus(save: SaveData, maxThreat: number): { ok: true; save: SaveData } | { ok: false; error: 'noEnding' | 'max' } {

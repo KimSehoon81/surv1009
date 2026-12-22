@@ -1,6 +1,8 @@
 // 프로필 저장소(localStorage 키 하나에 core/save 스키마 JSON). 손상되면 원본을 백업 키에 보관하고 새로 시작한다.
 // 저장소가 막힌 환경(시크릿 창·미리보기)에서도 게임이 돌게 실패하면 메모리에만 둔다.
 
+import unlocksData from '../data/unlocks.json';
+import { backfillUnlocks, type UnlockEntry } from '../core/meta';
 import { parseSave, serialize, type LegacyKeys, type LoadResult, type SaveData } from '../core/save';
 
 const KEY = 'amnok.save';
@@ -64,6 +66,12 @@ export function loadProfile(): SaveData {
   }
   cached = r.data;
   if (r.status === 'ok' && text !== null) write(LAST_GOOD, text);
+  // 해금 묶음이 늘어난 업데이트: 이미 점령한 지역의 새 해금을 채워 저장
+  const filled = backfillUnlocks(cached, unlocksData.stages as unknown as Record<string, UnlockEntry>);
+  if (filled !== cached) {
+    cached = filled;
+    write(KEY, serialize(filled));
+  }
   if (r.status !== 'ok') {
     write(KEY, serialize(r.data));
     for (const k of Object.values(LEGACY)) remove(k);

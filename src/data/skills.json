@@ -1,5 +1,5 @@
 {
-  "$comment": "고급 스킬(PRD §6.1·§6.3). slots=Q·E·R·F(action=controls.json 이름), unlocked=열림(Q만 시작부터, E는 S2·R은 S4·F는 S7 점령 시 — D19 메타 진행에서 연결), equip=장착 스킬. skills: tpCost=TP 소모, cooldownMs, timeline=timelines.json 이름(없으면 아직 미구현), icon=public/assets/skills 그림. tp: max 100, perKill(일반)·perEliteKill·perBossKill·perComboSuccess=충전량, perCardTp=카드 효과 TP(연합 잔효)는 그 효과 수치를 씀. 수치는 PRD 밖 값(D16 조정) cutIn=0.3초 컷인(cutInMs, 전투 시계 정지 + 실시간 띠) — PRD §6.4 'R만 컷인'은 키가 Q·W·E·R이던 때의 4번째 슬롯이라 지금의 F 슬롯 궁극기(AS09~AS12)에만.",
+  "$comment": "고급 스킬(PRD §6.1·§6.3). slots=Q·E·R·F(action=controls.json 이름), unlocked=열림(Q만 시작부터, E는 S2·R은 S4·F는 S7 점령 시 — D19 메타 진행에서 연결), equip=장착 스킬. skills: tpCost=TP 소모, cooldownMs, timeline=timelines.json 이름(없으면 아직 미구현), icon=public/assets/skills 그림. tp: max 100, perKill(일반)·perEliteKill·perBossKill·perComboSuccess=충전량, perCardTp=카드 효과 TP(연합 잔효)는 그 효과 수치를 씀. 수치는 PRD 밖 값(D16 조정) cutIn=0.3초 컷인(cutInMs, 전투 시계 정지 + 실시간 띠) — PRD §6.4 'R만 컷인'은 키가 Q·W·E·R이던 때의 4번째 슬롯이라 지금의 F 슬롯 궁극기(AS09~AS12)에만. (2026-12-22 확장) AS13~AS20: 슬롯마다 2개씩 더(icon은 비슷한 스킬 그림을 빌림, public/assets/skills/<id>.png 없음)",
   "tp": {
     "max": 100,
     "start": 0,
@@ -158,6 +158,87 @@
       "desc": "공습·포격·지원군 동시 발동",
       "cutIn": true,
       "timeline": "AS12"
+    },
+    "AS13": {
+      "name": "전투기 로켓 공격",
+      "slot": "Q",
+      "unlock": "중부 산악 북진 점령",
+      "tpCost": 40,
+      "cooldownMs": 16000,
+      "icon": "AS03",
+      "desc": "전투기 두 대가 연달아 쓸고 지나간 뒤 로켓 4발",
+      "timeline": "AS13"
+    },
+    "AS14": {
+      "name": "조명탄 집중포",
+      "slot": "Q",
+      "unlock": "춘천·홍천 전투 점령",
+      "tpCost": 35,
+      "cooldownMs": 15000,
+      "icon": "AS05",
+      "desc": "조명탄으로 표적을 밝히고 포탄 7발 부채꼴 착탄",
+      "timeline": "AS14"
+    },
+    "AS15": {
+      "name": "박격포 탄막",
+      "slot": "E",
+      "unlock": "영천 전투 점령",
+      "tpCost": 40,
+      "cooldownMs": 20000,
+      "icon": "AS05",
+      "desc": "4초 동안 내 주변에 박격포 16발 — 포위됐을 때",
+      "timeline": "AS15"
+    },
+    "AS16": {
+      "name": "해병대 상륙",
+      "slot": "E",
+      "unlock": "호남 수복 점령",
+      "tpCost": 45,
+      "cooldownMs": 24000,
+      "icon": "AS04",
+      "desc": "함포 3발 + 해병 사수 셋이 3초 엄호",
+      "timeline": "AS16"
+    },
+    "AS17": {
+      "name": "지뢰 지대",
+      "slot": "R",
+      "unlock": "장사 상륙작전 점령",
+      "tpCost": 35,
+      "cooldownMs": 26000,
+      "icon": "AS07",
+      "desc": "전차 두 대가 지뢰를 두 줄로 깔고 지나감(20초 유지)",
+      "timeline": "AS17"
+    },
+    "AS18": {
+      "name": "야전 병원",
+      "slot": "R",
+      "unlock": "원산 탈환 점령",
+      "tpCost": 40,
+      "cooldownMs": 32000,
+      "icon": "AS08",
+      "desc": "보급 상자 두 번: 체력 약 55% 회복 + 보호막 + 스킬 재사용 −30%",
+      "timeline": "AS18"
+    },
+    "AS19": {
+      "name": "상륙 총공격",
+      "slot": "F",
+      "unlock": "평양 탈환 점령",
+      "tpCost": 85,
+      "cooldownMs": 55000,
+      "icon": "AS04",
+      "desc": "함포 일제사격 + 기갑 돌파 + 지원군 사격 동시",
+      "cutIn": true,
+      "timeline": "AS19"
+    },
+    "AS20": {
+      "name": "돌파 작전",
+      "slot": "R",
+      "unlock": "함흥 진격 점령",
+      "tpCost": 55,
+      "cooldownMs": 40000,
+      "icon": "AS07",
+      "desc": "3초 보호막 속에 전차 셋이 돌파, 주변 12발 착탄",
+      "timeline": "AS20"
     }
   },
   "cutInMs": 300

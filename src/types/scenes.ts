@@ -28,4 +28,6 @@ export interface BattlePayload {
   deck?: string[];
   /** 슬롯 키 → 장착 스킬(없으면 skills.json equip) */
   skills?: Record<string, string | null>;
+  /** 작전 방침(doctrines.json) */
+  doctrine?: string;
 }

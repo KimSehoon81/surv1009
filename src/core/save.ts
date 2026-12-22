@@ -66,6 +66,8 @@ export interface Loadout {
   deck: string[];
   /** 슬롯 키(Q·E·R·F) → 스킬 ID */
   skills: Record<string, string | null>;
+  /** 작전 방침(doctrines.json id) */
+  doctrine?: string;
 }
 
 export function defaultSave(): SaveData {

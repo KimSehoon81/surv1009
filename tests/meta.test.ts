@@ -40,7 +40,7 @@ describe('해금 스케줄', () => {
     expect(lose.unlocked).toEqual([]);
     expect(lose.save.merit).toBe(20);
     const win = applyCapture(lose.save, 'S11', { victory: true, timeSec: 800, merit: 300 }, SCHED);
-    expect(win.unlocked.map((u) => u.kind)).toEqual(['char', 'char', 'char', 'skill', 'card']);
+    expect(win.unlocked.map((u) => u.kind)).toEqual(['char', 'char', 'char', 'skill', 'skill', 'card']);
     const again = applyCapture(win.save, 'S11', { victory: true, timeSec: 700, merit: 300 }, SCHED);
     expect(again.unlocked).toEqual([]);
     expect(again.save.stages.S11).toMatchObject({ clears: 2, bestTimeSec: 700 });

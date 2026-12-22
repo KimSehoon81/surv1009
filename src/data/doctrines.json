@@ -1,0 +1,158 @@
+{
+  "$comment": "작전 방침(2026-12-22 사용자 요청: 전략 옵션 대거). 출정 준비 화면에서 판마다 하나. 얻는 것과 잃는 것이 같이 있음. mods=능력치 수정자(upgrades.json과 같은 형식, mul=+비율, add=더하기), tp=시작 스킬 게이지, seals=시작 인장, unlock=이 지역을 점령하면 열림(없으면 처음부터). 적용은 BattleScene.applyRunStart",
+  "default": "balanced",
+  "list": [
+    {
+      "id": "balanced",
+      "name": "정석 운용",
+      "desc": "보정 없음",
+      "mods": []
+    },
+    {
+      "id": "firepower",
+      "name": "화력 집중",
+      "desc": "카드 작전 피해 +35% · 최대 체력 −15%",
+      "mods": [
+        {
+          "stat": "cardDamage",
+          "op": "add",
+          "value": 0.35
+        },
+        {
+          "stat": "hp",
+          "op": "mul",
+          "value": -0.15
+        }
+      ]
+    },
+    {
+      "id": "maneuver",
+      "name": "기동전",
+      "desc": "이동 속도 +15% · 공격 속도 +10% · 최대 체력 −10%",
+      "mods": [
+        {
+          "stat": "moveSpeed",
+          "op": "mul",
+          "value": 0.15
+        },
+        {
+          "stat": "attackSpeed",
+          "op": "mul",
+          "value": 0.1
+        },
+        {
+          "stat": "hp",
+          "op": "mul",
+          "value": -0.1
+        }
+      ]
+    },
+    {
+      "id": "entrench",
+      "name": "진지 방어",
+      "desc": "최대 체력 +30% · 방어력 +10 · 이동 속도 −12%",
+      "unlock": "S1",
+      "mods": [
+        {
+          "stat": "hp",
+          "op": "mul",
+          "value": 0.3
+        },
+        {
+          "stat": "defense",
+          "op": "add",
+          "value": 10
+        },
+        {
+          "stat": "moveSpeed",
+          "op": "mul",
+          "value": -0.12
+        }
+      ]
+    },
+    {
+      "id": "intel",
+      "name": "정보전",
+      "desc": "손패 +1장 · 카드 뽑기 +30% · 공격력 −10%",
+      "unlock": "S13",
+      "mods": [
+        {
+          "stat": "handSize",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "drawSpeed",
+          "op": "mul",
+          "value": 0.3
+        },
+        {
+          "stat": "attack",
+          "op": "mul",
+          "value": -0.1
+        }
+      ]
+    },
+    {
+      "id": "combined",
+      "name": "연계 작전",
+      "desc": "연계 최대 +1단계 · 연계 단계당 +15% · 카드 작전 피해 −10%",
+      "unlock": "S6",
+      "mods": [
+        {
+          "stat": "chainMax",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "chainBonus",
+          "op": "add",
+          "value": 0.15
+        },
+        {
+          "stat": "cardDamage",
+          "op": "add",
+          "value": -0.1
+        }
+      ]
+    },
+    {
+      "id": "laststand",
+      "name": "결사대",
+      "desc": "체력 50% 아래면 카드 피해 +60% · 치명타 +10%p · 최대 체력 −25%",
+      "unlock": "S7",
+      "mods": [
+        {
+          "stat": "lastDitch",
+          "op": "add",
+          "value": 0.2
+        },
+        {
+          "stat": "critChance",
+          "op": "add",
+          "value": 0.1
+        },
+        {
+          "stat": "hp",
+          "op": "mul",
+          "value": -0.25
+        }
+      ]
+    },
+    {
+      "id": "allout",
+      "name": "총동원",
+      "desc": "시작 스킬 게이지 +50 · 인장 +1 · 경험치 흡수 범위 −30%",
+      "unlock": "S14",
+      "tp": 50,
+      "seals": 1,
+      "mods": [
+        {
+          "stat": "magnet",
+          "op": "mul",
+          "value": -0.3
+        }
+      ]
+    }
+  ]
+}

@@ -70,7 +70,7 @@ exports[`시드 고정 시뮬 스냅샷(D44) > 카드 루프 15분(추천 바로
     "successes": 48,
   },
   {
-    "combos": 0,
+    "combos": 1,
     "longest": 5,
     "sealsGained": 2,
     "sealsUsed": 0,

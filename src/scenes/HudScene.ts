@@ -1283,6 +1283,7 @@ export class HudScene extends Phaser.Scene {
         })
         .setOrigin(0.5);
       this.tweens.add({ targets: intro, alpha: 0, delay: guideData.stageIntroMs - 600, duration: 600, onComplete: () => intro.destroy() });
+      this.showDoctrine();
       return;
     }
     b.clock.pause('intro');
@@ -1299,10 +1300,18 @@ export class HudScene extends Phaser.Scene {
       () => {
         b.clock.resume('intro');
         this.stageIntro = null;
+        this.showDoctrine();
       },
       (cue) => b.audio.play(cue),
     );
     this.input.once('pointerdown', () => this.stageIntro?.skip());
+  }
+
+  /** 이번 판 작전 방침을 오른쪽 알림으로(정석 운용은 생략) */
+  private showDoctrine(): void {
+    const d = this.battle.doctrine;
+    if (!d || d.mods.length + (d.tp ?? 0) + (d.seals ?? 0) === 0) return;
+    this.items?.show(t('hud.doctrine', { name: d.name }), d.desc, '#7fd8ff');
   }
 
   private drawObjective(): void {

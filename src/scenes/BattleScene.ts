@@ -67,6 +67,8 @@ import { addSeen, applyEvent, emptyAchievements, emptyCodex, type AchievementDef
 import { prefs, qualityPreset, type Prefs } from '../systems/prefs';
 import settingsData from '../data/settings.json';
 import shopData from '../data/shop.json';
+import doctrineData from '../data/doctrines.json';
+import { pickDoctrine, type DoctrineDef } from '../core/doctrine';
 import mapData from '../data/map.json';
 import { globalStep, threatReward } from '../core/scaling';
 import { buy, type BuyResult, type ShopItem, type ShopState } from '../core/shop';
@@ -132,6 +134,7 @@ const isPriorityTarget = (e: Enemy): boolean => {
 /** 캐릭터 정의 중 능력치 밖 성질(카드 보정·강화·주기 지원·레벨업 보정) */
 type CharDef = { cardBonus?: Record<string, number>; cardPower?: Record<string, number>; periodic?: { timeline: string; everyMs: number }; levelUpBonus?: { rarePlusBonus?: number } };
 const SHOP_ITEMS = shopData.items as ShopItem[];
+const DOCTRINES = doctrineData.list as DoctrineDef[];
 const TP_BY_TIER: Record<string, number> = { normal: TP.perKill, elite: TP.perEliteKill, boss: TP.perBossKill };
 const SKILL_ACTIONS = skillsData.slots.map((s) => s.action as InputAction);
 const STAGES = stagesData.stages as unknown as Record<string, StageDef>;
@@ -176,6 +179,8 @@ export class BattleScene extends Phaser.Scene {
   opsOpen = false;
   /** 전공 상점 창(N03) */
   shopOpen = false;
+  /** 이번 판 작전 방침(HUD가 자막 뒤에 알림) */
+  doctrine: DoctrineDef | undefined;
   shopState: ShopState | null = null;
   /** 숨은 보급품(N04): 닿으면 효과 */
   private supply: { x: number; y: number; sprite: Phaser.GameObjects.Image } | null = null;
@@ -806,6 +811,14 @@ export class BattleScene extends Phaser.Scene {
     if (web.weapons.length > 0) for (const id of this.player.weapons) this.weapons.addMods(id, web.weapons);
     rs.seals += web.seals;
     rs.tp += web.tp;
+    // 작전 방침(출정 준비에서 고름)
+    const doc = pickDoctrine(DOCTRINES, this.payload.doctrine ?? prof.loadout?.doctrine, (id) => prof.stages[id]?.captured === true, doctrineData.default);
+    this.doctrine = doc;
+    if (doc) {
+      if (doc.mods.length > 0) this.player.addMods(doc.mods);
+      rs.tp += doc.tp ?? 0;
+      rs.seals += doc.seals ?? 0;
+    }
     if (rs.handSizeBonus > 0) this.player.addMods([{ stat: 'handSize', op: 'add', value: rs.handSizeBonus }]);
     if (rs.sealOpReduction > 0) this.player.addMods([{ stat: 'sealOpReduction', op: 'add', value: rs.sealOpReduction }]);
     if (rs.weaponDamageMul > 0) for (const id of this.player.weapons) this.weapons.addMods(id, [{ stat: 'damageMult', op: 'mul', value: rs.weaponDamageMul }]);
@@ -1121,7 +1134,9 @@ export class BattleScene extends Phaser.Scene {
   private runCard(id: string, power: number, boost = true): void {
     const def = CARD_DATA.cards[id];
     if (!def) return;
-    runEffect(def.effect, boost ? this.cardFx() : this.effects, def.params, power);
+    const fx = boost ? this.cardFx() : this.effects;
+    runEffect(def.effect, fx, def.params, power);
+    if (def.extra) runEffect(def.extra.effect, fx, def.extra.params, power);
   }
 
   /** 지금 카드 피해 배율과 내역 */

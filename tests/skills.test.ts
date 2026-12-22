@@ -13,8 +13,9 @@ const make = () =>
   );
 
 describe('고급 스킬 데이터', () => {
-  it('12종 메타데이터, Q·E·R·F 4슬롯(Q만 열림), 키는 controls.json에', () => {
-    expect(Object.keys(DEFS)).toHaveLength(12);
+  it('20종 메타데이터(슬롯마다 5개), Q·E·R·F 4슬롯(Q만 열림), 키는 controls.json에', () => {
+    expect(Object.keys(DEFS)).toHaveLength(20);
+    for (const k of ['Q', 'E', 'R', 'F']) expect(Object.values(DEFS).filter((d) => d.slot === k), k).toHaveLength(5);
     expect(skillsData.slots.map((s) => s.key)).toEqual(['Q', 'E', 'R', 'F']);
     expect(skillsData.slots.filter((s) => s.unlocked).map((s) => s.key)).toEqual(['Q']);
     const keys = controls.keys as Record<string, string[]>;
