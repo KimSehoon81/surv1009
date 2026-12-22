@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import unlocksData from '../src/data/unlocks.json';
 import metaData from '../src/data/meta.json';
 import skillsData from '../src/data/skills.json';
+import stagesData from '../src/data/stages.json';
+import mapData from '../src/data/map.json';
 import { applyCapture, buyStartUpgrade, nextCost, openSlots, runInit, type StartUpgradeDef, type UnlockEntry } from '../src/core/meta';
 import { defaultSave, isValid, parseSave, serialize } from '../src/core/save';
 
@@ -9,21 +11,24 @@ const SCHED = unlocksData.stages as Record<string, UnlockEntry>;
 const DEFS = metaData.startUpgrades as Record<string, StartUpgradeDef>;
 
 describe('해금 스케줄', () => {
-  it('S1~S9 점령마다 캐릭터 3명 → 30명, 슬롯 E·R·F는 S2·S4·S7, S10은 엔딩', () => {
+  it('날짜순 앞 9곳 점령마다 캐릭터 3명 → 30명, 슬롯 E·R·F는 2·4·7번째, 마지막(초산)은 엔딩', () => {
     let s = defaultSave();
-    const slotsAt: Record<string, string[]> = {};
-    for (let i = 1; i <= 10; i++) {
-      const r = applyCapture(s, `S${i}`, { victory: true, timeSec: 800, merit: 100 }, SCHED);
+    const order = mapData.nodes.map((n) => n.id);
+    expect(order).toHaveLength(15);
+    const slotsAt: string[][] = [];
+    order.forEach((id, i) => {
+      const r = applyCapture(s, id, { victory: true, timeSec: 800, merit: 100 }, SCHED);
       s = r.save;
-      expect(r.unlocked.filter((u) => u.kind === 'char'), `S${i}`).toHaveLength(i <= 9 ? 3 : 0);
-      slotsAt[`S${i}`] = openSlots(s);
-    }
+      expect(r.unlocked.filter((u) => u.kind === 'char'), id).toHaveLength(i < 9 ? 3 : 0);
+      slotsAt.push(openSlots(s));
+    });
     expect(s.unlocks.chars).toHaveLength(30);
-    expect(slotsAt.S1).toEqual(['Q']);
-    expect(slotsAt.S2).toEqual(['Q', 'E']);
-    expect(slotsAt.S3).toEqual(['Q', 'E']);
-    expect(slotsAt.S4).toEqual(['Q', 'E', 'R']);
-    expect(slotsAt.S7).toEqual(['Q', 'E', 'R', 'F']);
+    expect(slotsAt[0]).toEqual(['Q']);
+    expect(slotsAt[1]).toEqual(['Q', 'E']);
+    expect(slotsAt[2]).toEqual(['Q', 'E']);
+    expect(slotsAt[3]).toEqual(['Q', 'E', 'R']);
+    expect(slotsAt[6]).toEqual(['Q', 'E', 'R', 'F']);
+    expect(order[order.length - 1]).toBe('S10');
     expect((s.unlocks as { flags?: string[] }).flags).toContain('ending');
     // 고급 스킬 12종 모두 해금(시작 AS03 + 지역 보상)
     expect([...s.unlocks.skills].sort()).toEqual(Object.keys(skillsData.skills).sort());
@@ -31,21 +36,23 @@ describe('해금 스케줄', () => {
   });
 
   it('해금은 처음 점령할 때만, 패배는 기록만', () => {
-    const lose = applyCapture(defaultSave(), 'S1', { victory: false, timeSec: 300, merit: 20 }, SCHED);
+    const lose = applyCapture(defaultSave(), 'S11', { victory: false, timeSec: 300, merit: 20 }, SCHED);
     expect(lose.unlocked).toEqual([]);
     expect(lose.save.merit).toBe(20);
-    const win = applyCapture(lose.save, 'S1', { victory: true, timeSec: 800, merit: 300 }, SCHED);
+    const win = applyCapture(lose.save, 'S11', { victory: true, timeSec: 800, merit: 300 }, SCHED);
     expect(win.unlocked.map((u) => u.kind)).toEqual(['char', 'char', 'char', 'skill', 'card']);
-    const again = applyCapture(win.save, 'S1', { victory: true, timeSec: 700, merit: 300 }, SCHED);
+    const again = applyCapture(win.save, 'S11', { victory: true, timeSec: 700, merit: 300 }, SCHED);
     expect(again.unlocked).toEqual([]);
-    expect(again.save.stages.S1).toMatchObject({ clears: 2, bestTimeSec: 700 });
+    expect(again.save.stages.S11).toMatchObject({ clears: 2, bestTimeSec: 700 });
   });
 
   it('스킬 해금 지역이 skills.json의 unlock 표기와 일치', () => {
     for (const [id, sk] of Object.entries(skillsData.skills)) {
       if (sk.unlock === '시작') continue;
-      const stage = sk.unlock.split(' ')[0] as string;
-      expect(SCHED[stage]?.skills, id).toContain(id);
+      // 표기 = '<지역 이름> 점령'
+      const name = sk.unlock.replace(/ 점령$/, '');
+      const stage = Object.entries(stagesData.stages).find(([, v]) => v.name === name)?.[0] ?? '';
+      expect(SCHED[stage]?.skills, `${id}: ${sk.unlock}`).toContain(id);
     }
   });
 });

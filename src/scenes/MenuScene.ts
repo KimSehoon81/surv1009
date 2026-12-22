@@ -1,3 +1,4 @@
+import mapData from '../data/map.json';
 import * as Phaser from 'phaser';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from '../config/display';
 import { InputMap } from '../systems/input';
@@ -85,7 +86,7 @@ export class MenuScene extends Phaser.Scene {
     const threat = prof.threat ?? 0;
     // 전적 한 줄: 작은 도트 상자
     const sum = this.add
-      .text(cx, py + ph + 22, `${t('menu.summary', { captured, merit: prof.merit })}${threat > 0 ? t('menu.threat', { n: threat }) : ''}${prof.bestStep ? t('menu.bestStep', { n: prof.bestStep }) : ''}`, uiText(12, '#f4e4c8'))
+      .text(cx, py + ph + 22, `${t('menu.summary', { captured, total: mapData.nodes.length, merit: prof.merit })}${threat > 0 ? t('menu.threat', { n: threat }) : ''}${prof.bestStep ? t('menu.bestStep', { n: prof.bestStep }) : ''}`, uiText(12, '#f4e4c8'))
       .setOrigin(0.5);
     const sb = this.add.graphics();
     sb.fillStyle(0x0e0708, 0.82).fillRect(Math.round(sum.x - sum.width / 2 - 10), Math.round(sum.y - 11), Math.round(sum.width + 20), 22);

@@ -5,6 +5,7 @@
 import { chanceBreakdown, pityChance, type ChanceResult, type ChanceRules } from './cardChance';
 import { matchCombo, type ComboDef } from './combos';
 import type { Rng } from './rng';
+import stagesData from '../data/stages.json';
 
 export interface CardDef {
   name: string;
@@ -163,6 +164,9 @@ export function isMinus(id: string, data: CardData): boolean {
 
 /** 스테이지 ID(S1~S10) → 번호(혼입 곡선용, 모르면 1) */
 export function stageNumber(id: string): number {
+  // 난이도 단계(stages.json tier, 1~10): 15개 지역을 날짜순으로 놓으며 지역 번호와 난이도가 달라짐(2026-11-28)
+  const tier = (stagesData.stages as Record<string, { tier?: number }>)[id]?.tier;
+  if (typeof tier === 'number' && tier > 0) return tier;
   const n = Number.parseInt(id.replace(/^S/, ''), 10);
   return Number.isFinite(n) && n > 0 ? n : 1;
 }

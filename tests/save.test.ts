@@ -47,24 +47,38 @@ describe('세이브', () => {
   it('지역은 남→북 순서로 앞 지역을 점령해야 열린다', () => {
     const order = mapData.nodes.map((n) => n.id);
     let d = defaultSave();
-    expect(isUnlocked(d, order, 'S1')).toBe(true);
-    expect(isUnlocked(d, order, 'S2')).toBe(false);
-    d = recordRun(d, 'S1', false, 300, 20);
-    expect(isUnlocked(d, order, 'S2')).toBe(false);
-    d = recordRun(d, 'S1', true, 800, 400);
-    expect(isUnlocked(d, order, 'S2')).toBe(true);
+    const [a = '', b = '', c = ''] = order;
+    expect(isUnlocked(d, order, a)).toBe(true);
+    expect(isUnlocked(d, order, b)).toBe(false);
+    d = recordRun(d, a, false, 300, 20);
+    expect(isUnlocked(d, order, b)).toBe(false);
+    d = recordRun(d, a, true, 800, 400);
+    expect(isUnlocked(d, order, b)).toBe(true);
+    expect(isUnlocked(d, order, c)).toBe(false);
     expect(d.merit).toBe(420);
+    // 지역 순서가 바뀌어도 이미 점령한 곳은 열림(예전 세이브)
+    const old = recordRun(defaultSave(), 'S9', true, 800, 0);
+    expect(isUnlocked(old, order, 'S9')).toBe(true);
   });
 });
 
 describe('작전지도 데이터', () => {
-  it('10개 지역, 남→북(위도가 커짐), S1은 스테이지 데이터가 있다', () => {
-    expect(mapData.nodes).toHaveLength(10);
-    expect(mapData.nodes.map((n) => n.id)).toEqual(['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10']);
+  it('15개 지역, 날짜순(1950.6.25 춘천 → 10.26 초산), 모든 지역에 스테이지 데이터·날짜', () => {
+    expect(mapData.nodes).toHaveLength(15);
+    const ids = mapData.nodes.map((n) => n.id);
+    expect(ids[0]).toBe('S11');
+    expect(ids[ids.length - 1]).toBe('S10');
     const first = mapData.nodes[0];
-    const last = mapData.nodes[9];
+    const last = mapData.nodes[14];
     expect((first?.lat ?? 0) < (last?.lat ?? 0)).toBe(true);
-    expect(stagesData.stages).toHaveProperty('S1');
+    // 날짜(월·일)가 줄지 않음: '1950. 9. 말' 같은 표기는 그 달 말로
+    const key = (d: string) => {
+      const m = /1950\. (\d+)\.(?: (\d+)\.)?/.exec(d);
+      return m ? Number(m[1]) * 100 + (m[2] ? Number(m[2]) : d.includes('말') ? 30 : d.includes('초') ? 5 : 15) : 0;
+    };
+    const keys = mapData.nodes.map((n) => key((n as { date?: string }).date ?? ''));
+    for (let i = 1; i < keys.length; i++) expect(keys[i], ids[i]).toBeGreaterThanOrEqual(keys[i - 1] ?? 0);
+    for (const id of ids) expect(stagesData.stages, id).toHaveProperty(id);
     for (const n of mapData.nodes) expect(n.lon > 124 && n.lon < 131 && n.lat > 33 && n.lat < 43, n.id).toBe(true);
   });
 });

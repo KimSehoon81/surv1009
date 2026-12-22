@@ -28,7 +28,10 @@ describe('마이너스 혼입 곡선(PRD §5.4 c, D26)', () => {
     const late = minusMixAt(1, 7, R);
     expect(late.chance).toBeCloseTo(minusChanceFor(1, R) * (R.minusLate?.mult ?? 1));
     expect(late.disguise).toBe(true);
-    expect(stageNumber('S5')).toBe(5);
+    // 난이도 단계는 stages.json tier(지역 번호가 아님, 2026-11-28 날짜순 15개 지역)
+    expect(stageNumber('S5')).toBe(3);
+    expect(stageNumber('S10')).toBe(10);
+    expect(stageNumber('S99')).toBe(99);
     expect(stageNumber('?')).toBe(1);
   });
 

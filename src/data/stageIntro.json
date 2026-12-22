@@ -1,0 +1,64 @@
+{
+  "$comment": "전투 시작 자막(2026-11-28 사용자 요청: 지역마다 시대적 배경을 짤막하게, 텍스트가 들고 날 때 화려하게 + 파티클, 6·25 분위기). ui/stageIntro가 그림. 시간은 실시간 ms. 이 동안 전투 시계는 멈춤(확인·클릭으로 건너뜀). bar=위아래 영화 띠 높이, dim=전장 어둡게, stampAt=날짜 도장, titleAt=지역 이름(글자마다 charMs 간격으로 떨어짐), linesAt=배경 두 줄(타자 typeMs/글자), holdMs=다 나온 뒤 머무름, outMs=사라짐(글자가 불씨로 흩어짐). embers·smoke·ash=파티클(불씨는 아래에서 피어오르고, 연기는 천천히 흐르고, 재는 위에서 떨어짐)",
+  "bar": 64,
+  "dim": 0.5,
+  "labelAt": 200,
+  "stampAt": 450,
+  "titleAt": 850,
+  "charMs": 55,
+  "placeAt": 1500,
+  "linesAt": 1800,
+  "typeMs": 32,
+  "holdMs": 1700,
+  "outMs": 700,
+  "embers": {
+    "frequency": 35,
+    "lifespan": [
+      1800,
+      3200
+    ],
+    "speedY": [
+      -110,
+      -40
+    ],
+    "speedX": [
+      -18,
+      18
+    ],
+    "colors": [
+      "#ffb040",
+      "#ff7020",
+      "#ffe08a"
+    ]
+  },
+  "smoke": {
+    "frequency": 260,
+    "lifespan": [
+      3500,
+      5500
+    ],
+    "speedX": [
+      6,
+      22
+    ],
+    "alpha": 0.32
+  },
+  "ash": {
+    "frequency": 90,
+    "lifespan": [
+      3000,
+      5000
+    ],
+    "speedY": [
+      18,
+      40
+    ]
+  },
+  "colors": {
+    "stamp": "#b8281e",
+    "title": "#ffe9b0",
+    "line": "#efe6d2",
+    "burn": "#ff9a30",
+    "label": "#c8b890"
+  }
+}

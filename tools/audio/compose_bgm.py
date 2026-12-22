@@ -71,6 +71,17 @@ SONGS = [
          A=[0, 6, 5, 6], A2=[0, 6, 4, 0], B=[3, 4, 5, 4], note='C단조 — 평양 탈환, 무겁게 밀고 들어감'),
     dict(name='bgm_stage10', stage='S10', key='A', scale='minor', bpm=112, style='epic', duty=0.5, penta=True,
          A=[0, 5, 2, 6], A2=[0, 5, 6, 0], B=[3, 5, 6, 4], note='A단조 5음계 — 압록강의 겨울, 장엄하게'),
+    # 2026-11-28 추가 5개 지역
+    dict(name='bgm_stage11', stage='S11', key='E', scale='minor', bpm=128, style='march', duty=0.25,
+         A=[0, 5, 6, 4], A2=[0, 5, 4, 0], B=[3, 0, 6, 4], note='E단조 — 춘천, 개전의 새벽'),
+    dict(name='bgm_stage12', stage='S12', key='G', scale='harmonic', bpm=140, style='drive', duty=0.125,
+         A=[0, 3, 5, 4], A2=[0, 3, 4, 0], B=[5, 6, 0, 4], note='G화성단조 — 영천, 반격의 발판'),
+    dict(name='bgm_stage13', stage='S13', key='A', scale='dorian', bpm=146, style='gallop', duty=0.25,
+         A=[0, 6, 3, 0], A2=[0, 6, 4, 0], B=[3, 6, 5, 4], note='A도리아 — 장사리 파도 속 상륙'),
+    dict(name='bgm_stage14', stage='S14', key='D', scale='major', bpm=150, style='gallop', duty=0.25,
+         A=[0, 4, 5, 3], A2=[0, 4, 3, 0], B=[5, 3, 4, 4], note='D장조 — 동해안 북진, 원산'),
+    dict(name='bgm_stage15', stage='S15', key='B', scale='minor', bpm=126, style='epic', duty=0.5, penta=True,
+         A=[0, 5, 3, 4], A2=[0, 5, 6, 0], B=[3, 5, 6, 4], note='B단조 5음계 — 함흥, 다가오는 겨울'),
 ]
 
 # 보스 곡(2026-11-28): 지역마다 다른 보스 음악. S1은 기존 bgm_boss. 화성단조·빠르게, 8분음표로 몰아붙이는 베이스
@@ -83,6 +94,11 @@ BOSS_SONGS = [
     dict(name='bgm_boss07', stage='S7', key='E', scale='harmonic', bpm=176, style='boss', duty=0.125, A=[0, 6, 5, 4], A2=[0, 6, 4, 0], B=[3, 4, 5, 4], note='E화성단조 — 38선 요새, 가장 빠르게'),
     dict(name='bgm_boss08', stage='S8', key='B', scale='harmonic', bpm=162, style='gallop', duty=0.25, A=[0, 3, 5, 4], A2=[0, 3, 4, 0], B=[5, 3, 0, 4], note='B화성단조 — 청천강 도하 저지선'),
     dict(name='bgm_boss09', stage='S9', key='D#', scale='harmonic', bpm=168, style='boss', duty=0.125, A=[0, 5, 3, 4], A2=[0, 5, 4, 0], B=[3, 0, 3, 4], note='D#화성단조 — 평양 방어 총사령관'),
+    dict(name='bgm_boss11', stage='S11', key='F', scale='harmonic', bpm=160, style='boss', duty=0.25, A=[0, 5, 4, 0], A2=[0, 5, 4, 0], B=[3, 0, 5, 4], note='F화성단조 — 춘천 공략 사단장'),
+    dict(name='bgm_boss12', stage='S12', key='C#', scale='harmonic', bpm=164, style='boss', duty=0.125, A=[0, 3, 5, 4], A2=[0, 3, 4, 0], B=[5, 6, 3, 4], note='C#화성단조 — 영천 돌파 사단장'),
+    dict(name='bgm_boss13', stage='S13', key='G#', scale='harmonic', bpm=170, style='gallop', duty=0.125, A=[0, 6, 5, 4], A2=[0, 6, 4, 0], B=[3, 5, 0, 4], note='G#화성단조 — 장사리 해안'),
+    dict(name='bgm_boss14', stage='S14', key='D', scale='harmonic', bpm=166, style='boss', duty=0.25, A=[0, 3, 6, 4], A2=[0, 3, 4, 0], B=[5, 3, 5, 4], note='D화성단조 — 원산 항구 요새'),
+    dict(name='bgm_boss15', stage='S15', key='F#', scale='dorian', bpm=162, style='gallop', duty=0.125, A=[0, 6, 3, 4], A2=[0, 6, 4, 0], B=[3, 0, 6, 4], note='F#도리아 — 함흥 방어군단'),
     dict(name='bgm_boss10', stage='S10', key='A', scale='harmonic', bpm=170, style='boss', duty=0.125, A=[0, 5, 2, 4], A2=[0, 5, 4, 0], B=[3, 5, 6, 4], note='A화성단조 — 마지막 결전'),
 ]
 

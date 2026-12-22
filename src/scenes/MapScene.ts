@@ -17,7 +17,7 @@ import { playMenuMusic } from '../systems/frontAudio';
 const PROJ = mapData.projection as Projection;
 const pr = (lon: number, lat: number) => project(PROJ, lon, lat);
 /** 지역 노드(실제 도시 위치를 투영). 라벨은 바다 쪽(서해안 노드는 왼쪽) */
-const NODES = mapData.nodes.map((n) => ({ ...n, ...pr(n.lon, n.lat), left: n.lon < 126.8 && n.lat < 38 }));
+const NODES = mapData.nodes.map((n) => ({ ...n, ...pr(n.lon, n.lat), left: (n as { side?: string }).side ? (n as { side?: string }).side === 'left' : n.lon < 126.8 && n.lat < 38 }));
 const ORDER = NODES.map((n) => n.id);
 const ALLY = 0x3a7bd5;
 const COAST = mapData.coast as unknown as LonLat[];
@@ -62,7 +62,7 @@ export class MapScene extends Phaser.Scene {
       const hit = this.add.circle(n.x, n.y, 16, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
       // 지역 라벨(번호 + 도): 바다 쪽으로
       this.add
-        .text(n.left ? n.x - 13 : n.x + 13, n.y, `${i + 1} ${n.region}`, { ...uiText(11, '#f4ecd8'), stroke: '#1a1208', strokeThickness: 3 })
+        .text(n.left ? n.x - 13 : n.x + 13, n.y, `${i + 1} ${(n as { short?: string }).short ?? n.region}`, { ...uiText(11, '#f4ecd8'), stroke: '#1a1208', strokeThickness: 3 })
         .setOrigin(n.left ? 1 : 0, 0.5);
       hit.on('pointerdown', () => {
         if (this.sel === i) this.confirm();
@@ -135,7 +135,8 @@ export class MapScene extends Phaser.Scene {
     const xa = pr(124.6, 0).x;
     const xb = pr(129.4, 0).x;
     for (let x = xa; x < xb; x += 8) g.fillStyle(0xd84a3a, 1).fillRect(x, y38, 5, 2);
-    this.add.text(xb + 4, y38, t('map.parallel'), { ...uiText(12, '#ff7a60'), stroke: '#1a0a08', strokeThickness: 3 }).setOrigin(0, 0.5);
+    // 라벨은 서해 쪽 끝(동해안 양양 이름표와 겹치지 않게)
+    this.add.text(xa + 2, y38 - 9, t('map.parallel'), { ...uiText(12, '#ff7a60'), stroke: '#1a0a08', strokeThickness: 3 }).setOrigin(0, 0.5);
     // 바다·대륙 이름
     const label = (key: string, lon: number, lat: number, color: string) => {
       const p = pr(lon, lat);
@@ -237,7 +238,7 @@ export class MapScene extends Phaser.Scene {
     const ready = n.id in stagesData.stages;
     const status = !open ? t('map.st.fog') : rec?.captured ? `${t('map.st.captured', { n: rec.clears })}${rec.bestTimeSec ? t('map.st.best', { time: `${Math.floor(rec.bestTimeSec / 60)}:${String(rec.bestTimeSec % 60).padStart(2, '0')}` }) : ''}` : ready ? t('map.st.open') : t('map.st.notReady');
     this.info.setText(
-      [`${ORDER.indexOf(n.id) + 1}. ${n.region} — ${n.name}`, '', t('map.info', { enemies: n.enemies, boss: n.boss, disruption: n.disruption }), '', t('map.status', { status })].join('\n'),
+      [`${ORDER.indexOf(n.id) + 1}. ${n.region} — ${n.name}`, (n as { date?: string }).date ?? '', t('map.info', { enemies: n.enemies, boss: n.boss, disruption: n.disruption }), '', t('map.status', { status })].join('\n'),
     );
   }
 }

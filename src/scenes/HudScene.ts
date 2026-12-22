@@ -17,6 +17,8 @@ import cardTactics from '../data/cardTactics.json';
 import type { CardDef } from '../core/cards';
 import { drawMiniMap, type MiniMap } from '../ui/koreaMap';
 import mapData from '../data/map.json';
+import { params } from '../config/params';
+import { StageIntro } from '../ui/stageIntro';
 import charactersData from '../data/characters.json';
 import { loadProfile } from '../systems/save';
 import guideData from '../data/guide.json';
@@ -24,7 +26,6 @@ import skillsData from '../data/skills.json';
 import cardsData from '../data/cards.json';
 import combosData from '../data/combos.json';
 import hudData from '../data/hud.json';
-import enemiesData from '../data/enemies.json';
 import type { Enemy } from '../entities/Enemy';
 import { SkillHud } from '../ui/skillHud';
 import type { CardEvent } from '../core/cards';
@@ -326,7 +327,7 @@ export class HudScene extends Phaser.Scene {
     this.tweens.add({ targets: [band, stripe, label], alpha: 0, delay: ms, duration: 220, onComplete: () => [band, stripe, label].forEach((o) => o.destroy()) });
   };
   private readonly onBossSpawn = (e: Enemy) => {
-    const name = (enemiesData.enemies as Record<string, { name: string }>)[e.id]?.name ?? e.id;
+    const name = this.battle.bossDisplayName(e.id);
     this.bossTitle.setText(t('hud.bossAppear', { name })).setVisible(true).setAlpha(0).setScale(1.3);
     this.tweens.add({ targets: this.bossTitle, alpha: 1, scale: 1, duration: 250, ease: 'Back.Out' });
     this.tweens.add({ targets: this.bossTitle, alpha: 0, delay: BOSS_INTRO.titleMs - 400, duration: 400, onComplete: () => this.bossTitle.setVisible(false) });
@@ -478,6 +479,7 @@ export class HudScene extends Phaser.Scene {
   override update(time: number): void {
     const b = this.battle;
     if (!b.progression) return;
+    if (this.stageIntro && !this.stageIntro.done && (this.controls.justDown('uiConfirm') || this.controls.justDown('uiBack'))) this.stageIntro.skip();
     this.drawXp();
 
     // 일시정지 메뉴(Esc·Start·창 벗어남): 계속하기 / 작전지도로 철수 / 메인 메뉴로 철수
@@ -927,7 +929,7 @@ export class HudScene extends Phaser.Scene {
     const w = 360;
     const x = LOGICAL_WIDTH / 2 - w / 2;
     const y = 34;
-    this.bossName.setText((enemiesData.enemies as Record<string, { name: string }>)[e.id]?.name ?? e.id);
+    this.bossName.setText(this.battle.bossDisplayName(e.id));
     const rate = this.battle.bossRate;
     if (rate > 1) this.bossRateText.setText(t('hud.boss.rate', { pct: Math.round((rate - 1) * 100) })).setVisible(true);
     g.fillStyle(0x1a1410, 0.9).fillRect(x - 2, y - 2, w + 4, 10);
@@ -1305,20 +1307,46 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** 전투 시작 배너: 몇 번째 지역인지와 이번 판 목표(짧은 시간 안에 목적 전달) */
+  /** 전투 시작 자막(ui/stageIntro): 그동안 전투 시계를 멈추고, 확인·클릭으로 건너뜀. 자동 진행(QA)에서는 생략 */
+  private stageIntro: StageIntro | null = null;
   private showStageIntro(): void {
-    const st = this.battle.stage;
-    const n = Number(this.battle.payload.stage.replace(/\D/g, '')) || 1;
+    const b = this.battle;
+    const st = b.stage as typeof b.stage & { history?: { date: string; place: string; lines: string[] } };
+    const order = mapData.nodes.map((n) => n.id);
+    const n = order.indexOf(b.payload.stage) + 1 || 1;
     const tr = st.boss.trigger;
-    const intro = this.add
-      .text(LOGICAL_WIDTH / 2, LOGICAL_HEIGHT * 0.3, t('hud.intro', { n, region: st.region, name: st.name, lv: tr.level, time: mmss(tr.time) }), {
-        ...textStyle(18, '#ffe14d'),
-        align: 'center',
-        stroke: '#1a1410',
-        strokeThickness: 4,
-        lineSpacing: 6,
-      })
-      .setOrigin(0.5);
-    this.tweens.add({ targets: intro, alpha: 0, delay: guideData.stageIntroMs - 600, duration: 600, onComplete: () => intro.destroy() });
+    const h = st.history;
+    if (params.auto || !h) {
+      const intro = this.add
+        .text(LOGICAL_WIDTH / 2, LOGICAL_HEIGHT * 0.3, t('hud.intro', { n, total: order.length, region: st.region, name: st.name, lv: tr.level, time: mmss(tr.time) }), {
+          ...textStyle(18, '#ffe14d'),
+          align: 'center',
+          stroke: '#1a1410',
+          strokeThickness: 4,
+          lineSpacing: 6,
+        })
+        .setOrigin(0.5);
+      this.tweens.add({ targets: intro, alpha: 0, delay: guideData.stageIntroMs - 600, duration: 600, onComplete: () => intro.destroy() });
+      return;
+    }
+    b.clock.pause('intro');
+    this.stageIntro = new StageIntro(
+      this,
+      {
+        label: t('hud.introLabel', { n, total: order.length, region: st.region }),
+        date: h.date,
+        title: st.name,
+        place: h.place,
+        lines: h.lines,
+        goal: t('hud.introGoal', { lv: tr.level, time: mmss(tr.time) }),
+      },
+      () => {
+        b.clock.resume('intro');
+        this.stageIntro = null;
+      },
+      (cue) => b.audio.play(cue),
+    );
+    this.input.once('pointerdown', () => this.stageIntro?.skip());
   }
 
   private drawObjective(): void {

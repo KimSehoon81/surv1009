@@ -1797,6 +1797,56 @@
         "vol": 0.6,
         "loopStart": 0,
         "loopEnd": 0
+      },
+      "bgm_stage11": {
+        "vol": 0.55,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_stage12": {
+        "vol": 0.55,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_stage13": {
+        "vol": 0.55,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_stage14": {
+        "vol": 0.55,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_stage15": {
+        "vol": 0.55,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss11": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss12": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss13": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss14": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
+      },
+      "bgm_boss15": {
+        "vol": 0.6,
+        "loopStart": 0,
+        "loopEnd": 0
       }
     }
   },

@@ -1,5 +1,5 @@
 {
-  "$comment": "스테이지 정의(PRD §3 타임라인·§7.1·§5.4). 공통 스키마: floor=floor.json 키, maxAlive=동시 적 상한, phases=[{from,to(null=끝까지),spawns:[{enemy,perSec}]}](시각은 전투 시계 초), pacing=스폰 밀도 배율 구간(대군집 ×1.8 90초 → 숨 고르기 ×0.5 20초, label이 있으면 HUD 예고), elites=[{at,enemy,warnSec}](등장 warnSec초 전 예고), boss={enemy,trigger:{level,time},warnSec,spawnMult}(Lv 도달 또는 time 중 먼저, warnSec초 경고 뒤 등장, 보스전 동안 일반 스폰 ×spawnMult), disruptions=[{type,category(a=카드를 가림),firstAt,intervalSec,durationSec,warnSec,minEnemiesOnScreen,priority,source}]. rules: 새 요소(적 첫 등장·엘리트·방해·NPC)는 newElementGapSec초에 1개 이하(테스트로 검사), 방해 동시 최대 maxDisruptions·카드 가림 maxCardObscuring. S1 시각: 1:30 척후병, 2:30 박격포병, 4:00 T-34, 5:00 첫 포연, 6:00·10:00 NPC(종군기자 → 군의관), 7:30 숨 고르기, 8~12분 대군집 2회, Lv10 또는 13:00 보스 npcs=이 스테이지에 나오는 NPC 순서(npcAt 시각마다 차례로) bgm·bossBgm=sfx.json bgm.tracks 이름(파일이 없으면 무음) S2 호남 수복(D27): 점령부대·저격수(통신 노이즈 방해원)·기관총반, 엘리트 SU-76, 보스 호남 점령사단장. S3 대전 탈환: 공병(지뢰 지대)·전령 오토바이·대전차포병, 엘리트 T-34/85, 보스 포병연대장. 환경 방해는 적이 건다(S2 저격수 노이즈·S3 공병 지뢰)라 disruptions 표는 비움. 스폰은 S1과 같은 시간 틀, 스테이지 배율(§7.3 core/scaling)이 체력·공격·밀도를 올림. S4 산악 능선(D28): 침투병(은신)·수류탄병·화염방사병, 엘리트 산악포 진지(고정), 환경 방해 뒤집힌 카드(스테이지 일정). S5 인천 상륙 후 북진: 돌격대(무리)·박격포 분대·방공포병(5:00부터, 등장 중 적 방공망 — 방해원이 거는 환경 방해), 엘리트 자주포 대대. S4부터 적 이동 ×1.1(scaling.json speedBands). S6 서울 수복(D32): 장애물 있는 첫 전장(floor S6 obstacles), 저격수·정치보위요원이 통신 노이즈 + 스테이지 포연(7:00부터) 복합 — 카드 가림은 동시 1개라 우선순위로 번갈아, 엘리트 중전차 대대, 보스 서울방어사령관. S7 38선 돌파(D33): 중공군 첫 등장, bursts=[{at,enemy,count,arcDeg,warnSec,label}] 대규모 군집(동시 상한 maxAlive 우선, 남은 수는 대기열), 보급선 차단은 척후병이 거는 방해. S8 청천강 전선(D34): 저격 분대(무리)·대전차 공격조·MiG-15(공중, 5:00부터), 엘리트 로켓포대, 환경 방해 악천후(7:00부터 3분마다 60초). S9 평양 탈환(D35): 근위병(무리)·특수부대원(대시)·대공 기관포(5:00부터 → 적 방공망), 엘리트 중전차 근위연대 = 포위망(스폰 +50% 사방·이동 −10%, 처치하면 해제), 보스 평양 방어 총사령관. S10 압록강 진격(D36, 최종): environment=상시 환경(혹한), disruptionPolicy=방해 겹침 결정 기록. 동계 정예보병(빙판 가속)·산악 정예(연사)·MiG 편대, 엘리트 기갑·로켓 합동 대대, 최종 보스 북방 연합 총사령관. spawnScale=스폰 표 전체 배율(D39 밸런스 1차: sim:balance의 'S1 대비 비율'이 S2 1.1 → S10 0.85로 완만히 어려워지게, docs/BALANCE.md). earlyDensity={untilSec,mult}=첫 untilSec초 스폰 밀도 ×mult(게임 테스트: S1 첫 4분 화면 적 3~16체로 한산함 → S1 1.5·S2 1.3·S3 1.15, 뒤 스테이지는 이미 붐벼 그대로). earlyDensity.only(단순성 점검)=초반 밀도는 이 적(돌격형 졸개)에만 곱함 — 박격포·저격 같은 원거리 위협까지 늘리면 입문 구간이 갑자기 아파짐(S1 봇 3~5분 박격포 16회 피격). rules.rush(2026-11-14, 초반 사건 밀도): 모든 지역에 firstSec부터 everySec마다 untilSec까지 '돌격대'(그 구간의 기본 적 base + grow×회차 체가 한 방향 arcDeg 원호에서, warnSec 전 방향 예고). 엘리트·기존 군집과 avoidSec 안이거나 대군집 구간·보스 임박이면 건너뜀. clearSec 안에 전부 격퇴하면 자석 + TP rewardTp. rules.overLevel(2026-11-15): 플레이어 레벨이 from을 넘는 1레벨마다 보스의 공격 사이 쉬는 시간(대기·회복)이 bossAttackRatePerLevel만큼 빨리 지나감(최대 bossAttackRateMax배). 예고·충전·판정 시간은 그대로라 피할 틈은 같고 공격이 잦아질 뿐. bossLines(2026-11-28, 사용자: 보스 장면에 대사)=보스 등장 때 intro(보스, 차례로) → reply(아군 본부 무전), 체력 절반에 half, 쓰러질 때 defeat. 실존 인물 없음(가상의 지휘관), 잔혹한 표현 없음(PRD §1)",
+  "$comment": "스테이지 정의(PRD §3 타임라인·§7.1·§5.4). 공통 스키마: floor=floor.json 키, maxAlive=동시 적 상한, phases=[{from,to(null=끝까지),spawns:[{enemy,perSec}]}](시각은 전투 시계 초), pacing=스폰 밀도 배율 구간(대군집 ×1.8 90초 → 숨 고르기 ×0.5 20초, label이 있으면 HUD 예고), elites=[{at,enemy,warnSec}](등장 warnSec초 전 예고), boss={enemy,trigger:{level,time},warnSec,spawnMult}(Lv 도달 또는 time 중 먼저, warnSec초 경고 뒤 등장, 보스전 동안 일반 스폰 ×spawnMult), disruptions=[{type,category(a=카드를 가림),firstAt,intervalSec,durationSec,warnSec,minEnemiesOnScreen,priority,source}]. rules: 새 요소(적 첫 등장·엘리트·방해·NPC)는 newElementGapSec초에 1개 이하(테스트로 검사), 방해 동시 최대 maxDisruptions·카드 가림 maxCardObscuring. S1 시각: 1:30 척후병, 2:30 박격포병, 4:00 T-34, 5:00 첫 포연, 6:00·10:00 NPC(종군기자 → 군의관), 7:30 숨 고르기, 8~12분 대군집 2회, Lv10 또는 13:00 보스 npcs=이 스테이지에 나오는 NPC 순서(npcAt 시각마다 차례로) bgm·bossBgm=sfx.json bgm.tracks 이름(파일이 없으면 무음) S2 호남 수복(D27): 점령부대·저격수(통신 노이즈 방해원)·기관총반, 엘리트 SU-76, 보스 호남 점령사단장. S3 대전 탈환: 공병(지뢰 지대)·전령 오토바이·대전차포병, 엘리트 T-34/85, 보스 포병연대장. 환경 방해는 적이 건다(S2 저격수 노이즈·S3 공병 지뢰)라 disruptions 표는 비움. 스폰은 S1과 같은 시간 틀, 스테이지 배율(§7.3 core/scaling)이 체력·공격·밀도를 올림. S4 산악 능선(D28): 침투병(은신)·수류탄병·화염방사병, 엘리트 산악포 진지(고정), 환경 방해 뒤집힌 카드(스테이지 일정). S5 인천 상륙 후 북진: 돌격대(무리)·박격포 분대·방공포병(5:00부터, 등장 중 적 방공망 — 방해원이 거는 환경 방해), 엘리트 자주포 대대. S4부터 적 이동 ×1.1(scaling.json speedBands). S6 서울 수복(D32): 장애물 있는 첫 전장(floor S6 obstacles), 저격수·정치보위요원이 통신 노이즈 + 스테이지 포연(7:00부터) 복합 — 카드 가림은 동시 1개라 우선순위로 번갈아, 엘리트 중전차 대대, 보스 서울방어사령관. S7 38선 돌파(D33): 중공군 첫 등장, bursts=[{at,enemy,count,arcDeg,warnSec,label}] 대규모 군집(동시 상한 maxAlive 우선, 남은 수는 대기열), 보급선 차단은 척후병이 거는 방해. S8 청천강 전선(D34): 저격 분대(무리)·대전차 공격조·MiG-15(공중, 5:00부터), 엘리트 로켓포대, 환경 방해 악천후(7:00부터 3분마다 60초). S9 평양 탈환(D35): 근위병(무리)·특수부대원(대시)·대공 기관포(5:00부터 → 적 방공망), 엘리트 중전차 근위연대 = 포위망(스폰 +50% 사방·이동 −10%, 처치하면 해제), 보스 평양 방어 총사령관. S10 압록강 진격(D36, 최종): environment=상시 환경(혹한), disruptionPolicy=방해 겹침 결정 기록. 동계 정예보병(빙판 가속)·산악 정예(연사)·MiG 편대, 엘리트 기갑·로켓 합동 대대, 최종 보스 북방 연합 총사령관. spawnScale=스폰 표 전체 배율(D39 밸런스 1차: sim:balance의 'S1 대비 비율'이 S2 1.1 → S10 0.85로 완만히 어려워지게, docs/BALANCE.md). earlyDensity={untilSec,mult}=첫 untilSec초 스폰 밀도 ×mult(게임 테스트: S1 첫 4분 화면 적 3~16체로 한산함 → S1 1.5·S2 1.3·S3 1.15, 뒤 스테이지는 이미 붐벼 그대로). earlyDensity.only(단순성 점검)=초반 밀도는 이 적(돌격형 졸개)에만 곱함 — 박격포·저격 같은 원거리 위협까지 늘리면 입문 구간이 갑자기 아파짐(S1 봇 3~5분 박격포 16회 피격). rules.rush(2026-11-14, 초반 사건 밀도): 모든 지역에 firstSec부터 everySec마다 untilSec까지 '돌격대'(그 구간의 기본 적 base + grow×회차 체가 한 방향 arcDeg 원호에서, warnSec 전 방향 예고). 엘리트·기존 군집과 avoidSec 안이거나 대군집 구간·보스 임박이면 건너뜀. clearSec 안에 전부 격퇴하면 자석 + TP rewardTp. rules.overLevel(2026-11-15): 플레이어 레벨이 from을 넘는 1레벨마다 보스의 공격 사이 쉬는 시간(대기·회복)이 bossAttackRatePerLevel만큼 빨리 지나감(최대 bossAttackRateMax배). 예고·충전·판정 시간은 그대로라 피할 틈은 같고 공격이 잦아질 뿐. bossLines(2026-11-28, 사용자: 보스 장면에 대사)=보스 등장 때 intro(보스, 차례로) → reply(아군 본부 무전), 체력 절반에 half, 쓰러질 때 defeat. 실존 인물 없음(가상의 지휘관), 잔혹한 표현 없음(PRD §1) 2026-11-28(사용자: 5개 지역 추가, 역사 순서): S11 춘천·홍천(1950.6.25)·S12 영천(9.5)·S13 장사 상륙(9.14)·S14 원산(10.10)·S15 함흥(10.17) 추가, 진행 순서는 map.json nodes(날짜순). tier=난이도 단계(1~10, core/scaling·카드 배율·마이너스 혼입이 씀 — 지역 번호가 아니라 이 값). bossName=같은 보스 그림을 쓰는 다른 지휘관 이름. history=전투 시작 자막(date·place·lines). 고증: 중공군은 10.25 청천강 부근에서 처음 교전 → 38선 돌파(10.1)·평양(10.19)에는 북한군만",
   "rules": {
     "newElementGapSec": 60,
     "maxDisruptions": 2,
@@ -25,8 +25,8 @@
   },
   "stages": {
     "S1": {
-      "name": "낙동강 방어선",
-      "region": "경상도",
+      "name": "낙동강 방어선 — 다부동",
+      "region": "경상북도",
       "floor": "S1",
       "maxAlive": 160,
       "phases": [
@@ -224,7 +224,16 @@
         "reply": "저 지휘관만 막으면 낙동강 전선은 버틴다. 물러서지 마라!",
         "half": "어째서… 저 고지가 아직도 버티고 있단 말인가!",
         "defeat": "도하… 실패다… 전군, 강 건너로 물러나라…"
-      }
+      },
+      "history": {
+        "date": "1950. 8.",
+        "place": "경북 칠곡 다부동",
+        "lines": [
+          "낙동강까지 밀려난 마지막 방어선.",
+          "다부동 고지에서 국군과 유엔군은 한 달 가까이 대구를 지켜 냈다."
+        ]
+      },
+      "tier": 1
     },
     "S2": {
       "name": "호남 수복",
@@ -439,7 +448,16 @@
         "reply": "들판을 되찾을 때다. 사단장의 지휘부를 끊어라!",
         "half": "보급선이 끊겼다고? 이 들판이 이렇게 넓었던가…",
         "defeat": "호남을… 지키지 못했다…"
-      }
+      },
+      "history": {
+        "date": "1950. 9. 말",
+        "place": "전남 광주·전북 전주",
+        "lines": [
+          "반격에 고립된 적이 호남 곳곳에 남아 있었다.",
+          "반격군이 광주와 전주를 되찾으며 호남을 수복했다."
+        ]
+      },
+      "tier": 5
     },
     "S3": {
       "name": "대전 탈환",
@@ -666,10 +684,19 @@
         "reply": "포격 사이 틈을 노려라. 포병연대장만 잡으면 대전이 열린다!",
         "half": "포성이… 줄어든다… 관측반은 무엇을 하고 있나!",
         "defeat": "포대가 침묵했다… 대전은… 넘겨준다…"
-      }
+      },
+      "history": {
+        "date": "1950. 9. 28.",
+        "place": "충남 대전",
+        "lines": [
+          "낙동강을 넘어 북상한 반격군이 대전에 닿았다.",
+          "7월에 내주었던 중부의 길목을 되찾았다."
+        ]
+      },
+      "tier": 4
     },
     "S4": {
-      "name": "산악 능선 전투",
+      "name": "중부 산악 북진",
       "region": "강원도",
       "floor": "S4",
       "maxAlive": 170,
@@ -893,10 +920,19 @@
         "reply": "능선을 하나씩 넘어라. 사령관은 꼭대기에 있다!",
         "half": "산을… 이렇게 빨리 오른단 말인가…",
         "defeat": "능선이… 무너졌다… 강원은 끝났다…"
-      }
+      },
+      "history": {
+        "date": "1950. 10. 초",
+        "place": "강원 철원·금화",
+        "lines": [
+          "국군이 중부 산악 지대를 따라 북으로 진격했다.",
+          "길 없는 능선마다 숨은 적이 기다리고 있었다."
+        ]
+      },
+      "tier": 6
     },
     "S5": {
-      "name": "인천 상륙 후 북진",
+      "name": "인천 상륙작전",
       "region": "경기도",
       "floor": "S5",
       "maxAlive": 180,
@@ -1112,7 +1148,16 @@
         "reply": "상륙은 성공했다. 이제 북진이다 — 군단장을 돌파하라!",
         "half": "바다에서도, 땅에서도… 끝도 없이 밀려온다…",
         "defeat": "서울로 가는 문이… 열려 버렸다…"
-      }
+      },
+      "history": {
+        "date": "1950. 9. 15.",
+        "place": "경기 인천",
+        "lines": [
+          "밀물과 썰물의 차가 9m를 넘는 위험한 바다.",
+          "유엔군과 국군 해병대가 인천에 상륙해 전세를 단숨에 뒤집었다."
+        ]
+      },
+      "tier": 3
     },
     "S6": {
       "name": "서울 수복",
@@ -1343,11 +1388,20 @@
         "reply": "서울이 기다린다. 사령부만 무너뜨리면 다시 깃발을 올릴 수 있다!",
         "half": "바리케이드가… 하나씩 무너진다…",
         "defeat": "서울은… 다시 저들의 것이 되었다…"
-      }
+      },
+      "history": {
+        "date": "1950. 9. 28.",
+        "place": "서울",
+        "lines": [
+          "치열한 시가전 끝에 중앙청에 다시 태극기가 올랐다.",
+          "빼앗긴 지 석 달 만에 서울을 되찾았다."
+        ]
+      },
+      "tier": 4
     },
     "S7": {
       "name": "38선 돌파",
-      "region": "황해도",
+      "region": "강원도",
       "floor": "S7",
       "maxAlive": 200,
       "phases": [
@@ -1360,7 +1414,7 @@
               "perSec": 0.4
             },
             {
-              "enemy": "E31",
+              "enemy": "E06",
               "perSec": 0.4
             }
           ]
@@ -1374,11 +1428,11 @@
               "perSec": 0.4
             },
             {
-              "enemy": "E31",
+              "enemy": "E06",
               "perSec": 0.5
             },
             {
-              "enemy": "E32",
+              "enemy": "E02",
               "perSec": 0.04
             }
           ]
@@ -1392,15 +1446,15 @@
               "perSec": 0.4
             },
             {
-              "enemy": "E31",
+              "enemy": "E06",
               "perSec": 0.55
             },
             {
-              "enemy": "E32",
+              "enemy": "E02",
               "perSec": 0.05
             },
             {
-              "enemy": "E33",
+              "enemy": "E21",
               "perSec": 0.03
             }
           ]
@@ -1414,15 +1468,15 @@
               "perSec": 0.45
             },
             {
-              "enemy": "E31",
+              "enemy": "E06",
               "perSec": 0.6
             },
             {
-              "enemy": "E32",
+              "enemy": "E02",
               "perSec": 0.05
             },
             {
-              "enemy": "E33",
+              "enemy": "E21",
               "perSec": 0.035
             }
           ]
@@ -1436,15 +1490,15 @@
               "perSec": 0.5
             },
             {
-              "enemy": "E31",
+              "enemy": "E06",
               "perSec": 0.7
             },
             {
-              "enemy": "E32",
+              "enemy": "E02",
               "perSec": 0.06
             },
             {
-              "enemy": "E33",
+              "enemy": "E21",
               "perSec": 0.04
             }
           ]
@@ -1458,15 +1512,15 @@
               "perSec": 0.5
             },
             {
-              "enemy": "E31",
+              "enemy": "E06",
               "perSec": 0.75
             },
             {
-              "enemy": "E32",
+              "enemy": "E02",
               "perSec": 0.06
             },
             {
-              "enemy": "E33",
+              "enemy": "E21",
               "perSec": 0.04
             }
           ]
@@ -1533,22 +1587,22 @@
       "elites": [
         {
           "at": 240,
-          "enemy": "E34",
+          "enemy": "E24",
           "warnSec": 3
         },
         {
           "at": 540,
-          "enemy": "E34",
+          "enemy": "E24",
           "warnSec": 3
         },
         {
           "at": 680,
-          "enemy": "E34",
+          "enemy": "E24",
           "warnSec": 3
         }
       ],
       "boss": {
-        "enemy": "E35",
+        "enemy": "E40",
         "trigger": {
           "level": 10,
           "time": 780
@@ -1570,13 +1624,23 @@
       "spawnScale": 1.05,
       "bossLines": {
         "intro": [
-          "38선 너머는 우리의 땅이다. 한 발짝도 들이지 마라!",
-          "지원 사단이 도착했다. 이제 밀어낼 차례다!"
+          "38선 너머는 한 발짝도 들이지 마라!",
+          "경비사단은 끝까지 이 선을 지킨다!"
         ],
-        "reply": "38선을 넘는다. 오늘 우리는 멈추지 않는다!",
-        "half": "지원군이 왔는데도… 밀린다고?",
-        "defeat": "선이… 무너졌다. 북으로… 물러난다…"
-      }
+        "reply": "오늘, 우리가 가장 먼저 38선을 넘는다!",
+        "half": "이 선이… 이렇게 쉽게 무너진단 말인가…",
+        "defeat": "38선이… 뚫렸다. 북으로… 물러난다…"
+      },
+      "bossName": "38선 경비사단장",
+      "history": {
+        "date": "1950. 10. 1.",
+        "place": "강원 양양",
+        "lines": [
+          "국군 3사단이 동해안에서 가장 먼저 38선을 넘었다.",
+          "이날은 훗날 '국군의 날'이 되었다."
+        ]
+      },
+      "tier": 6
     },
     "S8": {
       "name": "청천강 전선",
@@ -1767,7 +1831,7 @@
         }
       ],
       "boss": {
-        "enemy": "E40",
+        "enemy": "E35",
         "trigger": {
           "level": 10,
           "time": 780
@@ -1801,13 +1865,23 @@
       "spawnScale": 0.9,
       "bossLines": {
         "intro": [
-          "청천강은 넘을 수 없다. 강물이 너희의 마지막 길이 될 것이다.",
-          "다리를 모두 끊어라. 강가에서 막는다!"
+          "이제부터는 우리가 상대다. 청천강이 너희의 끝이다!",
+          "산속에 숨은 군단이 모두 내려온다!"
         ],
-        "reply": "강은 건널 수 있다. 공병이 길을 냈다 — 군단장을 쓰러뜨려라!",
-        "half": "다리를 끊었는데도… 어떻게 건너온 것인가…",
-        "defeat": "강이… 저들을 막지 못했다…"
-      }
+        "reply": "낯선 군대가 나타났다. 당황하지 말고 진형을 지켜라!",
+        "half": "이 정도의 저항이라니… 예상과 다르다…",
+        "defeat": "선봉이… 꺾였다…"
+      },
+      "bossName": "중공군 선봉 사단장",
+      "history": {
+        "date": "1950. 10. 25.",
+        "place": "평북 청천강",
+        "lines": [
+          "청천강을 건넌 진격로 앞에 낯선 군대가 나타났다.",
+          "중공군이 전쟁에 뛰어든 것이다."
+        ]
+      },
+      "tier": 9
     },
     "S9": {
       "name": "평양 탈환",
@@ -1820,7 +1894,7 @@
           "to": 90,
           "spawns": [
             {
-              "enemy": "E31",
+              "enemy": "E06",
               "perSec": 0.5
             },
             {
@@ -1834,7 +1908,7 @@
           "to": 180,
           "spawns": [
             {
-              "enemy": "E31",
+              "enemy": "E06",
               "perSec": 0.5
             },
             {
@@ -1852,7 +1926,7 @@
           "to": 300,
           "spawns": [
             {
-              "enemy": "E31",
+              "enemy": "E06",
               "perSec": 0.55
             },
             {
@@ -1874,7 +1948,7 @@
           "to": 480,
           "spawns": [
             {
-              "enemy": "E31",
+              "enemy": "E06",
               "perSec": 0.6
             },
             {
@@ -1900,7 +1974,7 @@
           "to": 720,
           "spawns": [
             {
-              "enemy": "E31",
+              "enemy": "E06",
               "perSec": 0.7
             },
             {
@@ -1926,7 +2000,7 @@
           "to": null,
           "spawns": [
             {
-              "enemy": "E31",
+              "enemy": "E06",
               "perSec": 0.75
             },
             {
@@ -2026,11 +2100,20 @@
         "reply": "평양이 눈앞이다. 총사령관만 꺾으면 북쪽 길이 열린다!",
         "half": "이 도시가… 함락된다고? 있을 수 없다…",
         "defeat": "평양이… 떨어졌다…"
-      }
+      },
+      "history": {
+        "date": "1950. 10. 19.",
+        "place": "평양",
+        "lines": [
+          "국군과 유엔군이 대동강을 건너 평양에 들어섰다.",
+          "개전 넉 달 만에 북한의 수도를 되찾았다."
+        ]
+      },
+      "tier": 8
     },
     "S10": {
-      "name": "압록강 진격",
-      "region": "함경도",
+      "name": "압록강 — 초산",
+      "region": "평안북도",
       "floor": "S10",
       "maxAlive": 210,
       "environment": {
@@ -2264,7 +2347,1147 @@
         "reply": "저 강이 압록강이다. 마지막 결전이다 — 모두 끝까지 함께 간다!",
         "half": "눈보라도… 저들을 멈추지 못한단 말인가…",
         "defeat": "압록강에… 저들의 발걸음이 닿았다…"
-      }
+      },
+      "history": {
+        "date": "1950. 10. 26.",
+        "place": "평북 초산",
+        "lines": [
+          "국군 6사단 7연대가 마침내 압록강 초산에 닿았다.",
+          "병사들은 수통에 강물을 담아 승리의 소식을 보냈다."
+        ]
+      },
+      "tier": 10
+    },
+    "S11": {
+      "name": "춘천·홍천 전투",
+      "region": "강원도",
+      "floor": "S4",
+      "maxAlive": 160,
+      "phases": [
+        {
+          "from": 0,
+          "to": 90,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.6
+            }
+          ]
+        },
+        {
+          "from": 90,
+          "to": 150,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.7
+            },
+            {
+              "enemy": "E16",
+              "perSec": 0.25
+            }
+          ]
+        },
+        {
+          "from": 150,
+          "to": 240,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.75
+            },
+            {
+              "enemy": "E16",
+              "perSec": 0.25
+            },
+            {
+              "enemy": "E03",
+              "perSec": 0.06
+            }
+          ]
+        },
+        {
+          "from": 240,
+          "to": 480,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.8
+            },
+            {
+              "enemy": "E16",
+              "perSec": 0.3
+            },
+            {
+              "enemy": "E03",
+              "perSec": 0.09
+            }
+          ]
+        },
+        {
+          "from": 480,
+          "to": 720,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 1.0
+            },
+            {
+              "enemy": "E16",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E03",
+              "perSec": 0.112
+            }
+          ]
+        },
+        {
+          "from": 720,
+          "to": null,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 1.1
+            },
+            {
+              "enemy": "E16",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E03",
+              "perSec": 0.12
+            }
+          ]
+        }
+      ],
+      "pacing": [
+        {
+          "from": 450,
+          "to": 470,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        },
+        {
+          "from": 480,
+          "to": 570,
+          "mult": 1.8,
+          "label": "대군집 접근!"
+        },
+        {
+          "from": 570,
+          "to": 590,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        },
+        {
+          "from": 620,
+          "to": 710,
+          "mult": 1.8,
+          "label": "대군집 접근!"
+        },
+        {
+          "from": 710,
+          "to": 730,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        }
+      ],
+      "elites": [
+        {
+          "at": 240,
+          "enemy": "E09",
+          "warnSec": 3
+        },
+        {
+          "at": 540,
+          "enemy": "E09",
+          "warnSec": 3
+        },
+        {
+          "at": 680,
+          "enemy": "E09",
+          "warnSec": 3
+        }
+      ],
+      "boss": {
+        "enemy": "E20",
+        "trigger": {
+          "level": 10,
+          "time": 780
+        },
+        "warnSec": 15,
+        "spawnMult": 0.6
+      },
+      "disruptions": [
+        {
+          "type": "smoke",
+          "category": "a",
+          "firstAt": 300,
+          "intervalSec": 80,
+          "durationSec": 10,
+          "warnSec": 10,
+          "minEnemiesOnScreen": 15,
+          "priority": 1,
+          "source": "stage"
+        }
+      ],
+      "npcAt": [
+        360,
+        600
+      ],
+      "npcs": [
+        "N02",
+        "N01"
+      ],
+      "bgm": "bgm_stage11",
+      "bossBgm": "bgm_boss11",
+      "earlyDensity": {
+        "untilSec": 240,
+        "mult": 1.5,
+        "only": [
+          "E01",
+          "E16"
+        ]
+      },
+      "bossLines": {
+        "intro": [
+          "38선을 넘었다! 사흘 안에 춘천을 지나 서울을 에워싼다!",
+          "산길은 우리 편이다. 소양강을 건너라!"
+        ],
+        "reply": "춘천을 사흘만 지키면 서울이 숨을 돌린다. 버텨라!",
+        "half": "사흘이면 될 줄 알았는데… 이 고개가 왜 넘어가지 않는가…",
+        "defeat": "춘천에서… 발이 묶였다…"
+      },
+      "bossName": "춘천 공략 사단장",
+      "history": {
+        "date": "1950. 6. 25.",
+        "place": "강원 춘천·홍천",
+        "lines": [
+          "새벽 4시, 38선 전역에서 포성이 울렸다.",
+          "국군 6사단은 사흘 동안 춘천을 지켜 내 적의 서울 포위 계획을 늦췄다."
+        ]
+      },
+      "tier": 1
+    },
+    "S12": {
+      "name": "영천 전투",
+      "region": "경상북도",
+      "floor": "S1",
+      "maxAlive": 160,
+      "phases": [
+        {
+          "from": 0,
+          "to": 90,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.6
+            }
+          ]
+        },
+        {
+          "from": 90,
+          "to": 150,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.7
+            },
+            {
+              "enemy": "E08",
+              "perSec": 0.25
+            }
+          ]
+        },
+        {
+          "from": 150,
+          "to": 240,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.75
+            },
+            {
+              "enemy": "E08",
+              "perSec": 0.25
+            },
+            {
+              "enemy": "E03",
+              "perSec": 0.06
+            }
+          ]
+        },
+        {
+          "from": 240,
+          "to": 480,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.8
+            },
+            {
+              "enemy": "E08",
+              "perSec": 0.3
+            },
+            {
+              "enemy": "E03",
+              "perSec": 0.09
+            }
+          ]
+        },
+        {
+          "from": 480,
+          "to": 720,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 1.0
+            },
+            {
+              "enemy": "E08",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E03",
+              "perSec": 0.112
+            }
+          ]
+        },
+        {
+          "from": 720,
+          "to": null,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 1.1
+            },
+            {
+              "enemy": "E08",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E03",
+              "perSec": 0.12
+            }
+          ]
+        }
+      ],
+      "pacing": [
+        {
+          "from": 450,
+          "to": 470,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        },
+        {
+          "from": 480,
+          "to": 570,
+          "mult": 1.8,
+          "label": "대군집 접근!"
+        },
+        {
+          "from": 570,
+          "to": 590,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        },
+        {
+          "from": 620,
+          "to": 710,
+          "mult": 1.8,
+          "label": "대군집 접근!"
+        },
+        {
+          "from": 710,
+          "to": 730,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        }
+      ],
+      "elites": [
+        {
+          "at": 240,
+          "enemy": "E14",
+          "warnSec": 3
+        },
+        {
+          "at": 540,
+          "enemy": "E14",
+          "warnSec": 3
+        },
+        {
+          "at": 680,
+          "enemy": "E14",
+          "warnSec": 3
+        }
+      ],
+      "boss": {
+        "enemy": "E10",
+        "trigger": {
+          "level": 10,
+          "time": 780
+        },
+        "warnSec": 15,
+        "spawnMult": 0.6
+      },
+      "disruptions": [
+        {
+          "type": "smoke",
+          "category": "a",
+          "firstAt": 300,
+          "intervalSec": 80,
+          "durationSec": 10,
+          "warnSec": 10,
+          "minEnemiesOnScreen": 15,
+          "priority": 1,
+          "source": "stage"
+        }
+      ],
+      "npcAt": [
+        360,
+        600
+      ],
+      "npcs": [
+        "N03",
+        "N01"
+      ],
+      "bgm": "bgm_stage12",
+      "bossBgm": "bgm_boss12",
+      "earlyDensity": {
+        "untilSec": 240,
+        "mult": 1.5,
+        "only": [
+          "E01",
+          "E08"
+        ]
+      },
+      "bossLines": {
+        "intro": [
+          "영천만 뚫으면 대구도 부산도 끝이다!",
+          "전차를 앞세워라. 이 고개만 넘으면 된다!"
+        ],
+        "reply": "영천을 내주면 방어선 전체가 흔들린다. 반드시 되찾아라!",
+        "half": "되찾으러 왔다고? 아직 힘이 남아 있었단 말인가…",
+        "defeat": "영천을… 다시 빼앗겼다…"
+      },
+      "bossName": "영천 돌파 사단장",
+      "history": {
+        "date": "1950. 9. 5.",
+        "place": "경북 영천",
+        "lines": [
+          "영천이 뚫리면 대구와 부산이 위태로웠다.",
+          "국군은 영천을 되찾아 방어선을 지키고 반격의 발판을 놓았다."
+        ]
+      },
+      "tier": 2
+    },
+    "S13": {
+      "name": "장사 상륙작전",
+      "region": "경상북도",
+      "floor": "S5",
+      "maxAlive": 180,
+      "phases": [
+        {
+          "from": 0,
+          "to": 90,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.45
+            },
+            {
+              "enemy": "E06",
+              "perSec": 0.3
+            }
+          ]
+        },
+        {
+          "from": 90,
+          "to": 180,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E06",
+              "perSec": 0.35
+            },
+            {
+              "enemy": "E07",
+              "perSec": 0.04
+            }
+          ]
+        },
+        {
+          "from": 180,
+          "to": 300,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E06",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E07",
+              "perSec": 0.05
+            },
+            {
+              "enemy": "E22",
+              "perSec": 0.06
+            }
+          ]
+        },
+        {
+          "from": 300,
+          "to": 480,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.45
+            },
+            {
+              "enemy": "E06",
+              "perSec": 0.45
+            },
+            {
+              "enemy": "E07",
+              "perSec": 0.06
+            },
+            {
+              "enemy": "E22",
+              "perSec": 0.07
+            },
+            {
+              "enemy": "E08",
+              "perSec": 0.03
+            }
+          ]
+        },
+        {
+          "from": 480,
+          "to": 720,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.5
+            },
+            {
+              "enemy": "E06",
+              "perSec": 0.5
+            },
+            {
+              "enemy": "E07",
+              "perSec": 0.07
+            },
+            {
+              "enemy": "E22",
+              "perSec": 0.08
+            },
+            {
+              "enemy": "E08",
+              "perSec": 0.035
+            }
+          ]
+        },
+        {
+          "from": 720,
+          "to": null,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.55
+            },
+            {
+              "enemy": "E06",
+              "perSec": 0.55
+            },
+            {
+              "enemy": "E07",
+              "perSec": 0.08
+            },
+            {
+              "enemy": "E22",
+              "perSec": 0.09
+            },
+            {
+              "enemy": "E08",
+              "perSec": 0.04
+            }
+          ]
+        }
+      ],
+      "pacing": [
+        {
+          "from": 450,
+          "to": 470,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        },
+        {
+          "from": 480,
+          "to": 570,
+          "mult": 1.8,
+          "label": "대군집 접근!"
+        },
+        {
+          "from": 570,
+          "to": 590,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        },
+        {
+          "from": 620,
+          "to": 710,
+          "mult": 1.8,
+          "label": "대군집 접근!"
+        },
+        {
+          "from": 710,
+          "to": 730,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        }
+      ],
+      "elites": [
+        {
+          "at": 240,
+          "enemy": "E04",
+          "warnSec": 3
+        },
+        {
+          "at": 540,
+          "enemy": "E04",
+          "warnSec": 3
+        },
+        {
+          "at": 680,
+          "enemy": "E04",
+          "warnSec": 3
+        }
+      ],
+      "boss": {
+        "enemy": "E15",
+        "trigger": {
+          "level": 10,
+          "time": 780
+        },
+        "warnSec": 15,
+        "spawnMult": 0.6
+      },
+      "disruptions": [
+        {
+          "type": "smoke",
+          "category": "a",
+          "firstAt": 420,
+          "intervalSec": 80,
+          "durationSec": 10,
+          "warnSec": 10,
+          "minEnemiesOnScreen": 15,
+          "priority": 1,
+          "source": "stage"
+        }
+      ],
+      "npcAt": [
+        360,
+        600
+      ],
+      "npcs": [
+        "N05",
+        "N02"
+      ],
+      "bgm": "bgm_stage13",
+      "bossBgm": "bgm_boss13",
+      "spawnScale": 1.0,
+      "bossLines": {
+        "intro": [
+          "해안에 배가 닿았다! 상륙한 자들을 바다로 돌려보내라!",
+          "전차를 해변으로! 한 놈도 올라오지 못하게 하라!"
+        ],
+        "reply": "우리가 버티는 만큼 적의 눈이 이쪽에 묶인다. 조금만 더!",
+        "half": "저 어린 병사들이… 물러서지 않는다…",
+        "defeat": "이 해안에… 적의 눈이 묶여 버렸다…"
+      },
+      "bossName": "장사리 해안 방어대장",
+      "history": {
+        "date": "1950. 9. 14.",
+        "place": "경북 영덕 장사리",
+        "lines": [
+          "인천 상륙 하루 전, 동해안 장사리 해변.",
+          "학도병 772명이 적의 눈을 돌리려 거친 파도 속으로 상륙했다."
+        ]
+      },
+      "tier": 2
+    },
+    "S14": {
+      "name": "원산 탈환",
+      "region": "함경남도",
+      "floor": "S7",
+      "maxAlive": 180,
+      "phases": [
+        {
+          "from": 0,
+          "to": 90,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.45
+            },
+            {
+              "enemy": "E06",
+              "perSec": 0.3
+            }
+          ]
+        },
+        {
+          "from": 90,
+          "to": 180,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E06",
+              "perSec": 0.35
+            },
+            {
+              "enemy": "E26",
+              "perSec": 0.04
+            }
+          ]
+        },
+        {
+          "from": 180,
+          "to": 300,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E06",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E26",
+              "perSec": 0.05
+            },
+            {
+              "enemy": "E22",
+              "perSec": 0.06
+            }
+          ]
+        },
+        {
+          "from": 300,
+          "to": 480,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.45
+            },
+            {
+              "enemy": "E06",
+              "perSec": 0.45
+            },
+            {
+              "enemy": "E26",
+              "perSec": 0.06
+            },
+            {
+              "enemy": "E22",
+              "perSec": 0.07
+            },
+            {
+              "enemy": "E17",
+              "perSec": 0.03
+            }
+          ]
+        },
+        {
+          "from": 480,
+          "to": 720,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.5
+            },
+            {
+              "enemy": "E06",
+              "perSec": 0.5
+            },
+            {
+              "enemy": "E26",
+              "perSec": 0.07
+            },
+            {
+              "enemy": "E22",
+              "perSec": 0.08
+            },
+            {
+              "enemy": "E17",
+              "perSec": 0.035
+            }
+          ]
+        },
+        {
+          "from": 720,
+          "to": null,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.55
+            },
+            {
+              "enemy": "E06",
+              "perSec": 0.55
+            },
+            {
+              "enemy": "E26",
+              "perSec": 0.08
+            },
+            {
+              "enemy": "E22",
+              "perSec": 0.09
+            },
+            {
+              "enemy": "E17",
+              "perSec": 0.04
+            }
+          ]
+        }
+      ],
+      "pacing": [
+        {
+          "from": 450,
+          "to": 470,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        },
+        {
+          "from": 480,
+          "to": 570,
+          "mult": 1.8,
+          "label": "대군집 접근!"
+        },
+        {
+          "from": 570,
+          "to": 590,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        },
+        {
+          "from": 620,
+          "to": 710,
+          "mult": 1.8,
+          "label": "대군집 접근!"
+        },
+        {
+          "from": 710,
+          "to": 730,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        }
+      ],
+      "elites": [
+        {
+          "at": 240,
+          "enemy": "E29",
+          "warnSec": 3
+        },
+        {
+          "at": 540,
+          "enemy": "E29",
+          "warnSec": 3
+        },
+        {
+          "at": 680,
+          "enemy": "E29",
+          "warnSec": 3
+        }
+      ],
+      "boss": {
+        "enemy": "E25",
+        "trigger": {
+          "level": 10,
+          "time": 780
+        },
+        "warnSec": 15,
+        "spawnMult": 0.6
+      },
+      "disruptions": [],
+      "npcAt": [
+        360,
+        600
+      ],
+      "npcs": [
+        "N10",
+        "N03"
+      ],
+      "bgm": "bgm_stage14",
+      "bossBgm": "bgm_boss14",
+      "spawnScale": 1.0,
+      "bossLines": {
+        "intro": [
+          "원산은 동해의 관문이다. 쉽게 내주지 않는다!",
+          "항구의 포대를 모두 돌려라!"
+        ],
+        "reply": "동해안을 따라 여기까지 왔다. 원산을 손에 넣자!",
+        "half": "벌써 항구까지… 이렇게 빨리 올라올 줄이야…",
+        "defeat": "원산의 문이… 열렸다…"
+      },
+      "bossName": "원산 방어사령관",
+      "history": {
+        "date": "1950. 10. 10.",
+        "place": "함남 원산",
+        "lines": [
+          "동해안을 따라 북진한 국군 1군단이 원산에 들어섰다.",
+          "북녘 동해안의 큰 항구 도시를 손에 넣었다."
+        ]
+      },
+      "tier": 7
+    },
+    "S15": {
+      "name": "함흥 진격",
+      "region": "함경남도",
+      "floor": "S8",
+      "maxAlive": 170,
+      "phases": [
+        {
+          "from": 0,
+          "to": 90,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E41",
+              "perSec": 0.3
+            }
+          ]
+        },
+        {
+          "from": 90,
+          "to": 180,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E41",
+              "perSec": 0.35
+            },
+            {
+              "enemy": "E16",
+              "perSec": 0.08
+            }
+          ]
+        },
+        {
+          "from": 180,
+          "to": 300,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E41",
+              "perSec": 0.4
+            },
+            {
+              "enemy": "E16",
+              "perSec": 0.1
+            },
+            {
+              "enemy": "E17",
+              "perSec": 0.07
+            }
+          ]
+        },
+        {
+          "from": 300,
+          "to": 420,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.45
+            },
+            {
+              "enemy": "E41",
+              "perSec": 0.45
+            },
+            {
+              "enemy": "E16",
+              "perSec": 0.12
+            },
+            {
+              "enemy": "E17",
+              "perSec": 0.08
+            }
+          ]
+        },
+        {
+          "from": 420,
+          "to": 720,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.5
+            },
+            {
+              "enemy": "E41",
+              "perSec": 0.5
+            },
+            {
+              "enemy": "E16",
+              "perSec": 0.13
+            },
+            {
+              "enemy": "E17",
+              "perSec": 0.1
+            },
+            {
+              "enemy": "E18",
+              "perSec": 0.06
+            }
+          ]
+        },
+        {
+          "from": 720,
+          "to": null,
+          "spawns": [
+            {
+              "enemy": "E01",
+              "perSec": 0.55
+            },
+            {
+              "enemy": "E41",
+              "perSec": 0.55
+            },
+            {
+              "enemy": "E16",
+              "perSec": 0.14
+            },
+            {
+              "enemy": "E17",
+              "perSec": 0.1
+            },
+            {
+              "enemy": "E18",
+              "perSec": 0.07
+            }
+          ]
+        }
+      ],
+      "pacing": [
+        {
+          "from": 450,
+          "to": 470,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        },
+        {
+          "from": 480,
+          "to": 570,
+          "mult": 1.8,
+          "label": "대군집 접근!"
+        },
+        {
+          "from": 570,
+          "to": 590,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        },
+        {
+          "from": 620,
+          "to": 710,
+          "mult": 1.8,
+          "label": "대군집 접근!"
+        },
+        {
+          "from": 710,
+          "to": 730,
+          "mult": 0.5,
+          "label": "숨 고르기"
+        }
+      ],
+      "elites": [
+        {
+          "at": 240,
+          "enemy": "E19",
+          "warnSec": 3
+        },
+        {
+          "at": 540,
+          "enemy": "E19",
+          "warnSec": 3
+        },
+        {
+          "at": 680,
+          "enemy": "E19",
+          "warnSec": 3
+        }
+      ],
+      "boss": {
+        "enemy": "E30",
+        "trigger": {
+          "level": 10,
+          "time": 780
+        },
+        "warnSec": 15,
+        "spawnMult": 0.6
+      },
+      "disruptions": [
+        {
+          "type": "flip",
+          "category": "a",
+          "firstAt": 300,
+          "intervalSec": 90,
+          "durationSec": 12,
+          "warnSec": 10,
+          "minEnemiesOnScreen": 12,
+          "priority": 1,
+          "source": "stage"
+        }
+      ],
+      "npcAt": [
+        360,
+        600
+      ],
+      "npcs": [
+        "N07",
+        "N08"
+      ],
+      "bgm": "bgm_stage15",
+      "bossBgm": "bgm_boss15",
+      "spawnScale": 1.15,
+      "bossLines": {
+        "intro": [
+          "함흥 평야에서 너희의 북진을 끝내 주마!",
+          "겨울이 오면 이 땅이 너희를 멈출 것이다!"
+        ],
+        "reply": "찬바람이 분다. 겨울이 오기 전에 함흥을 넘는다!",
+        "half": "추위도… 저들을 막지 못하는가…",
+        "defeat": "함흥이… 무너졌다…"
+      },
+      "bossName": "함흥 방어군단장",
+      "history": {
+        "date": "1950. 10. 17.",
+        "place": "함남 함흥·흥남",
+        "lines": [
+          "원산을 지나 더 북으로, 국군 수도사단이 함흥에 들어섰다.",
+          "북녘의 겨울이 다가오고 있었다."
+        ]
+      },
+      "tier": 7
     }
   }
 }

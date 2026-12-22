@@ -65,7 +65,7 @@
       "helpPad": "←→ choose · {pick} select",
       "helpTouch": "Tap a choice"
     },
-    "intro": "{n}/10  {region} · {name}\nDefeat the boss to capture — it appears at Lv {lv} or {time}",
+    "intro": "{n}/{total}  {region} · {name}\nDefeat the boss to capture — it appears at Lv {lv} or {time}",
     "obj": {
       "survive": "Goal: grow, then beat the boss (Lv {lv} or {time})"
     },
@@ -99,7 +99,9 @@
     "tpLabel": "TP",
     "opLabel": "OP",
     "chain": "Chain ×{n}  +{pct}%",
-    "dialogHq": "HQ radio"
+    "dialogHq": "HQ radio",
+    "introLabel": "OPERATION {n} / {total}  ·  {region}",
+    "introGoal": "Goal: survive and grow → defeat the boss (Lv {lv} or {time})"
   },
   "card": {
     "reject": {
@@ -278,7 +280,7 @@
     },
     "info": "Enemies: {enemies}\nBoss: {boss}\nDisruption: {disruption}",
     "status": "Status: {status}",
-    "goal": "From the Nakdong to the Yalu —\ncapture 10 regions in order, south to north.\n\nOne run = survive and grow → defeat the boss → capture (about 15 min)\n\nCaptures give merit and unlock new characters and skills. Even if you fall, you keep half the merit.",
+    "goal": "From Chuncheon on June 25, 1950 to the Yalu at Chosan on October 26,\nfight 15 battles in the order the war unfolded.\n\nOne run = survive and grow → defeat the boss → capture (about 15 min)\n\nCaptures unlock merit points and new characters and skills. If you fall, you keep half the merit.",
     "parallel": "38th parallel",
     "sea": {
       "east": "East Sea",
@@ -314,13 +316,13 @@
     "subtitle": "working title",
     "start": "Deploy",
     "ngPlus": "New Game+  Threat {n}",
-    "summary": "Captured {captured}/10 · Merit {merit}",
+    "summary": "Captured {captured}/{total} · Merit {merit}",
     "threat": " · Threat {n}",
     "bestStep": " · Best step {n}/100",
     "saveCorrupt": "Save was corrupted — backed up and started fresh",
     "saveMigrated": "Old save migrated to the new format",
     "restore": "Restore from backup (last good save)",
-    "tagline": "1950 — from the Nakdong to the Yalu: hold out and push north through 10 regions",
+    "tagline": "1950 — from Chuncheon to the Yalu: hold out and push north through 15 battles",
     "year": "1950 · THE KOREAN WAR",
     "titleEn": "KOREA 1950",
     "hint": "{up}{down} select   {ok} confirm"

@@ -57,6 +57,9 @@ test.describe('휴대폰(세로로 듦)', () => {
     await page.goto('/?reset=1&seed=1&stage=S1&battle=1');
     const mode = () => page.evaluate(() => document.getElementById('touch')?.dataset.mode);
     await expect.poll(mode, { timeout: 30_000 }).toBe('battle');
+    // 전투 시작 자막(시계 정지)을 건너뜀 — 화면을 누르면 넘어감
+    await page.evaluate(() => ((window as Win).__game?.scene.getScene('Hud') as unknown as { stageIntro?: { skip(): void } } | undefined)?.stageIntro?.skip());
+    await expect.poll(() => page.evaluate(() => (((window as Win).__game?.scene.getScene('Battle') ?? {}) as { clock: { hasScale(k: string): boolean } }).clock.hasScale('intro')), { timeout: 5_000 }).toBe(false);
     expect(await page.evaluate(() => document.getElementById('game')?.classList.contains('rot'))).toBe(true);
     const px = () => page.evaluate(() => (((window as Win).__game?.scene.getScene('Battle') ?? {}) as { player: { x: number } }).player.x);
     const x0 = await px();

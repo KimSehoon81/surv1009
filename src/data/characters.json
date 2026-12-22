@@ -85,7 +85,7 @@
       "name": "학도병",
       "role": "빠른 이동, 낮은 체력, 치명타 높음",
       "faction": "국군",
-      "unlock": "S1",
+      "unlock": "S11",
       "implemented": true,
       "stats": {
         "hp": 75,
@@ -122,7 +122,7 @@
       "name": "국군 수류탄병",
       "role": "투척 범위 폭발",
       "faction": "국군",
-      "unlock": "S1",
+      "unlock": "S11",
       "implemented": true,
       "stats": {
         "hp": 95,
@@ -155,7 +155,7 @@
       "name": "헌병",
       "role": "기절·군중 제어",
       "faction": "국군",
-      "unlock": "S1",
+      "unlock": "S11",
       "implemented": true,
       "stats": {
         "hp": 125,
@@ -190,7 +190,7 @@
       "name": "미 해병 BAR 사수",
       "role": "고속 연사",
       "faction": "미군",
-      "unlock": "S2",
+      "unlock": "S1",
       "implemented": true,
       "stats": {
         "hp": 105,
@@ -213,7 +213,7 @@
       "name": "미 육군 바주카병",
       "role": "관통 폭발",
       "faction": "미군",
-      "unlock": "S2",
+      "unlock": "S1",
       "implemented": true,
       "stats": {
         "hp": 100,
@@ -236,7 +236,7 @@
       "name": "미 군의관",
       "role": "회복 오라",
       "faction": "미군",
-      "unlock": "S2",
+      "unlock": "S1",
       "implemented": true,
       "stats": {
         "hp": 95,
@@ -270,7 +270,7 @@
       "name": "국군 기관총 사수",
       "role": "부채꼴 연사",
       "faction": "국군",
-      "unlock": "S3",
+      "unlock": "S12",
       "implemented": true,
       "stats": {
         "hp": 110,
@@ -293,7 +293,7 @@
       "name": "국군 공병",
       "role": "시한폭탄·지뢰",
       "faction": "국군",
-      "unlock": "S3",
+      "unlock": "S12",
       "implemented": true,
       "stats": {
         "hp": 100,
@@ -327,7 +327,7 @@
       "name": "국군 저격수",
       "role": "고배율 치명타",
       "faction": "국군",
-      "unlock": "S3",
+      "unlock": "S12",
       "implemented": true,
       "stats": {
         "hp": 85,
@@ -350,7 +350,7 @@
       "name": "미 레인저",
       "role": "돌격, 근접 가속",
       "faction": "미군",
-      "unlock": "S4",
+      "unlock": "S13",
       "implemented": true,
       "stats": {
         "hp": 115,
@@ -399,7 +399,7 @@
       "name": "미 포병 관측병",
       "role": "포격 호출 쿨다운 감소",
       "faction": "미군",
-      "unlock": "S4",
+      "unlock": "S13",
       "implemented": true,
       "stats": {
         "hp": 100,
@@ -441,7 +441,7 @@
       "name": "미 전차병",
       "role": "장갑, 고체력",
       "faction": "미군",
-      "unlock": "S4",
+      "unlock": "S13",
       "implemented": true,
       "stats": {
         "hp": 180,
@@ -683,7 +683,7 @@
       "name": "미 공군 지상통제관",
       "role": "공군 카드 성공률 증가",
       "faction": "미군",
-      "unlock": "S7",
+      "unlock": "S3",
       "implemented": true,
       "stats": {
         "hp": 95,
@@ -709,7 +709,7 @@
       "name": "미 해군 함포 관측병",
       "role": "해군 카드 강화",
       "faction": "미군",
-      "unlock": "S7",
+      "unlock": "S3",
       "implemented": true,
       "stats": {
         "hp": 100,
@@ -735,7 +735,7 @@
       "name": "필리핀군 전투원",
       "role": "균형형, 회피",
       "faction": "유엔군",
-      "unlock": "S7",
+      "unlock": "S3",
       "implemented": true,
       "stats": {
         "hp": 105,
@@ -768,7 +768,7 @@
       "name": "프랑스군 척탄병",
       "role": "수류탄 연쇄 폭발",
       "faction": "유엔군",
-      "unlock": "S8",
+      "unlock": "S2",
       "implemented": true,
       "stats": {
         "hp": 105,
@@ -792,7 +792,7 @@
       "name": "네덜란드군 보병",
       "role": "연사·안정",
       "faction": "유엔군",
-      "unlock": "S8",
+      "unlock": "S2",
       "implemented": true,
       "stats": {
         "hp": 105,
@@ -825,7 +825,7 @@
       "name": "태국군 보병",
       "role": "이동 중 회피",
       "faction": "유엔군",
-      "unlock": "S8",
+      "unlock": "S2",
       "implemented": true,
       "stats": {
         "hp": 100,
@@ -858,7 +858,7 @@
       "name": "국군 유격대원",
       "role": "기습·치명타",
       "faction": "국군",
-      "unlock": "S9",
+      "unlock": "S7",
       "implemented": true,
       "stats": {
         "hp": 95,
@@ -892,7 +892,7 @@
       "name": "미 헬기 조종사",
       "role": "공중 지원 소환",
       "faction": "미군",
-      "unlock": "S9",
+      "unlock": "S7",
       "implemented": true,
       "stats": {
         "hp": 95,
@@ -919,7 +919,7 @@
       "name": "연합군 참모장교",
       "role": "카드 성공률·레벨업 보정",
       "faction": "연합",
-      "unlock": "S9",
+      "unlock": "S7",
       "implemented": true,
       "stats": {
         "hp": 95,

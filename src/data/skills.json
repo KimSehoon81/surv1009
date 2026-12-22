@@ -48,7 +48,7 @@
     "AS01": {
       "name": "융단폭격",
       "slot": "Q",
-      "unlock": "S1 점령",
+      "unlock": "춘천·홍천 전투 점령",
       "tpCost": 50,
       "cooldownMs": 25000,
       "icon": "AS01",
@@ -58,7 +58,7 @@
     "AS02": {
       "name": "정밀 폭격",
       "slot": "Q",
-      "unlock": "S8 점령",
+      "unlock": "청천강 전선 점령",
       "tpCost": 45,
       "cooldownMs": 20000,
       "icon": "AS02",
@@ -68,7 +68,7 @@
     "AS05": {
       "name": "포병 집중사격",
       "slot": "E",
-      "unlock": "S2 점령",
+      "unlock": "낙동강 방어선 — 다부동 점령",
       "tpCost": 40,
       "cooldownMs": 22000,
       "icon": "AS05",
@@ -78,7 +78,7 @@
     "AS06": {
       "name": "연합군 지원대대",
       "slot": "E",
-      "unlock": "S3 점령",
+      "unlock": "영천 전투 점령",
       "tpCost": 45,
       "cooldownMs": 25000,
       "icon": "AS06",
@@ -88,7 +88,7 @@
     "AS04": {
       "name": "함포 일제사격",
       "slot": "E",
-      "unlock": "S5 점령",
+      "unlock": "인천 상륙작전 점령",
       "tpCost": 50,
       "cooldownMs": 28000,
       "icon": "AS04",
@@ -98,7 +98,7 @@
     "AS08": {
       "name": "공수 보급 투하",
       "slot": "R",
-      "unlock": "S4 점령",
+      "unlock": "장사 상륙작전 점령",
       "tpCost": 35,
       "cooldownMs": 30000,
       "icon": "AS08",
@@ -108,7 +108,7 @@
     "AS07": {
       "name": "기갑 돌파",
       "slot": "R",
-      "unlock": "S6 점령",
+      "unlock": "서울 수복 점령",
       "tpCost": 45,
       "cooldownMs": 25000,
       "icon": "AS07",
@@ -118,7 +118,7 @@
     "AS10": {
       "name": "전선 사수",
       "slot": "F",
-      "unlock": "S7 점령",
+      "unlock": "대전 탈환 점령",
       "tpCost": 60,
       "cooldownMs": 40000,
       "icon": "AS10",
@@ -129,7 +129,7 @@
     "AS11": {
       "name": "포위 섬멸",
       "slot": "F",
-      "unlock": "S9 점령",
+      "unlock": "38선 돌파 점령",
       "tpCost": 70,
       "cooldownMs": 45000,
       "icon": "AS11",
@@ -140,7 +140,7 @@
     "AS09": {
       "name": "총공세",
       "slot": "F",
-      "unlock": "S10 점령",
+      "unlock": "압록강 — 초산 점령",
       "tpCost": 90,
       "cooldownMs": 60000,
       "icon": "AS09",
@@ -151,7 +151,7 @@
     "AS12": {
       "name": "연합 합동 타격",
       "slot": "F",
-      "unlock": "S10 점령",
+      "unlock": "압록강 — 초산 점령",
       "tpCost": 90,
       "cooldownMs": 60000,
       "icon": "AS12",

@@ -70,9 +70,9 @@
     {
       "id": "capture_all",
       "name": "압록강까지",
-      "desc": "10개 지역 모두 점령",
+      "desc": "15개 지역 모두 점령",
       "event": "capture",
-      "target": 10,
+      "target": 15,
       "reward": 300,
       "distinct": "stage"
     },

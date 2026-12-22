@@ -361,6 +361,195 @@
           "anim": "fire"
         }
       ]
+    },
+    "S11": {
+      "density": [
+        3,
+        6
+      ],
+      "max": 8,
+      "clear": 90,
+      "kinds": [
+        {
+          "sprite": "grass",
+          "weight": 4,
+          "anim": "sway",
+          "grass": true
+        },
+        {
+          "sprite": "reed",
+          "weight": 3,
+          "anim": "sway",
+          "grass": true
+        },
+        {
+          "sprite": "sandbag",
+          "weight": 2,
+          "anim": "still"
+        },
+        {
+          "sprite": "tree_leaf_L",
+          "weight": 1,
+          "anim": "sway"
+        },
+        {
+          "sprite": "burnt_truck_L",
+          "weight": 1,
+          "anim": "still"
+        },
+        {
+          "sprite": "flag",
+          "weight": 1,
+          "anim": "flag"
+        }
+      ]
+    },
+    "S12": {
+      "density": [
+        3,
+        6
+      ],
+      "max": 8,
+      "clear": 90,
+      "kinds": [
+        {
+          "sprite": "grass",
+          "weight": 4,
+          "anim": "sway",
+          "grass": true
+        },
+        {
+          "sprite": "reed",
+          "weight": 3,
+          "anim": "sway",
+          "grass": true
+        },
+        {
+          "sprite": "sandbag",
+          "weight": 2,
+          "anim": "still"
+        },
+        {
+          "sprite": "tree_leaf_L",
+          "weight": 1,
+          "anim": "sway"
+        },
+        {
+          "sprite": "burnt_truck_L",
+          "weight": 1,
+          "anim": "still"
+        },
+        {
+          "sprite": "flag",
+          "weight": 1,
+          "anim": "flag"
+        }
+      ]
+    },
+    "S13": {
+      "density": [
+        3,
+        6
+      ],
+      "max": 8,
+      "clear": 90,
+      "kinds": [
+        {
+          "sprite": "grass",
+          "weight": 3,
+          "anim": "sway",
+          "grass": true
+        },
+        {
+          "sprite": "bush",
+          "weight": 2,
+          "anim": "sway"
+        },
+        {
+          "sprite": "wire",
+          "weight": 2,
+          "anim": "still"
+        },
+        {
+          "sprite": "drum_fire",
+          "weight": 1,
+          "anim": "fire"
+        },
+        {
+          "sprite": "flag",
+          "weight": 1,
+          "anim": "flag"
+        }
+      ]
+    },
+    "S14": {
+      "density": [
+        3,
+        6
+      ],
+      "max": 8,
+      "clear": 90,
+      "kinds": [
+        {
+          "sprite": "reed",
+          "weight": 5,
+          "anim": "sway",
+          "grass": true
+        },
+        {
+          "sprite": "grass",
+          "weight": 2,
+          "anim": "sway",
+          "grass": true
+        },
+        {
+          "sprite": "tree_dead_L",
+          "weight": 1,
+          "anim": "sway"
+        },
+        {
+          "sprite": "flag",
+          "weight": 1,
+          "anim": "flag"
+        }
+      ]
+    },
+    "S15": {
+      "density": [
+        3,
+        6
+      ],
+      "max": 8,
+      "clear": 90,
+      "kinds": [
+        {
+          "sprite": "reed",
+          "weight": 3,
+          "anim": "sway",
+          "grass": true
+        },
+        {
+          "sprite": "grass",
+          "weight": 2,
+          "anim": "sway",
+          "grass": true
+        },
+        {
+          "sprite": "tree_dead_L",
+          "weight": 2,
+          "anim": "sway"
+        },
+        {
+          "sprite": "rock",
+          "weight": 1,
+          "anim": "still"
+        },
+        {
+          "sprite": "drum_fire",
+          "weight": 1,
+          "anim": "fire"
+        }
+      ]
     }
   },
   "placeholder": false

@@ -2656,6 +2656,1255 @@
           "K . . . R R R R"
         ]
       }
+    },
+    "bgm_stage11": {
+      "bpm": 128,
+      "steps": 8,
+      "vol": 1.35,
+      "melody": [
+        {
+          "wave": "square",
+          "duty": 0.25,
+          "vol": 0.2,
+          "env": {
+            "a": 0.004,
+            "d": 0.07,
+            "s": 0.55,
+            "r": 0.04
+          },
+          "gate": 0.85,
+          "vibrato": [
+            0.25,
+            5.5,
+            0.18
+          ],
+          "bars": [
+            "G4 . . F#4 E4 . D4 .",
+            "E4 . F#4 G4 G4 . E4 F#4",
+            "A4 . G4 A4 D5 . . .",
+            "B4 . C5 A4 B4 . . .",
+            "G4 . . F#4 E4 . D4 .",
+            "E4 . F#4 G4 G4 . E4 F#4",
+            "A4 . G4 A4 D5 . . .",
+            "E5 . . . . . - -",
+            "C5 . B4 C5 C5 . B4 A4",
+            "B4 . C5 B4 B4 . . .",
+            "F#4 . . A4 A4 . B4 .",
+            "B4 . A4 B4 B4 . . .",
+            "G4 . . F#4 E4 . D4 .",
+            "E4 . F#4 G4 G4 . E4 F#4",
+            "A4 . G4 A4 D5 . . .",
+            "E5 . . . . . - -"
+          ]
+        },
+        {
+          "wave": "square",
+          "duty": 0.5,
+          "vol": 0.08,
+          "env": {
+            "a": 0.02,
+            "d": 0.2,
+            "s": 0.5,
+            "r": 0.12
+          },
+          "gate": 0.95,
+          "bars": [
+            "G3 . . . B3 . . .",
+            "E4 . . . G4 . . .",
+            "F#4 . . . A4 . . .",
+            "D4 . . . F#4 . . .",
+            "G3 . . . B3 . . .",
+            "E4 . . . G4 . . .",
+            "D4 . . . F#4 . . .",
+            "G3 . . . B3 . . .",
+            "C4 . . . E4 . . .",
+            "G3 . . . B3 . . .",
+            "F#4 . . . A4 . . .",
+            "D4 . . . F#4 . . .",
+            "G3 . . . B3 . . .",
+            "E4 . . . G4 . . .",
+            "F#4 . . . A4 . . .",
+            "D4 . . . F#4 . . ."
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.42,
+          "env": {
+            "a": 0.003,
+            "d": 0.05,
+            "s": 0.8,
+            "r": 0.03
+          },
+          "gate": 0.8,
+          "bars": [
+            "E2 . B2 . E2 . B2 .",
+            "C3 . G3 . C3 . G3 .",
+            "D3 . A3 . D3 . A3 .",
+            "B2 . F#3 . B2 . F#3 .",
+            "E2 . B2 . E2 . B2 .",
+            "C3 . G3 . C3 . G3 .",
+            "B2 . F#3 . B2 . F#3 .",
+            "E2 . B2 . E2 . B2 .",
+            "A2 . E3 . A2 . E3 .",
+            "E2 . B2 . E2 . B2 .",
+            "D3 . A3 . D3 . A3 .",
+            "B2 . F#3 . B2 . F#3 .",
+            "E2 . B2 . E2 . B2 .",
+            "C3 . G3 . C3 . G3 .",
+            "D3 . A3 . D3 . A3 .",
+            "B2 . F#3 . B2 . F#3 ."
+          ]
+        }
+      ],
+      "drums": {
+        "vol": 0.5,
+        "bars": [
+          "K H S H K H S H",
+          "K H S H K H S H",
+          "K H S H K H S H",
+          "K H S R K S R R",
+          "K H S H K H S H",
+          "K H S H K H S H",
+          "K H S H K H S H",
+          "K H S R K S R R",
+          "K H S H K H S H",
+          "K H S H K H S H",
+          "K H S H K H S H",
+          "K H S R K S R R",
+          "K H S H K H S H",
+          "K H S H K H S H",
+          "K H S H K H S H",
+          "K H S R K S R R"
+        ]
+      }
+    },
+    "bgm_stage12": {
+      "bpm": 140,
+      "steps": 8,
+      "vol": 1.35,
+      "melody": [
+        {
+          "wave": "square",
+          "duty": 0.125,
+          "vol": 0.2,
+          "env": {
+            "a": 0.004,
+            "d": 0.07,
+            "s": 0.55,
+            "r": 0.04
+          },
+          "gate": 0.85,
+          "vibrato": [
+            0.25,
+            5.5,
+            0.18
+          ],
+          "bars": [
+            "A#4 . C5 . A#4 A4 C5 .",
+            "C5 . A#4 A4 . G4 A#4 .",
+            "A#4 C5 . D#5 D#5 . F#5 D#5",
+            "D5 . C5 A#4 . C5 A4 .",
+            "A#4 . C5 . A#4 A4 C5 .",
+            "C5 . A#4 A4 . G4 A#4 .",
+            "A#4 C5 . D#5 D#5 . F#5 D#5",
+            "G4 . . . . . - -",
+            "G4 G4 . A4 G4 . A4 A#4",
+            "A4 A#4 . C5 C5 . D5 D#5",
+            "D5 C5 . A4 G4 . A4 G4",
+            "A4 A#4 C5 . D5 C5 D5 .",
+            "A#4 . C5 . A#4 A4 C5 .",
+            "C5 . A#4 A4 . G4 A#4 .",
+            "A#4 C5 . D#5 D#5 . F#5 D#5",
+            "G5 . . . . . - -"
+          ]
+        },
+        {
+          "wave": "square",
+          "duty": 0.5,
+          "vol": 0.08,
+          "env": {
+            "a": 0.02,
+            "d": 0.2,
+            "s": 0.5,
+            "r": 0.12
+          },
+          "gate": 0.95,
+          "bars": [
+            "A#3 . . . D4 . . .",
+            "D#4 . . . G4 . . .",
+            "G4 . . . A#4 . . .",
+            "F#4 . . . A4 . . .",
+            "A#3 . . . D4 . . .",
+            "D#4 . . . G4 . . .",
+            "F#4 . . . A4 . . .",
+            "A#3 . . . D4 . . .",
+            "G4 . . . A#4 . . .",
+            "A4 . . . C5 . . .",
+            "A#3 . . . D4 . . .",
+            "F#4 . . . A4 . . .",
+            "A#3 . . . D4 . . .",
+            "D#4 . . . G4 . . .",
+            "G4 . . . A#4 . . .",
+            "F#4 . . . A4 . . ."
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.42,
+          "env": {
+            "a": 0.003,
+            "d": 0.05,
+            "s": 0.8,
+            "r": 0.03
+          },
+          "gate": 0.8,
+          "bars": [
+            "G2 G2 G3 G2 G2 G2 G3 G2",
+            "C3 C3 C4 C3 C3 C3 C4 C3",
+            "D#3 D#3 D#4 D#3 D#3 D#3 D#4 D#3",
+            "D3 D3 D4 D3 D3 D3 D4 D3",
+            "G2 G2 G3 G2 G2 G2 G3 G2",
+            "C3 C3 C4 C3 C3 C3 C4 C3",
+            "D3 D3 D4 D3 D3 D3 D4 D3",
+            "G2 G2 G3 G2 G2 G2 G3 G2",
+            "D#3 D#3 D#4 D#3 D#3 D#3 D#4 D#3",
+            "F#3 F#3 F#4 F#3 F#3 F#3 F#4 F#3",
+            "G2 G2 G3 G2 G2 G2 G3 G2",
+            "D3 D3 D4 D3 D3 D3 D4 D3",
+            "G2 G2 G3 G2 G2 G2 G3 G2",
+            "C3 C3 C4 C3 C3 C3 C4 C3",
+            "D#3 D#3 D#4 D#3 D#3 D#3 D#4 D#3",
+            "D3 D3 D4 D3 D3 D3 D4 D3"
+          ]
+        }
+      ],
+      "drums": {
+        "vol": 0.5,
+        "bars": [
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S H K S R R",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S H K S R R",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S H K S R R",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S H K S R R"
+        ]
+      }
+    },
+    "bgm_stage13": {
+      "bpm": 146,
+      "steps": 8,
+      "vol": 1.35,
+      "melody": [
+        {
+          "wave": "square",
+          "duty": 0.25,
+          "vol": 0.2,
+          "env": {
+            "a": 0.004,
+            "d": 0.07,
+            "s": 0.55,
+            "r": 0.04
+          },
+          "gate": 0.85,
+          "vibrato": [
+            0.25,
+            5.5,
+            0.18
+          ],
+          "bars": [
+            "E5 . C5 . C5 . A4 G4",
+            "G4 A4 G4 . G4 F#4 G4 .",
+            "F#4 A4 B4 . D5 C5 B4 .",
+            "A4 . B4 C5 C5 D5 C5 .",
+            "E5 . C5 . C5 . A4 G4",
+            "G4 A4 G4 . G4 F#4 G4 .",
+            "F#4 A4 B4 . D5 C5 B4 .",
+            "A4 . . . . . - -",
+            "A4 . B4 A4 A4 C5 B4 .",
+            "B4 . C5 D5 B4 A4 B4 .",
+            "C5 . E5 D5 C5 B4 C5 .",
+            "E5 . F#5 . E5 . C5 A4",
+            "E5 . C5 . C5 . A4 G4",
+            "G4 A4 G4 . G4 F#4 G4 .",
+            "F#4 A4 B4 . D5 C5 B4 .",
+            "A4 . . . . . - -"
+          ]
+        },
+        {
+          "wave": "square",
+          "duty": 0.5,
+          "vol": 0.08,
+          "env": {
+            "a": 0.02,
+            "d": 0.2,
+            "s": 0.5,
+            "r": 0.12
+          },
+          "gate": 0.95,
+          "bars": [
+            "C4 . . . E4 . . .",
+            "B4 . . . D5 . . .",
+            "F#4 . . . A4 . . .",
+            "C4 . . . E4 . . .",
+            "C4 . . . E4 . . .",
+            "B4 . . . D5 . . .",
+            "G4 . . . B4 . . .",
+            "C4 . . . E4 . . .",
+            "F#4 . . . A4 . . .",
+            "B4 . . . D5 . . .",
+            "A4 . . . C5 . . .",
+            "G4 . . . B4 . . .",
+            "C4 . . . E4 . . .",
+            "B4 . . . D5 . . .",
+            "F#4 . . . A4 . . .",
+            "C4 . . . E4 . . ."
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.42,
+          "env": {
+            "a": 0.003,
+            "d": 0.05,
+            "s": 0.8,
+            "r": 0.03
+          },
+          "gate": 0.8,
+          "bars": [
+            "A2 . A2 A2 E3 . E3 E3",
+            "G3 . G3 G3 D4 . D4 D4",
+            "D3 . D3 D3 A3 . A3 A3",
+            "A2 . A2 A2 E3 . E3 E3",
+            "A2 . A2 A2 E3 . E3 E3",
+            "G3 . G3 G3 D4 . D4 D4",
+            "E3 . E3 E3 B3 . B3 B3",
+            "A2 . A2 A2 E3 . E3 E3",
+            "D3 . D3 D3 A3 . A3 A3",
+            "G3 . G3 G3 D4 . D4 D4",
+            "F#3 . F#3 F#3 C4 . C4 C4",
+            "E3 . E3 E3 B3 . B3 B3",
+            "A2 . A2 A2 E3 . E3 E3",
+            "G3 . G3 G3 D4 . D4 D4",
+            "D3 . D3 D3 A3 . A3 A3",
+            "A2 . A2 A2 E3 . E3 E3"
+          ]
+        }
+      ],
+      "drums": {
+        "vol": 0.5,
+        "bars": [
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R"
+        ]
+      }
+    },
+    "bgm_stage14": {
+      "bpm": 150,
+      "steps": 8,
+      "vol": 1.35,
+      "melody": [
+        {
+          "wave": "square",
+          "duty": 0.25,
+          "vol": 0.2,
+          "env": {
+            "a": 0.004,
+            "d": 0.07,
+            "s": 0.55,
+            "r": 0.04
+          },
+          "gate": 0.85,
+          "vibrato": [
+            0.25,
+            5.5,
+            0.18
+          ],
+          "bars": [
+            "F#5 . G5 F#5 F#5 E5 D5 .",
+            "E5 . F#5 E5 E5 . D5 C#5",
+            "D5 . E5 . D5 . B4 D5",
+            "B4 . B4 . B4 . B4 C#5",
+            "F#5 . G5 F#5 F#5 E5 D5 .",
+            "E5 . F#5 E5 E5 . D5 C#5",
+            "D5 . E5 . D5 . B4 D5",
+            "D5 . . . . . - -",
+            "F#5 G5 B5 . B5 C#6 B5 .",
+            "D6 . B5 . B5 . A5 B5",
+            "C#6 D6 E6 . C#6 D6 C#6 .",
+            "A5 . G5 F#5 E5 F#5 A5 .",
+            "F#5 . G5 F#5 F#5 E5 D5 .",
+            "E5 . F#5 E5 E5 . D5 C#5",
+            "D5 . E5 . D5 . B4 D5",
+            "D6 . . . . . - -"
+          ]
+        },
+        {
+          "wave": "square",
+          "duty": 0.5,
+          "vol": 0.08,
+          "env": {
+            "a": 0.02,
+            "d": 0.2,
+            "s": 0.5,
+            "r": 0.12
+          },
+          "gate": 0.95,
+          "bars": [
+            "F#3 . . . A3 . . .",
+            "C#4 . . . E4 . . .",
+            "D4 . . . F#4 . . .",
+            "B3 . . . D4 . . .",
+            "F#3 . . . A3 . . .",
+            "C#4 . . . E4 . . .",
+            "B3 . . . D4 . . .",
+            "F#3 . . . A3 . . .",
+            "D4 . . . F#4 . . .",
+            "B3 . . . D4 . . .",
+            "C#4 . . . E4 . . .",
+            "C#4 . . . E4 . . .",
+            "F#3 . . . A3 . . .",
+            "C#4 . . . E4 . . .",
+            "D4 . . . F#4 . . .",
+            "B3 . . . D4 . . ."
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.42,
+          "env": {
+            "a": 0.003,
+            "d": 0.05,
+            "s": 0.8,
+            "r": 0.03
+          },
+          "gate": 0.8,
+          "bars": [
+            "D2 . D2 D2 A2 . A2 A2",
+            "A2 . A2 A2 E3 . E3 E3",
+            "B2 . B2 B2 F#3 . F#3 F#3",
+            "G2 . G2 G2 D3 . D3 D3",
+            "D2 . D2 D2 A2 . A2 A2",
+            "A2 . A2 A2 E3 . E3 E3",
+            "G2 . G2 G2 D3 . D3 D3",
+            "D2 . D2 D2 A2 . A2 A2",
+            "B2 . B2 B2 F#3 . F#3 F#3",
+            "G2 . G2 G2 D3 . D3 D3",
+            "A2 . A2 A2 E3 . E3 E3",
+            "A2 . A2 A2 E3 . E3 E3",
+            "D2 . D2 D2 A2 . A2 A2",
+            "A2 . A2 A2 E3 . E3 E3",
+            "B2 . B2 B2 F#3 . F#3 F#3",
+            "G2 . G2 G2 D3 . D3 D3"
+          ]
+        }
+      ],
+      "drums": {
+        "vol": 0.5,
+        "bars": [
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R"
+        ]
+      }
+    },
+    "bgm_stage15": {
+      "bpm": 126,
+      "steps": 8,
+      "vol": 1.35,
+      "melody": [
+        {
+          "wave": "square",
+          "duty": 0.5,
+          "vol": 0.2,
+          "env": {
+            "a": 0.004,
+            "d": 0.07,
+            "s": 0.55,
+            "r": 0.04
+          },
+          "gate": 0.97,
+          "vibrato": [
+            0.25,
+            5.5,
+            0.18
+          ],
+          "bars": [
+            "F#5 . . . D5 . . .",
+            "B4 . B4 . B4 . . .",
+            "B4 . . . B4 . . .",
+            "F#5 . . . A5 . . .",
+            "F#5 . . . D5 . . .",
+            "B4 . B4 . B4 . . .",
+            "B4 . . . B4 . . .",
+            "B5 . . . . . - -",
+            "B5 . A5 . E5 . . .",
+            "D5 . . . B4 . . .",
+            "E5 . F#5 . A5 . . .",
+            "F#5 . . . F#5 . F#5 .",
+            "F#5 . . . D5 . . .",
+            "B4 . B4 . B4 . . .",
+            "B4 . . . B4 . . .",
+            "B5 . . . . . - -"
+          ]
+        },
+        {
+          "wave": "square",
+          "duty": 0.5,
+          "vol": 0.08,
+          "env": {
+            "a": 0.02,
+            "d": 0.2,
+            "s": 0.5,
+            "r": 0.12
+          },
+          "gate": 0.95,
+          "bars": [
+            "D4 . . . F#4 . . .",
+            "B4 . . . D5 . . .",
+            "G4 . . . B4 . . .",
+            "A4 . . . C#5 . . .",
+            "D4 . . . F#4 . . .",
+            "B4 . . . D5 . . .",
+            "C#5 . . . E5 . . .",
+            "D4 . . . F#4 . . .",
+            "G4 . . . B4 . . .",
+            "B4 . . . D5 . . .",
+            "C#5 . . . E5 . . .",
+            "A4 . . . C#5 . . .",
+            "D4 . . . F#4 . . .",
+            "B4 . . . D5 . . .",
+            "G4 . . . B4 . . .",
+            "A4 . . . C#5 . . ."
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.42,
+          "env": {
+            "a": 0.003,
+            "d": 0.05,
+            "s": 0.8,
+            "r": 0.03
+          },
+          "gate": 0.95,
+          "bars": [
+            "B2 . . . F#3 . . .",
+            "G3 . . . D4 . . .",
+            "E3 . . . B3 . . .",
+            "F#3 . . . C#4 . . .",
+            "B2 . . . F#3 . . .",
+            "G3 . . . D4 . . .",
+            "A3 . . . E4 . . .",
+            "B2 . . . F#3 . . .",
+            "E3 . . . B3 . . .",
+            "G3 . . . D4 . . .",
+            "A3 . . . E4 . . .",
+            "F#3 . . . C#4 . . .",
+            "B2 . . . F#3 . . .",
+            "G3 . . . D4 . . .",
+            "E3 . . . B3 . . .",
+            "F#3 . . . C#4 . . ."
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.12,
+          "env": {
+            "a": 0.002,
+            "d": 0.08,
+            "s": 0.3,
+            "r": 0.05
+          },
+          "gate": 0.6,
+          "bars": [
+            "B3 D4 F#4 D4 B3 D4 F#4 D4",
+            "G4 B4 D5 B4 G4 B4 D5 B4",
+            "E4 G4 B4 G4 E4 G4 B4 G4",
+            "F#4 A4 C#5 A4 F#4 A4 C#5 A4",
+            "B3 D4 F#4 D4 B3 D4 F#4 D4",
+            "G4 B4 D5 B4 G4 B4 D5 B4",
+            "A4 C#5 E5 C#5 A4 C#5 E5 C#5",
+            "B3 D4 F#4 D4 B3 D4 F#4 D4",
+            "E4 G4 B4 G4 E4 G4 B4 G4",
+            "G4 B4 D5 B4 G4 B4 D5 B4",
+            "A4 C#5 E5 C#5 A4 C#5 E5 C#5",
+            "F#4 A4 C#5 A4 F#4 A4 C#5 A4",
+            "B3 D4 F#4 D4 B3 D4 F#4 D4",
+            "G4 B4 D5 B4 G4 B4 D5 B4",
+            "E4 G4 B4 G4 E4 G4 B4 G4",
+            "F#4 A4 C#5 A4 F#4 A4 C#5 A4"
+          ]
+        }
+      ],
+      "drums": {
+        "vol": 0.42,
+        "bars": [
+          "K . H . S . H .",
+          "K . H . S . H .",
+          "K . H . S . H .",
+          "K . S . R R R R",
+          "K . H . S . H .",
+          "K . H . S . H .",
+          "K . H . S . H .",
+          "K . S . R R R R",
+          "K . H . S . H .",
+          "K . H . S . H .",
+          "K . H . S . H .",
+          "K . S . R R R R",
+          "K . H . S . H .",
+          "K . H . S . H .",
+          "K . H . S . H .",
+          "K . S . R R R R"
+        ]
+      }
+    },
+    "bgm_boss11": {
+      "bpm": 160,
+      "steps": 8,
+      "vol": 1.35,
+      "melody": [
+        {
+          "wave": "square",
+          "duty": 0.25,
+          "vol": 0.2,
+          "env": {
+            "a": 0.004,
+            "d": 0.07,
+            "s": 0.55,
+            "r": 0.04
+          },
+          "gate": 0.85,
+          "vibrato": [
+            0.25,
+            5.5,
+            0.18
+          ],
+          "bars": [
+            "G#4 . A#4 C5 G#4 . G4 G#4",
+            "C#5 . C5 E5 C#5 . A#4 G#4",
+            "G4 F4 G4 . C5 A#4 C#5 C5",
+            "C5 C#5 E5 . C5 A#4 C5 G#4",
+            "G#4 . A#4 C5 G#4 . G4 G#4",
+            "C#5 . C5 E5 C#5 . A#4 G#4",
+            "G4 F4 G4 . C5 A#4 C#5 C5",
+            "F4 . . . . . - -",
+            "F4 G4 . G#4 A#4 C5 . G#4",
+            "G#4 . C5 . C5 C#5 C5 A#4",
+            "C#5 . E5 C5 G#4 . G4 G#4",
+            "G4 G#4 . A#4 C5 A#4 . G4",
+            "G#4 . A#4 C5 G#4 . G4 G#4",
+            "C#5 . C5 E5 C#5 . A#4 G#4",
+            "G4 F4 G4 . C5 A#4 C#5 C5",
+            "F4 . . . . . - -"
+          ]
+        },
+        {
+          "wave": "square",
+          "duty": 0.5,
+          "vol": 0.08,
+          "env": {
+            "a": 0.02,
+            "d": 0.2,
+            "s": 0.5,
+            "r": 0.12
+          },
+          "gate": 0.95,
+          "bars": [
+            "G#3 . . . C4 . . .",
+            "F4 . . . G#4 . . .",
+            "E4 . . . G4 . . .",
+            "G#3 . . . C4 . . .",
+            "G#3 . . . C4 . . .",
+            "F4 . . . G#4 . . .",
+            "E4 . . . G4 . . .",
+            "G#3 . . . C4 . . .",
+            "C#4 . . . F4 . . .",
+            "G#3 . . . C4 . . .",
+            "F4 . . . G#4 . . .",
+            "E4 . . . G4 . . .",
+            "G#3 . . . C4 . . .",
+            "F4 . . . G#4 . . .",
+            "E4 . . . G4 . . .",
+            "G#3 . . . C4 . . ."
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.42,
+          "env": {
+            "a": 0.003,
+            "d": 0.05,
+            "s": 0.8,
+            "r": 0.03
+          },
+          "gate": 0.8,
+          "bars": [
+            "F2 F2 F3 F2 F2 F2 F3 C3",
+            "C#3 C#3 C#4 C#3 C#3 C#3 C#4 G#3",
+            "C3 C3 C4 C3 C3 C3 C4 G3",
+            "F2 F2 F3 F2 F2 F2 F3 C3",
+            "F2 F2 F3 F2 F2 F2 F3 C3",
+            "C#3 C#3 C#4 C#3 C#3 C#3 C#4 G#3",
+            "C3 C3 C4 C3 C3 C3 C4 G3",
+            "F2 F2 F3 F2 F2 F2 F3 C3",
+            "A#2 A#2 A#3 A#2 A#2 A#2 A#3 F3",
+            "F2 F2 F3 F2 F2 F2 F3 C3",
+            "C#3 C#3 C#4 C#3 C#3 C#3 C#4 G#3",
+            "C3 C3 C4 C3 C3 C3 C4 G3",
+            "F2 F2 F3 F2 F2 F2 F3 C3",
+            "C#3 C#3 C#4 C#3 C#3 C#3 C#4 G#3",
+            "C3 C3 C4 C3 C3 C3 C4 G3",
+            "F2 F2 F3 F2 F2 F2 F3 C3"
+          ]
+        }
+      ],
+      "drums": {
+        "vol": 0.55,
+        "bars": [
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S S K S R R",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S S K S R R",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S S K S R R",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S S K S R R"
+        ]
+      }
+    },
+    "bgm_boss12": {
+      "bpm": 164,
+      "steps": 8,
+      "vol": 1.35,
+      "melody": [
+        {
+          "wave": "square",
+          "duty": 0.125,
+          "vol": 0.2,
+          "env": {
+            "a": 0.004,
+            "d": 0.07,
+            "s": 0.55,
+            "r": 0.04
+          },
+          "gate": 0.85,
+          "vibrato": [
+            0.25,
+            5.5,
+            0.18
+          ],
+          "bars": [
+            "E5 . F#5 . G#5 A5 G#5 A5",
+            "F#5 . D#5 . A4 A4 C#5 C5",
+            "A4 C5 . D#5 E5 C#5 . C5",
+            "D#5 C#5 C5 . C5 C#5 C5 C#5",
+            "E5 . F#5 . G#5 A5 G#5 A5",
+            "F#5 . D#5 . A4 A4 C#5 C5",
+            "A4 C5 . D#5 E5 C#5 . C5",
+            "C#5 . . . . . - -",
+            "C#5 E5 G#5 . E5 D#5 C#5 D#5",
+            "D#5 C#5 . D#5 D#5 E5 . F#5",
+            "F#5 . G#5 E5 C#5 . D#5 F#5",
+            "D#5 F#5 D#5 . D#5 E5 D#5 C#5",
+            "E5 . F#5 . G#5 A5 G#5 A5",
+            "F#5 . D#5 . A4 A4 C#5 C5",
+            "A4 C5 . D#5 E5 C#5 . C5",
+            "C#5 . . . . . - -"
+          ]
+        },
+        {
+          "wave": "square",
+          "duty": 0.5,
+          "vol": 0.08,
+          "env": {
+            "a": 0.02,
+            "d": 0.2,
+            "s": 0.5,
+            "r": 0.12
+          },
+          "gate": 0.95,
+          "bars": [
+            "E3 . . . G#3 . . .",
+            "A3 . . . C#4 . . .",
+            "C#4 . . . E4 . . .",
+            "C4 . . . D#4 . . .",
+            "E3 . . . G#3 . . .",
+            "A3 . . . C#4 . . .",
+            "C4 . . . D#4 . . .",
+            "E3 . . . G#3 . . .",
+            "C#4 . . . E4 . . .",
+            "D#4 . . . F#4 . . .",
+            "A3 . . . C#4 . . .",
+            "C4 . . . D#4 . . .",
+            "E3 . . . G#3 . . .",
+            "A3 . . . C#4 . . .",
+            "C#4 . . . E4 . . .",
+            "C4 . . . D#4 . . ."
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.42,
+          "env": {
+            "a": 0.003,
+            "d": 0.05,
+            "s": 0.8,
+            "r": 0.03
+          },
+          "gate": 0.8,
+          "bars": [
+            "C#2 C#2 C#3 C#2 C#2 C#2 C#3 G#2",
+            "F#2 F#2 F#3 F#2 F#2 F#2 F#3 C#3",
+            "A2 A2 A3 A2 A2 A2 A3 E3",
+            "G#2 G#2 G#3 G#2 G#2 G#2 G#3 D#3",
+            "C#2 C#2 C#3 C#2 C#2 C#2 C#3 G#2",
+            "F#2 F#2 F#3 F#2 F#2 F#2 F#3 C#3",
+            "G#2 G#2 G#3 G#2 G#2 G#2 G#3 D#3",
+            "C#2 C#2 C#3 C#2 C#2 C#2 C#3 G#2",
+            "A2 A2 A3 A2 A2 A2 A3 E3",
+            "C3 C3 C4 C3 C3 C3 C4 F#3",
+            "F#2 F#2 F#3 F#2 F#2 F#2 F#3 C#3",
+            "G#2 G#2 G#3 G#2 G#2 G#2 G#3 D#3",
+            "C#2 C#2 C#3 C#2 C#2 C#2 C#3 G#2",
+            "F#2 F#2 F#3 F#2 F#2 F#2 F#3 C#3",
+            "A2 A2 A3 A2 A2 A2 A3 E3",
+            "G#2 G#2 G#3 G#2 G#2 G#2 G#3 D#3"
+          ]
+        }
+      ],
+      "drums": {
+        "vol": 0.55,
+        "bars": [
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S S K S R R",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S S K S R R",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S S K S R R",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S S K S R R"
+        ]
+      }
+    },
+    "bgm_boss13": {
+      "bpm": 170,
+      "steps": 8,
+      "vol": 1.35,
+      "melody": [
+        {
+          "wave": "square",
+          "duty": 0.125,
+          "vol": 0.2,
+          "env": {
+            "a": 0.004,
+            "d": 0.07,
+            "s": 0.55,
+            "r": 0.04
+          },
+          "gate": 0.85,
+          "vibrato": [
+            0.25,
+            5.5,
+            0.18
+          ],
+          "bars": [
+            "B4 . C#5 B4 B4 . C#5 B4",
+            "A#4 . G#4 B4 C#5 E5 G5 .",
+            "E5 . D#5 C#5 B4 C#5 D#5 .",
+            "D#5 . C#5 D#5 D#5 E5 G#5 .",
+            "B4 . C#5 B4 B4 . C#5 B4",
+            "A#4 . G#4 B4 C#5 E5 G5 .",
+            "E5 . D#5 C#5 B4 C#5 D#5 .",
+            "G#5 . . . . . - -",
+            "G#5 . E5 D#5 C#5 D#5 G5 .",
+            "E5 . D#5 . B4 . A#4 B4",
+            "D#5 . E5 D#5 D#5 . E5 G#5",
+            "A#5 . G#5 E5 D#5 B4 A#4 .",
+            "B4 . C#5 B4 B4 . C#5 B4",
+            "A#4 . G#4 B4 C#5 E5 G5 .",
+            "E5 . D#5 C#5 B4 C#5 D#5 .",
+            "G#4 . . . . . - -"
+          ]
+        },
+        {
+          "wave": "square",
+          "duty": 0.5,
+          "vol": 0.08,
+          "env": {
+            "a": 0.02,
+            "d": 0.2,
+            "s": 0.5,
+            "r": 0.12
+          },
+          "gate": 0.95,
+          "bars": [
+            "B3 . . . D#4 . . .",
+            "A#4 . . . C#5 . . .",
+            "G#4 . . . B4 . . .",
+            "G4 . . . A#4 . . .",
+            "B3 . . . D#4 . . .",
+            "A#4 . . . C#5 . . .",
+            "G4 . . . A#4 . . .",
+            "B3 . . . D#4 . . .",
+            "E4 . . . G#4 . . .",
+            "G#4 . . . B4 . . .",
+            "B3 . . . D#4 . . .",
+            "G4 . . . A#4 . . .",
+            "B3 . . . D#4 . . .",
+            "A#4 . . . C#5 . . .",
+            "G#4 . . . B4 . . .",
+            "G4 . . . A#4 . . ."
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.42,
+          "env": {
+            "a": 0.003,
+            "d": 0.05,
+            "s": 0.8,
+            "r": 0.03
+          },
+          "gate": 0.8,
+          "bars": [
+            "G#2 . G#2 G#2 D#3 . D#3 D#3",
+            "G3 . G3 G3 C#4 . C#4 C#4",
+            "E3 . E3 E3 B3 . B3 B3",
+            "D#3 . D#3 D#3 A#3 . A#3 A#3",
+            "G#2 . G#2 G#2 D#3 . D#3 D#3",
+            "G3 . G3 G3 C#4 . C#4 C#4",
+            "D#3 . D#3 D#3 A#3 . A#3 A#3",
+            "G#2 . G#2 G#2 D#3 . D#3 D#3",
+            "C#3 . C#3 C#3 G#3 . G#3 G#3",
+            "E3 . E3 E3 B3 . B3 B3",
+            "G#2 . G#2 G#2 D#3 . D#3 D#3",
+            "D#3 . D#3 D#3 A#3 . A#3 A#3",
+            "G#2 . G#2 G#2 D#3 . D#3 D#3",
+            "G3 . G3 G3 C#4 . C#4 C#4",
+            "E3 . E3 E3 B3 . B3 B3",
+            "D#3 . D#3 D#3 A#3 . A#3 A#3"
+          ]
+        }
+      ],
+      "drums": {
+        "vol": 0.5,
+        "bars": [
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R"
+        ]
+      }
+    },
+    "bgm_boss14": {
+      "bpm": 166,
+      "steps": 8,
+      "vol": 1.35,
+      "melody": [
+        {
+          "wave": "square",
+          "duty": 0.25,
+          "vol": 0.2,
+          "env": {
+            "a": 0.004,
+            "d": 0.07,
+            "s": 0.55,
+            "r": 0.04
+          },
+          "gate": 0.85,
+          "vibrato": [
+            0.25,
+            5.5,
+            0.18
+          ],
+          "bars": [
+            "A5 G5 . A5 F5 G5 . F5",
+            "D5 C#5 D5 . D5 E5 F5 G5",
+            "C#6 A#5 C#6 . C#6 A5 A#5 C#6",
+            "C#6 A#5 A5 . A5 G5 E5 C#5",
+            "A5 G5 . A5 F5 G5 . F5",
+            "D5 C#5 D5 . D5 E5 F5 G5",
+            "C#6 A#5 C#6 . C#6 A5 A#5 C#6",
+            "D5 . . . . . - -",
+            "D5 . D5 . D5 E5 F5 E5",
+            "D5 . F5 E5 D5 . E5 F5",
+            "D5 . E5 F5 A#5 . C#6 A#5",
+            "A5 F5 D5 . E5 G5 A5 A#5",
+            "A5 G5 . A5 F5 G5 . F5",
+            "D5 C#5 D5 . D5 E5 F5 G5",
+            "C#6 A#5 C#6 . C#6 A5 A#5 C#6",
+            "D6 . . . . . - -"
+          ]
+        },
+        {
+          "wave": "square",
+          "duty": 0.5,
+          "vol": 0.08,
+          "env": {
+            "a": 0.02,
+            "d": 0.2,
+            "s": 0.5,
+            "r": 0.12
+          },
+          "gate": 0.95,
+          "bars": [
+            "F3 . . . A3 . . .",
+            "A#3 . . . D4 . . .",
+            "E4 . . . G4 . . .",
+            "C#4 . . . E4 . . .",
+            "F3 . . . A3 . . .",
+            "A#3 . . . D4 . . .",
+            "C#4 . . . E4 . . .",
+            "F3 . . . A3 . . .",
+            "D4 . . . F4 . . .",
+            "A#3 . . . D4 . . .",
+            "D4 . . . F4 . . .",
+            "C#4 . . . E4 . . .",
+            "F3 . . . A3 . . .",
+            "A#3 . . . D4 . . .",
+            "E4 . . . G4 . . .",
+            "C#4 . . . E4 . . ."
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.42,
+          "env": {
+            "a": 0.003,
+            "d": 0.05,
+            "s": 0.8,
+            "r": 0.03
+          },
+          "gate": 0.8,
+          "bars": [
+            "D2 D2 D3 D2 D2 D2 D3 A2",
+            "G2 G2 G3 G2 G2 G2 G3 D3",
+            "C#3 C#3 C#4 C#3 C#3 C#3 C#4 G3",
+            "A2 A2 A3 A2 A2 A2 A3 E3",
+            "D2 D2 D3 D2 D2 D2 D3 A2",
+            "G2 G2 G3 G2 G2 G2 G3 D3",
+            "A2 A2 A3 A2 A2 A2 A3 E3",
+            "D2 D2 D3 D2 D2 D2 D3 A2",
+            "A#2 A#2 A#3 A#2 A#2 A#2 A#3 F3",
+            "G2 G2 G3 G2 G2 G2 G3 D3",
+            "A#2 A#2 A#3 A#2 A#2 A#2 A#3 F3",
+            "A2 A2 A3 A2 A2 A2 A3 E3",
+            "D2 D2 D3 D2 D2 D2 D3 A2",
+            "G2 G2 G3 G2 G2 G2 G3 D3",
+            "C#3 C#3 C#4 C#3 C#3 C#3 C#4 G3",
+            "A2 A2 A3 A2 A2 A2 A3 E3"
+          ]
+        }
+      ],
+      "drums": {
+        "vol": 0.55,
+        "bars": [
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S S K S R R",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S S K S R R",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S S K S R R",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K H S H K K S H",
+          "K K S S K S R R"
+        ]
+      }
+    },
+    "bgm_boss15": {
+      "bpm": 162,
+      "steps": 8,
+      "vol": 1.35,
+      "melody": [
+        {
+          "wave": "square",
+          "duty": 0.125,
+          "vol": 0.2,
+          "env": {
+            "a": 0.004,
+            "d": 0.07,
+            "s": 0.55,
+            "r": 0.04
+          },
+          "gate": 0.85,
+          "vibrato": [
+            0.25,
+            5.5,
+            0.18
+          ],
+          "bars": [
+            "C#5 . D#5 C#5 A4 B4 C#5 .",
+            "E5 . D#5 . E5 . C#5 B4",
+            "F#4 . G#4 F#4 F#4 . G#4 A4",
+            "C#5 . B4 A4 G#4 . A4 G#4",
+            "C#5 . D#5 C#5 A4 B4 C#5 .",
+            "E5 . D#5 . E5 . C#5 B4",
+            "F#4 . G#4 F#4 F#4 . G#4 A4",
+            "F#4 . . . . . - -",
+            "F#4 . G#4 . F#4 . G#4 A4",
+            "C#5 D#5 E5 . F#5 E5 D#5 .",
+            "E5 . F#5 . G#5 . F#5 E5",
+            "E5 . D#5 E5 E5 . D#5 C#5",
+            "C#5 . D#5 C#5 A4 B4 C#5 .",
+            "E5 . D#5 . E5 . C#5 B4",
+            "F#4 . G#4 F#4 F#4 . G#4 A4",
+            "F#5 . . . . . - -"
+          ]
+        },
+        {
+          "wave": "square",
+          "duty": 0.5,
+          "vol": 0.08,
+          "env": {
+            "a": 0.02,
+            "d": 0.2,
+            "s": 0.5,
+            "r": 0.12
+          },
+          "gate": 0.95,
+          "bars": [
+            "A3 . . . C#4 . . .",
+            "G#4 . . . B4 . . .",
+            "D#4 . . . F#4 . . .",
+            "E4 . . . G#4 . . .",
+            "A3 . . . C#4 . . .",
+            "G#4 . . . B4 . . .",
+            "E4 . . . G#4 . . .",
+            "A3 . . . C#4 . . .",
+            "D#4 . . . F#4 . . .",
+            "A3 . . . C#4 . . .",
+            "G#4 . . . B4 . . .",
+            "E4 . . . G#4 . . .",
+            "A3 . . . C#4 . . .",
+            "G#4 . . . B4 . . .",
+            "D#4 . . . F#4 . . .",
+            "E4 . . . G#4 . . ."
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.42,
+          "env": {
+            "a": 0.003,
+            "d": 0.05,
+            "s": 0.8,
+            "r": 0.03
+          },
+          "gate": 0.8,
+          "bars": [
+            "F#2 . F#2 F#2 C#3 . C#3 C#3",
+            "E3 . E3 E3 B3 . B3 B3",
+            "B2 . B2 B2 F#3 . F#3 F#3",
+            "C#3 . C#3 C#3 G#3 . G#3 G#3",
+            "F#2 . F#2 F#2 C#3 . C#3 C#3",
+            "E3 . E3 E3 B3 . B3 B3",
+            "C#3 . C#3 C#3 G#3 . G#3 G#3",
+            "F#2 . F#2 F#2 C#3 . C#3 C#3",
+            "B2 . B2 B2 F#3 . F#3 F#3",
+            "F#2 . F#2 F#2 C#3 . C#3 C#3",
+            "E3 . E3 E3 B3 . B3 B3",
+            "C#3 . C#3 C#3 G#3 . G#3 G#3",
+            "F#2 . F#2 F#2 C#3 . C#3 C#3",
+            "E3 . E3 E3 B3 . B3 B3",
+            "B2 . B2 B2 F#3 . F#3 F#3",
+            "C#3 . C#3 C#3 G#3 . G#3 G#3"
+          ]
+        }
+      ],
+      "drums": {
+        "vol": 0.5,
+        "bars": [
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S H K K",
+          "K H K K S R R R"
+        ]
+      }
     }
   }
 }

@@ -443,7 +443,7 @@ export class BattleScene extends Phaser.Scene {
         stage: () => stageNumber(battle.payload.stage),
         level: () => (battle.progression ? battle.progression.level : 1), // 카드가 진행도보다 먼저 만들어짐
         sealOpReduction: () => Math.round(battle.player.stats.sealOpReduction),
-        canAct: () => !battle.run.defeated && !battle.run.captured && !battle.progression.isOpen && !battle.clock.hasScale('pause') && !battle.modalOpen,
+        canAct: () => !battle.run.defeated && !battle.run.captured && !battle.progression.isOpen && !battle.clock.hasScale('pause') && !battle.clock.hasScale('intro') && !battle.modalOpen,
         tagPenalty: () => battle.tagPenalty(),
         tagBonus: () => battle.charDef.cardBonus ?? {},
         drawMul: () => battle.drawMul(),
@@ -869,7 +869,7 @@ export class BattleScene extends Phaser.Scene {
 
   override update(time: number, delta: number): void {
     // 같은 프레임에 Esc로 작전판·상점을 닫았으면 일시정지까지 가지 않게
-    if (this.controls.justDown('pause') && !this.run.defeated && !this.result && !this.progression.isOpen && !this.modalOpen && this.game.loop.frame !== this.modalClosedFrame) this.togglePause();
+    if (this.controls.justDown('pause') && !this.run.defeated && !this.result && !this.progression.isOpen && !this.modalOpen && !this.clock.hasScale('intro') && this.game.loop.frame !== this.modalClosedFrame) this.togglePause();
     const dt = this.clock.tick(delta);
     this.feel.beginFrame(delta, this.clock.hardPaused);
     const now = this.clock.timeMs;
@@ -1325,7 +1325,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** 고급 스킬 키(Q·E·R·F). 카드 입력과 같은 조건(레벨업·일시정지·작전판 중에는 막힘) */
   private skillInput(now: number): void {
-    if (this.progression.isOpen || this.modalOpen || this.run.captured || this.clock.hasScale('pause')) return;
+    if (this.progression.isOpen || this.modalOpen || this.run.captured || this.clock.hasScale('pause') || this.clock.hasScale('intro')) return;
     SKILL_ACTIONS.forEach((a, i) => {
       if (this.controls.justDown(a)) this.castSkill(i, now);
     });
@@ -1365,12 +1365,17 @@ export class BattleScene extends Phaser.Scene {
     this.time.delayedCall(combat.defeatResultMs, () => this.showResult(false));
   }
 
+  /** 보스 이름: 지역마다 다른 지휘관(stages.json bossName, 같은 그림을 쓰는 보스) → 없으면 적 이름 */
+  bossDisplayName(id: string): string {
+    return (this.stage as { bossName?: string }).bossName ?? (enemyData.enemies as unknown as Record<string, { name: string }>)[id]?.name ?? id;
+  }
+
   /** 보스 대사(stages.json bossLines): intro는 보스가 차례로 → 아군 본부 무전, half·defeat는 보스 한 줄 */
   private bossSay(when: 'intro' | 'half' | 'defeat'): void {
     const lines = (this.stage as { bossLines?: { intro?: string[]; reply?: string; half?: string; defeat?: string } }).bossLines;
     const id = this.boss?.id ?? (this.stage.boss as { enemy?: string } | undefined)?.enemy ?? '';
     if (!lines || (when !== 'defeat' && !this.boss?.alive)) return;
-    const name = (enemyData.enemies as unknown as Record<string, { name: string }>)[id]?.name ?? '';
+    const name = this.bossDisplayName(id);
     if (when === 'intro') {
       for (const l of lines.intro ?? []) this.events.emit('dialog', { speaker: name, text: l, side: 'enemy' });
       if (lines.reply) this.events.emit('dialog', { speaker: t('hud.dialogHq'), text: lines.reply, side: 'ally' });
@@ -1550,7 +1555,7 @@ export class BattleScene extends Phaser.Scene {
         if (this.disruptions.add(ev.def, now / 1000)) this.toast(`${DISRUPTION_NAMES[ev.def.type] ?? ev.def.type}! ${DTYPES[ev.def.type]?.hint ?? ''}`, '#ff8060');
         break;
       case 'bossWarn':
-        this.events.emit('warn', t('battle.warn.boss', { name: name(ev.enemy) }), ev.inSec, 'boss');
+        this.events.emit('warn', t('battle.warn.boss', { name: this.bossDisplayName(ev.enemy) }), ev.inSec, 'boss');
         this.audio.play('debuff');
         this.saveCheckpoint();
         break;

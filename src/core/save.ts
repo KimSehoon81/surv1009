@@ -187,6 +187,8 @@ export function recordRun(d: SaveData, stage: string, victory: boolean, timeSec:
 
 /** 지도: n번째 지역(0부터)은 앞 지역을 점령해야 열린다 */
 export function isUnlocked(d: SaveData, order: readonly string[], stage: string): boolean {
+  // 이미 점령한 곳은 늘 열림(지역 순서가 바뀌어도 예전 진행이 잠기지 않게)
+  if (d.stages[stage]?.captured === true) return true;
   const i = order.indexOf(stage);
   if (i <= 0) return i === 0;
   return d.stages[order[i - 1] as string]?.captured === true;

@@ -1,3 +1,4 @@
+import mapData from '../data/map.json';
 // URL 파라미터(개발·테스트용). 예: ?char=A02&debug=1&seed=test, ?gallery=1(그래픽)·?gallery=audio(소리)
 const q = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
 
@@ -15,7 +16,8 @@ export const params = {
   /** 메뉴를 건너뛰고 바로 전투(?debug=1·?battle=1, ?menu=1·?auto면 메뉴부터) */
   quickBattle: (q.has('debug') || q.has('battle')) && !q.has('menu') && !q.has('auto'),
   /** 자동 진행(D44 자동 QA): ?auto=stage1이면 메뉴 → 지도 → 준비 → 전투를 스스로 넘기고, 전투는 원운동·카드 1장씩·레벨업 첫 칸, autoSec초 뒤 결과 */
-  auto: q.has('auto') ? `S${(q.get('auto') ?? '').replace(/\D/g, '') || '1'}` : null,
+  // stageN = 작전지도 N번째 지역(날짜순, 2026-11-28 15개 지역부터 지역 번호와 순서가 다름)
+  auto: q.has('auto') ? (mapData.nodes[Number((q.get('auto') ?? '').replace(/\D/g, '') || '1') - 1]?.id ?? 'S1') : null,
   autoSec: Number(q.get('autoSec') ?? 30),
   /** 전투 시계 배율(자동 QA, ?speed=8) */
   speed: Number(q.get('speed') ?? 1),
