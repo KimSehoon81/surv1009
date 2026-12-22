@@ -10,6 +10,7 @@ import type { Enemy } from '../entities/Enemy';
 import { allyMark } from '../ui/factionMark';
 import { registerUnitAnims } from './anims';
 import { t } from '../i18n';
+import { splitItem } from '../core/itemText';
 
 const AD = support.airdrop;
 const SQ = support.squad;
@@ -25,6 +26,8 @@ export interface SupportHooks {
   fx(name: string, x: number, y: number, scale: number): void;
   audio(cue: string, x?: number, y?: number): void;
   toast(msg: string, color: string): void;
+  /** 아이템 알림(오른쪽, ui/callout) */
+  item(title: string, desc: string): void;
   feel(preset: string, x: number, y: number): void;
 }
 
@@ -167,7 +170,8 @@ export class SupportSystem {
     if (r) this.h.runEffects(r.effects as { effect: string; params: Record<string, unknown> }[]);
     this.h.feel('card_success', c.x, c.y - 10);
     this.h.audio('buff_up', c.x, c.y);
-    this.h.toast(t('support.got', { what: t(`support.reward.${r?.id ?? 'medkit'}`) }), '#6fd06f');
+    const [title, desc] = splitItem(t(`support.reward.${r?.id ?? 'medkit'}`));
+    this.h.item(t('support.got', { what: title }), desc);
     const fxKey = manifest.fx('supply_drop').key;
     if (this.scene.textures.exists(fxKey)) {
       const s = this.scene.add.sprite(c.x, c.y - 10, fxKey, 4).setDepth(Depth.Player + 5);

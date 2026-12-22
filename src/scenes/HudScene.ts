@@ -19,6 +19,7 @@ import { drawMiniMap, type MiniMap } from '../ui/koreaMap';
 import mapData from '../data/map.json';
 import { params } from '../config/params';
 import { StageIntro } from '../ui/stageIntro';
+import { DialogueLane, ItemLane } from '../ui/callout';
 import charactersData from '../data/characters.json';
 import { loadProfile } from '../systems/save';
 import guideData from '../data/guide.json';
@@ -246,64 +247,15 @@ export class HudScene extends Phaser.Scene {
     });
   };
 
-  /** 보스 대사 상자(보스 체력 막대 아래): 한 줄씩 타자 치듯, 끝나면 다음 줄 */
-  private dialogQueue: { speaker: string; text: string; side: 'enemy' | 'ally' }[] = [];
-  private dialogBox: Phaser.GameObjects.Container | null = null;
-  private readonly onDialog = (d: { speaker: string; text: string; side: 'enemy' | 'ally'; now?: boolean }) => {
-    if (d.now) {
-      this.dialogQueue = [];
-      this.closeDialog();
-    }
-    this.dialogQueue.push(d);
-    if (!this.dialogBox) this.nextDialog();
+  /** 인물 대사(왼쪽 위)·아이템 알림(오른쪽): ui/callout — 화면 가운데를 가리지 않게 가장자리에 */
+  private dialogue: DialogueLane | null = null;
+  private items: ItemLane | null = null;
+  private readonly onDialog = (d: { speaker: string; text: string; side: 'enemy' | 'ally' | 'npc'; now?: boolean }) => {
+    this.dialogue?.say(d.speaker, d.text, d.side, d.now === true);
   };
-
-  private closeDialog(): void {
-    const box = this.dialogBox;
-    this.dialogBox = null;
-    if (!box) return;
-    this.tweens.killTweensOf(box);
-    this.tweens.add({ targets: box, alpha: 0, duration: 200, onComplete: () => box.destroy() });
-  }
-
-  private nextDialog(): void {
-    const d = this.dialogQueue.shift();
-    if (!d) return;
-    const enemy = d.side === 'enemy';
-    const tag = enemy ? '#ff8a70' : '#7fd8ff';
-    const body = this.add.text(0, 6, '', { ...uiText(15, '#f4ecd8'), stroke: '#0a0604', strokeThickness: 3, wordWrap: { width: 560 } }).setOrigin(0.5, 0.5);
-    // 크기는 다 찍힌 글 기준
-    body.setText(d.text);
-    const w = Math.max(260, Math.min(600, body.width + 40));
-    const h = body.height + 30;
-    body.setText('');
-    const g = this.add.graphics();
-    g.fillStyle(0x0a0806, 0.82).fillRect(-w / 2, -h / 2, w, h);
-    g.fillStyle(Phaser.Display.Color.HexStringToColor(tag).color, 1).fillRect(-w / 2, -h / 2, 3, h);
-    g.lineStyle(1, 0x6a5a40, 0.9).strokeRect(-w / 2, -h / 2, w, h);
-    const who = this.add.text(-w / 2 + 10, -h / 2 - 2, d.speaker, { ...uiText(12, tag), stroke: '#0a0604', strokeThickness: 3 }).setOrigin(0, 0.5);
-    const box = this.add.container(LOGICAL_WIDTH / 2, 176, [g, who, body]).setDepth(1075).setAlpha(0);
-    this.dialogBox = box;
-    this.tweens.add({ targets: box, alpha: 1, duration: 160 });
-    this.battle.audio.play(enemy ? 'debuff' : 'select');
-    // 타자 치듯(실시간)
-    let shown = 0;
-    const chars = [...d.text];
-    const timer = this.time.addEvent({
-      delay: 32,
-      repeat: chars.length - 1,
-      callback: () => {
-        if (this.dialogBox !== box) return timer.remove();
-        shown++;
-        body.setText(chars.slice(0, shown).join(''));
-      },
-    });
-    this.time.delayedCall(chars.length * 32 + 1900 + chars.length * 25, () => {
-      if (this.dialogBox !== box) return;
-      this.closeDialog();
-      this.time.delayedCall(220, () => this.nextDialog());
-    });
-  }
+  private readonly onItem = (d: { title: string; desc?: string; color?: string }) => {
+    this.items?.show(d.title, d.desc ?? '', d.color);
+  };
 
   private chainText: Phaser.GameObjects.Text | null = null;
   /** 연계 표시(손패 왼쪽, 인장 조각 위): 2단계부터 */
@@ -359,8 +311,8 @@ export class HudScene extends Phaser.Scene {
     // 지난 판의 글자 객체는 씬이 닫힐 때 파괴됨: 다시 쓰면 오류
     this.poiLabels.length = 0;
     this.chainText = null;
-    this.dialogQueue = [];
-    this.dialogBox = null;
+    this.dialogue = new DialogueLane(this, (cue) => this.battle.audio.play(cue));
+    this.items = new ItemLane(this, (cue) => this.battle.audio.play(cue));
     this.snowGfx = null;
     this.resultPanel = null;
     this.resultMap = null;
@@ -433,6 +385,7 @@ export class HudScene extends Phaser.Scene {
     this.battle.events.on('card:launch', this.onCardLaunch);
     this.battle.events.on('chain', this.onChain);
     this.battle.events.on('dialog', this.onDialog);
+    this.battle.events.on('item', this.onItem);
     this.battle.events.on('skill:cast', this.onSkillCast);
     this.battle.events.on('op:result', this.onOpResult);
     this.battle.events.on('achievement', this.onAchievement);
@@ -458,6 +411,9 @@ export class HudScene extends Phaser.Scene {
       this.battle.events.off('card:launch', this.onCardLaunch);
       this.battle.events.off('chain', this.onChain);
       this.battle.events.off('dialog', this.onDialog);
+      this.battle.events.off('item', this.onItem);
+      this.dialogue?.destroy();
+      this.items?.destroy();
       this.battle.events.off('skill:cast', this.onSkillCast);
       this.battle.events.off('op:result', this.onOpResult);
       this.battle.events.off('achievement', this.onAchievement);

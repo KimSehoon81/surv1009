@@ -159,7 +159,14 @@
       "log": "작전 기록  {submits}회 · 성공률 {rate}% · 연속 실패 최대 {streak}회",
       "close": "{key} 닫기"
     },
-    "rate": "성공률 {pct}%"
+    "rate": "성공률 {pct}%",
+    "effectLine": "{name} — {desc}",
+    "grade": {
+      "common": "일반",
+      "rare": "희귀",
+      "legendary": "전설",
+      "minus": "마이너스"
+    }
   },
   "battle": {
     "cast": {
@@ -220,7 +227,8 @@
     "chainBroken": "연계 끊김",
     "desperate": "배수진! 카드 피해 +{pct}%",
     "failTp": "실패도 경험 — 스킬 게이지 +{n}",
-    "echo": "연쇄 포격!"
+    "echo": "연쇄 포격!",
+    "hiddenSupplyGotDesc": "체력 20% 회복 · 스킬 게이지 +20 · 작전 카드 1장"
   },
   "prep": {
     "deckErr": {

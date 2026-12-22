@@ -18,6 +18,10 @@ import { t } from '../i18n';
 import { uiText } from './text';
 import { lastDevice } from '../systems/pad';
 import { buttonLabel } from './buttons';
+import { CardTip } from './cardTip';
+import cardTactics from '../data/cardTactics.json';
+
+const TAG_COLORS = cardTactics.tagColors as Record<string, string>;
 /** 거부 사유 → i18n card.reject.* (없으면 사유 그대로) */
 const rejectText = (reason: string): string => (reason ? t(`card.reject.${reason}`) : '');
 
@@ -43,6 +47,9 @@ export class CardHud {
   private readonly seals: Phaser.GameObjects.Image[] = [];
   private readonly toast: Phaser.GameObjects.Text;
   private readonly tip: Phaser.GameObjects.Text;
+  private readonly cardTip: CardTip;
+  /** 키·패드로 고른 카드의 설명을 잠깐(마우스는 올리면 늘) */
+  private pickTip: { uid: number; until: number } | null = null;
   private hoverUid: number | null = null;
   /** 패드 카드 커서(방향 패드·오른쪽 스틱 좌우 + X, D43) */
   private cursor = 0;
@@ -50,6 +57,12 @@ export class CardHud {
   private readonly smokeGfx: Phaser.GameObjects.Graphics;
   private toastSetAt = -1;
   private readonly pendingToggles: { index: number; at: number }[] = [];
+
+  /** 키·패드로 고른 카드: 설명을 1.8초 보여 줌 */
+  private notePick(index: number, time: number): void {
+    const c = this.cards.state.hand[index];
+    if (c) this.pickTip = { uid: c.uid, until: time + 1800 };
+  }
 
   /** 카드 선택 요청: 방해 지연이 있으면 대기열로 */
   private requestToggle(index: number, time: number): void {
@@ -78,8 +91,12 @@ export class CardHud {
     this.opLabel = scene.add.text(0, 0, t('hud.opLabel'), { ...uiText(11, '#ffe8b0'), stroke: '#0a0604', strokeThickness: 3 }).setOrigin(0, 0.5);
     const sealKey = manifest.image('ui', 'seal', 32, 32).key;
     for (let i = 0; i < CARD_DATA.rules.maxSeals; i++) this.seals.push(scene.add.image(0, 0, sealKey).setScale(0.75));
-    this.toast = text(scene, 16, cardUi.colors.success).setOrigin(0.5).setPosition(LOGICAL_WIDTH / 2, 92).setVisible(false);
-    this.tip = text(scene, 11, '#e8dcc0').setOrigin(0.5, 1).setVisible(false).setBackgroundColor('#000000c0').setPadding(6, 4, 6, 4);
+    // 알림 줄은 손패 바로 위(위쪽은 대사·보스 막대 자리, 가운데는 전장)
+    this.toast = text(scene, 15, cardUi.colors.success).setOrigin(0.5).setPosition(LOGICAL_WIDTH / 2, cardUi.toastY).setVisible(false);
+    this.tip = text(scene, 12, '#e8dcc0').setOrigin(0.5, 1).setVisible(false).setBackgroundColor('#080604dd').setPadding(8, 5, 8, 5);
+    this.cardTip = new CardTip(scene);
+    // 알림 줄: 읽기 쉽게 어두운 바탕(작전 이름·카드 효과)
+    this.toast.setBackgroundColor('#080604c8').setPadding(12, 5, 12, 5).setStroke('#050403', 3).setDepth(1065);
     scene.input.mouse?.disableContextMenu();
     scene.input.on('pointerdown', this.onPointer);
   }
@@ -92,7 +109,10 @@ export class CardHud {
   showEffect(ev: CardEvent): void {
     let msg = '';
     if (ev.type === 'comboSkill') msg = `${comboName(ev.combo)}!`;
-    else if (ev.type === 'cardEffect') msg = cardName(ev.card.id);
+    else if (ev.type === 'cardEffect') {
+      const desc = (CARD_DATA.cards[ev.card.id] as { desc?: string } | undefined)?.desc;
+      msg = desc ? t('card.effectLine', { name: cardName(ev.card.id), desc }) : cardName(ev.card.id);
+    }
     else if (ev.type === 'minusTriggered') {
       const desc = (CARD_DATA.cards[ev.card.id] as { desc?: string } | undefined)?.desc;
       msg = `${t('card.fired', { name: cardName(ev.card.id) })}${ev.mult > 1 ? ' ×2' : ''}${desc ? ` — ${desc}` : ''}`;
@@ -108,7 +128,14 @@ export class CardHud {
   showText(msg: string, color: string = cardUi.colors.success): void {
     const now = this.scene.time.now;
     const joined = this.toast.visible && this.toastSetAt === now ? `${this.toast.text} · ${msg}` : msg;
+    const fresh = !(this.toast.visible && this.toastSetAt === now);
     this.toast.setText(joined).setColor(color).setVisible(true);
+    if (fresh) {
+      // 쾅: 크게 나타났다 제자리로
+      this.scene.tweens.killTweensOf(this.toast);
+      this.toast.setScale(1.35).setAlpha(0.3);
+      this.scene.tweens.add({ targets: this.toast, scale: 1, alpha: 1, duration: 170, ease: 'Back.Out' });
+    }
     this.toastSetAt = now;
     // 긴 알림(마이너스 효과 설명 등)은 읽을 시간만큼 더 길게
     this.toastUntil = now + Math.min(3200, 1400 + Math.max(0, joined.length - 12) * 60);
@@ -130,10 +157,19 @@ export class CardHud {
       if (c.justDown('pause')) this.toggleBoard();
       return;
     }
-    for (let i = 0; i < 5; i++) if (c.justDown(`cardSelect${i + 1}` as 'cardSelect1')) this.requestToggle(i, time);
+    for (let i = 0; i < 5; i++) if (c.justDown(`cardSelect${i + 1}` as 'cardSelect1')) {
+      this.requestToggle(i, time);
+      this.notePick(i, time);
+    }
     const n = Math.max(1, this.cards.state.hand.length);
-    if (c.justDown('cardPrev')) this.cursor = (this.cursor + n - 1) % n;
-    if (c.justDown('cardNext')) this.cursor = (this.cursor + 1) % n;
+    if (c.justDown('cardPrev')) {
+      this.cursor = (this.cursor + n - 1) % n;
+      this.notePick(this.cursor, time);
+    }
+    if (c.justDown('cardNext')) {
+      this.cursor = (this.cursor + 1) % n;
+      this.notePick(this.cursor, time);
+    }
     this.cursor = Math.min(this.cursor, n - 1);
     if (c.justDown('cardToggle') && this.cards.state.hand.length > 0) this.requestToggle(this.cursor, time);
     // 통신 노이즈: 선택이 늦게 들어감(HUD 입력 대기열, 규칙은 그대로)
@@ -255,8 +291,13 @@ export class CardHud {
     });
 
     // 툴팁: 마우스를 올린 카드의 이름·병과·효과(PRD §5.3.1)
-    const hover = this.hoverUid !== null ? hand.find((c) => c.uid === this.hoverUid) : undefined;
+    const pick = this.pickTip && time < this.pickTip.until ? this.pickTip.uid : null;
+    const hoverId = this.hoverUid ?? pick;
+    const hover = hoverId !== null ? hand.find((c) => c.uid === hoverId) : undefined;
     const hoverImg = hover ? this.images.get(hover.uid) : undefined;
+    // 카드 설명 상자는 일반 카드에서만(아래 마지막 갈래), 나머지 경우는 숨김
+    const rich = Boolean(hover && hoverImg && !hover.disguised && !hover.faceDown && smoke <= 0);
+    if (!rich) this.cardTip.hide();
     if (hover && hoverImg && hover.disguised && !hover.faceDown) {
       this.tip.setText(t('card.tip.disguised', { name: cardName(hover.disguiseAs ?? hover.id) })).setPosition(hoverImg.x, hoverImg.y - FACE_H / 2 - 20).setVisible(true);
     } else if (hover && hoverImg && hover.faceDown) {
@@ -264,8 +305,10 @@ export class CardHud {
     } else if (hover && hoverImg && smoke > 0) {
       this.tip.setText(t('card.tip.smoke')).setPosition(hoverImg.x, hoverImg.y - FACE_H / 2 - 20).setVisible(true);
     } else if (hover && hoverImg) {
-      const d = CARD_DATA.cards[hover.id] as { name: string; tag: string; desc?: string } | undefined;
-      this.tip.setText(`${d?.name ?? hover.id} · ${TAG_NAMES[d?.tag ?? ''] ?? ''}\n${d?.desc ?? ''}`).setPosition(hoverImg.x, hoverImg.y - FACE_H / 2 - 20).setVisible(true);
+      const d = CARD_DATA.cards[hover.id] as { name: string; tag: string; grade?: string; desc?: string } | undefined;
+      this.tip.setVisible(false);
+      const meta = [TAG_NAMES[d?.tag ?? ''] ?? '', d?.grade ? t(`card.grade.${d.grade}`) : ''].filter(Boolean).join(' · ');
+      this.cardTip.show(hoverImg.x, hoverImg.y - FACE_H / 2 - 40, d?.name ?? hover.id, meta, d?.desc ?? '', d?.tag === 'minus' ? cardUi.colors.minus : (TAG_COLORS[d?.tag ?? ''] ?? '#ffe14d'));
     } else this.tip.setVisible(false);
 
     // 실패 시 사라질 카드 미리 표시
@@ -440,6 +483,7 @@ export class CardHud {
 
   destroy(): void {
     this.scene.input.off('pointerdown', this.onPointer);
+    this.cardTip.destroy();
     for (const img of this.images.values()) img.destroy();
     for (const l of this.labels.values()) l.destroy();
     this.images.clear();

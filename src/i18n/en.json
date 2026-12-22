@@ -159,7 +159,14 @@
       "log": "Ops log  submits {submits} · actual {rate}% · longest fail streak {streak}",
       "close": "{key} close"
     },
-    "rate": "{pct}%"
+    "rate": "{pct}%",
+    "effectLine": "{name} — {desc}",
+    "grade": {
+      "common": "Common",
+      "rare": "Rare",
+      "legendary": "Legendary",
+      "minus": "Minus"
+    }
   },
   "battle": {
     "cast": {
@@ -172,7 +179,7 @@
     "dome": "Defense dome {sec}s — damage taken −{pct}%, reflect",
     "antiAir": "Flak intercept — some bombs burst midair (take out the AA gunners)",
     "hiddenSupplyShown": "Hidden supply marked — follow the green arrow",
-    "hiddenSupplyGot": "Hidden supply secured!",
+    "hiddenSupplyGot": "Hidden supplies secured!",
     "disruptCleared": "{name} cleared — source eliminated",
     "disruptEnded": "{name} lifted",
     "disruptSource": "{name}: source located",
@@ -220,7 +227,8 @@
     "chainBroken": "Chain broken",
     "desperate": "Last stand! Card damage +{pct}%",
     "failTp": "Lesson learned — TP +{n}",
-    "echo": "Follow-up barrage!"
+    "echo": "Follow-up barrage!",
+    "hiddenSupplyGotDesc": "HP +20% · TP +20 · 1 operation card"
   },
   "prep": {
     "deckErr": {

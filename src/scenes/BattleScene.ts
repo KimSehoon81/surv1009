@@ -596,6 +596,7 @@ export class BattleScene extends Phaser.Scene {
       fx: (name, x, y, scale) => this.fx.play(name, x, y, scale),
       audio: (cue, x, y) => this.audio.play(cue, x, y),
       toast: (msg, color) => this.toast(msg, color),
+      item: (title, desc) => this.events.emit('item', { title, desc }),
       feel: (preset, x, y) => this.feel.hit(preset, x, y),
     });
     this.outposts?.destroy();
@@ -940,7 +941,7 @@ export class BattleScene extends Phaser.Scene {
       this.timelines.update();
       this.perf.lap('skills');
       this.npcs.update(now, target, {
-        onTalk: (id, text) => this.toast(`${npcData.npcs[id].name}: "${text}"`, '#e8dcc0'),
+        onTalk: (id, text) => this.events.emit('dialog', { speaker: npcData.npcs[id].name, text, side: 'npc' }),
         onGive: (id) => {
           const def = npcData.npcs[id] as unknown as { effects: { effect: string; params: unknown }[]; action?: string };
           for (const fx of def.effects) runEffect(fx.effect, this.effects, fx.params as Params, 1);
@@ -1943,7 +1944,7 @@ export class BattleScene extends Phaser.Scene {
     for (const fx of npcData.hiddenSupply.effects) runEffect(fx.effect, this.effects, fx.params as unknown as Params, 1);
     this.feel.hit('card_success', s.x, s.y);
     this.audio.play('heal');
-    this.toast(t('battle.hiddenSupplyGot'), '#6fd06f');
+    this.events.emit('item', { title: t('battle.hiddenSupplyGot'), desc: t('battle.hiddenSupplyGotDesc'), color: '#9fe08a' });
     s.sprite.destroy();
     this.supply = null;
   }
