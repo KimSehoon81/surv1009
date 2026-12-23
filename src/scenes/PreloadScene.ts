@@ -57,8 +57,8 @@ function commonAssets(): AssetSpec[] {
     .map((n) => manifest.sprite(n))
     .filter((s) => s.path !== null);
   // 대사 초상화·도트 폭발 그림(작은 한 장짜리, 있는 것만)
-  const faces = [...new Set([...Object.values(portraitsData.bosses), ...Object.values(portraitsData.npcs), portraitsData.hq, portraitsData.hero, portraitsData.bossFallback, portraitsData.npcFallback])].map((n) => manifest.image('portraits', n, 128, 128));
-  const bursts = Array.from({ length: 8 }, (_, i) => manifest.image('fx_burst', `burst_${i + 1}`, 128, 128));
+  const faces = [...new Set([...Object.values(portraitsData.bosses), ...Object.values(portraitsData.npcs), portraitsData.hq, portraitsData.hero, portraitsData.bossFallback, portraitsData.npcFallback])].map((n) => manifest.image('portraits', n, portraitsData.size, portraitsData.size));
+  const bursts = Array.from({ length: 8 }, (_, i) => manifest.image('fx_burst', `burst_${i + 1}`, 64, 64));
   const extras = [...faces, ...bursts].filter((s) => s.path !== null);
   return [...sprites, ...ui, ...fx, ...skillIcons, ...cards, ...props, ...extras, ...floorTiles()];
 }

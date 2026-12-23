@@ -70,7 +70,7 @@
       "tips.default": "Every 5 combo successes add a tactical choice to your next level-up",
       "tips.spendMerit": "You have {merit} merit left — buy starting upgrades (level, weapon, TP) in Deployment to start stronger",
       "startUpgrades.startLevel.name": "Starting level",
-      "startUpgrades.startLevel.effect": "Start at up to Lv4 instead of Lv1",
+      "startUpgrades.startLevel.effect": "Start at up to Lv4 instead of Lv1 (enemies scale to it and the boss comes sooner)",
       "startUpgrades.startHand.name": "Starting hand",
       "startUpgrades.startHand.effect": "Hand 5 → 6 cards",
       "startUpgrades.startSeal.name": "Starting seal",
@@ -774,7 +774,7 @@
       "nodes.move.5.name": "Know the terrain",
       "nodes.move.6.name": "Moving fire",
       "nodes.move.7.name": "Lightning maneuver",
-      "nodes.supply.5.name": "Ammo resupply",
+      "nodes.supply.5.name": "Ammo dump",
       "nodes.supply.6.name": "Supply convoy",
       "nodes.supply.7.name": "Logistics chief",
       "nodes.ops.5.name": "Plan review",
@@ -831,10 +831,6 @@
       "heroLines.half.1": "Now! Push them back!",
       "heroLines.half.2": "Don't fall back, we're almost there!",
       "heroLines.half.3": "Take down that command post!",
-      "heroLines.defeat.0": "Captured! We've taken this ground back.",
-      "heroLines.defeat.1": "Done... on to the next front.",
-      "heroLines.defeat.2": "Well held, everyone. Advance!",
-      "heroLines.defeat.3": "This isn't the end. North!",
       "heroLines.lowHp.0": "Not yet... I can't fall here!",
       "heroLines.lowHp.1": "Hold on, support is coming!",
       "heroLines.lowHp.2": "This won't break me!"
@@ -861,7 +857,7 @@
       "list.6.desc": "Hold with UN reinforcements and supply, then strike back",
       "list.7.desc": "Intel cards link up other branches' combos",
       "list.8.desc": "Outlast with medics and engineers",
-      "list.9.desc": "Go for the 4-branch grand combo",
+      "list.9.desc": "Go for the artillery·armor·air grand combo (Total War) and combined arms",
       "list.10.desc": "Stack naval fire and air strikes",
       "list.11.desc": "Block chokepoints with charges and wire, then shell"
     }

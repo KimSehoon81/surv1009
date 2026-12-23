@@ -18,22 +18,24 @@ interface Live {
   a0: number;
 }
 
-export const burstKey = (n: number): string => manifest.image('fx_burst', `burst_${n}`, 128, 128).key;
+export const burstKey = (n: number): string => manifest.image('fx_burst', `burst_${n}`, 64, 64).key;
+
+const ADD = new Set<number>(cfg.add);
+const UNDER = new Set<number>(cfg.under);
 
 export class Bursts {
   private readonly live: Live[] = [];
-  // 연출 전용 난수(전투 규칙 난수와 분리 — 시뮬 결과가 바뀌지 않게)
-  private readonly rng = createRng('bursts');
+  // 연출 전용 난수(전투 규칙 난수와 분리 — 시뮬 결과가 바뀌지 않게). 판 시드를 섞어 판마다 다른 그림 순서
+  private readonly rng: ReturnType<typeof createRng>;
 
+  /** depth=덧입히는 층(폭발 위), underDepth=연기 그림을 까는 층(폭발 아래) */
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly depth: number,
+    private readonly underDepth = depth,
+    seed = 'bursts',
   ) {
-    // 줄여 그릴 때 도트가 깨지지 않게 부드럽게
-    for (let n = 1; n <= 8; n++) {
-      const k = burstKey(n);
-      if (scene.textures.exists(k)) scene.textures.get(k).setFilter(Phaser.Textures.FilterMode.LINEAR);
-    }
+    this.rng = createRng(seed);
   }
 
   play(name: BurstPreset, x: number, y: number, scaleMul = 1): void {
@@ -45,7 +47,9 @@ export class Bursts {
     if (!this.scene.textures.exists(key)) return;
     const [lo = 0.5, hi = lo] = p.scale;
     const s0 = (lo + this.rng.next() * (hi - lo)) * scaleMul;
-    const img = this.scene.add.image(x, y, key).setDepth(this.depth).setScale(s0).setAlpha(p.alpha);
+    const img = this.scene.add.image(x, y, key).setDepth(UNDER.has(n) ? this.underDepth : this.depth).setScale(s0).setAlpha(p.alpha);
+    // 섬광·불꽃·충격 고리는 빛처럼 더해 그림(어두운 외곽선이 사라져 스티커처럼 뜨지 않음)
+    if (ADD.has(n)) img.setBlendMode(Phaser.BlendModes.ADD);
     img.setFlipX(this.rng.next() < 0.5).setAngle((this.rng.next() - 0.5) * 16);
     this.live.push({ img, age: 0, ms: p.ms, s0, s1: s0 * p.grow, y0: y, rise: p.rise, a0: p.alpha });
   }

@@ -14,11 +14,8 @@ export type Side = 'enemy' | 'ally' | 'npc' | 'hero';
 /** 초상화 텍스처 키(파일이 없으면 null → 초상화 없이 글만) */
 export function portraitKey(scene: Phaser.Scene, id: string | undefined): string | null {
   if (!id) return null;
-  const spec = manifest.image('portraits', id, 128, 128);
-  if (!spec.path || !scene.textures.exists(spec.key)) return null;
-  // 128 → 52로 줄일 때 도트가 뭉개지지 않게 부드럽게 축소
-  scene.textures.get(spec.key).setFilter(Phaser.Textures.FilterMode.LINEAR);
-  return spec.key;
+  const spec = manifest.image('portraits', id, portraits.size, portraits.size);
+  return spec.path && scene.textures.exists(spec.key) ? spec.key : null;
 }
 const hex = (s: string): number => Phaser.Display.Color.HexStringToColor(s).color;
 const DEPTH = 1076;
@@ -60,6 +57,12 @@ export class DialogueLane {
 
   get busy(): boolean {
     return this.box !== null;
+  }
+
+  /** 결과 판이 열릴 때: 대기열을 비우고 지금 것도 닫음 */
+  clear(): void {
+    this.queue = [];
+    this.close();
   }
 
   private close(): void {

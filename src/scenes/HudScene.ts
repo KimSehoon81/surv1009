@@ -914,6 +914,8 @@ export class HudScene extends Phaser.Scene {
   private showResult(): void {
     const r = this.battle.result;
     if (!r || this.resultPanel) return;
+    // 결과 판 위에 대사 상자가 겹치지 않게(대사 상자가 더 위층)
+    this.dialogue?.clear();
     this.hideLevelUp();
     const rec = r.record;
     if (rec.victory && !r.ending && this.battle.nextStage) {
@@ -977,6 +979,7 @@ export class HudScene extends Phaser.Scene {
   private showMissionClear(): void {
     const r = this.battle.result;
     if (!r) return;
+    this.dialogue?.clear();
     const rec = r.record;
     const root = this.add.container(0, 0).setDepth(900);
     root.add(this.add.rectangle(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT, 0x05080c, 0.84).setOrigin(0));

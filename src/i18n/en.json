@@ -277,7 +277,8 @@
     "doctrinePicked": "Doctrine: {name} — {desc}",
     "counter": "Counter: {counter}",
     "skillCycle": "Enter for another skill",
-    "recDeckArch": "Suggested {i}/{total} · {name}: {desc} ({n} combos)"
+    "recDeckArch": "Suggested {i}/{total} · {name}: {desc} ({n} combos)",
+    "deckCombos": "Combos: {list}"
   },
   "map": {
     "title": "Korean Peninsula Campaign Map",
@@ -493,12 +494,13 @@
     "req": {
       "level": "Mastery Lv {lv}+ (now Lv {now})",
       "prev": "Previous ring of this branch (or a linked neighbor)",
-      "both": "Both {a} ring 2 and {b} ring 2",
+      "both": "Both {a} ring {ring} and {b} ring {ring}",
       "cap": "Up to {max} capstones per character (now {now})"
     },
     "rulesChanged": "The growth web was reworked, so your nodes were refunded — pick them again",
     "legend": "○ branch  □ bridge (needs both sides)  ◇ capstone (max {max})",
-    "scrollHint": "Drag, wheel or arrows to scroll"
+    "scrollHint": "Drag, wheel or {left}{right}{up}{down} to scroll",
+    "scrollHintTouch": "Drag to scroll · tap a node to select, tap again to unlock"
   },
   "touch": {
     "sprint": "Dash",

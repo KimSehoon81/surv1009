@@ -2,6 +2,19 @@ import type * as Phaser from 'phaser';
 import cardUi from '../data/cardUi.json';
 import { manifest } from '../assets/manifest';
 import type { CardDef } from '../core/cards';
+import cardsData from '../data/cards.json';
+
+const ART_OF = cardsData.cards as Record<string, { art?: string }>;
+/** 그림 파일이 있는 카드 id(art 사슬을 따라감, 고리 방지로 4단계까지) */
+export function artId(id: string, art: string | undefined): string {
+  let cur = id;
+  let next = art;
+  for (let i = 0; i < 4 && next && !manifest.has(`cards/${cur}.png`); i++) {
+    cur = next;
+    next = ART_OF[cur]?.art;
+  }
+  return cur;
+}
 
 // 카드 앞면 텍스처. 원본 크기(120×168)로 프레임(테두리·등급 색)·큰 일러스트·병과 배지·등급 별을 합성한 뒤
 // 손패 크기(×0.5)로 부드럽게 줄여 둔다. 화면이 960×540을 2배로 키워 보여 주므로 0.5배로 바로 그리면
@@ -79,9 +92,8 @@ export function cardFaceKey(scene: Phaser.Scene, id: string, def: CardDef): stri
   const r = f.inner;
   ctx.fillStyle = '#181612';
   ctx.fillRect(r.x, r.y, r.w, r.h);
-  // 새 카드는 그림이 생기기 전까지 비슷한 카드 그림을 빌림(cards.json art)
-  const own = manifest.has(`cards/${id}.png`);
-  const art = source(scene, manifest.card(own || !def.art ? id : def.art).key);
+  // 새 카드는 그림이 생기기 전까지 비슷한 카드 그림을 빌림(cards.json art). 빌린 카드도 그림이 없으면 그 카드가 빌린 그림까지 따라감
+  const art = source(scene, manifest.card(artId(id, def.art)).key);
   if (art) {
     const { w, h } = sizeOf(art);
     // 칸 비율에 맞게 가운데 기준으로 양옆을 살짝 잘라 꽉 채움

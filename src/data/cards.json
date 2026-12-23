@@ -668,7 +668,7 @@
           "ms": 8000,
           "stat": "moveSpeed",
           "op": "mul",
-          "value": 1.15
+          "value": 0.15
         }
       },
       "desc": "직선 돌파 + 8초 이동 속도 +15%"

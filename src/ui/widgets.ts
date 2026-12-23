@@ -30,6 +30,8 @@ export interface Focusable {
   activate(): void;
   adjust(delta: number): void;
   render(): void;
+  /** 마우스·터치로 누를 때 묶음의 포커스를 이 칸으로(FocusGroup이 채움) */
+  requestFocus?: () => void;
 }
 
 export interface ListItem {
@@ -54,6 +56,12 @@ export class UiList implements Focusable {
   private top = 0;
   private readonly rowsUi: { label: Phaser.GameObjects.Text; right: Phaser.GameObjects.Text; minus: Phaser.GameObjects.Text; plus: Phaser.GameObjects.Text }[] = [];
   private readonly cursor: Phaser.GameObjects.Rectangle;
+  // 줄이 넘칠 때 오른쪽 가장자리의 가는 막대(남은 항목이 있다는 신호)
+  private readonly bar: Phaser.GameObjects.Rectangle;
+  private readonly thumb: Phaser.GameObjects.Rectangle;
+  requestFocus?: () => void;
+  /** 되돌릴 수 없는 목록(전공 구매 등): 마우스·터치로 처음 누르면 고르고 설명만, 같은 줄을 한 번 더 누르면 실행 */
+  confirmClick = false;
 
   constructor(
     scene: Phaser.Scene,
@@ -76,6 +84,12 @@ export class UiList implements Focusable {
       plus.on('pointerdown', () => this.clickRow(r, 1));
       this.rowsUi.push({ label, right, minus, plus });
     }
+    this.bar = scene.add.rectangle(x + w + 1, y, 2, rows * rowH, UI.focus, 0.15).setOrigin(0).setVisible(false);
+    this.thumb = scene.add.rectangle(x + w + 1, y, 2, rowH, UI.focus, 0.8).setOrigin(0).setVisible(false);
+    // 휠: 목록 위에서 굴리면 한 줄씩(장면이 끝나면 입력 리스너도 같이 정리됨)
+    scene.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
+      if (dy !== 0 && this.items.length > this.rows && p.x >= x && p.x < x + w + 4 && p.y >= y && p.y < y + rows * rowH) this.scroll(Math.sign(dy));
+    });
   }
 
   setItems(items: ListItem[]): void {
@@ -91,9 +105,19 @@ export class UiList implements Focusable {
   private clickRow(r: number, delta: number): void {
     const i = this.top + r;
     if (!this.items[i]) return;
+    const again = this.focused && this.index === i;
+    this.requestFocus?.();
     this.index = i;
-    if (delta === 0) this.activate();
-    else this.adjust(delta);
+    if (delta !== 0) this.adjust(delta);
+    else if (!this.confirmClick || again) this.activate();
+    this.render();
+  }
+
+  /** 보이는 줄을 한 칸씩 밀기(고른 줄은 화면 안에 남게) */
+  private scroll(s: number): void {
+    const maxTop = Math.max(0, this.items.length - this.rows);
+    this.top = Math.max(0, Math.min(maxTop, this.top + s));
+    this.index = Math.max(this.top, Math.min(this.top + this.rows - 1, this.index));
     this.render();
   }
 
@@ -114,6 +138,7 @@ export class UiList implements Focusable {
   }
 
   render(): void {
+    this.top = Math.min(this.top, Math.max(0, this.items.length - this.rows));
     if (this.index < this.top) this.top = this.index;
     if (this.index >= this.top + this.rows) this.top = this.index - this.rows + 1;
     this.rowsUi.forEach((ui, r) => {
@@ -128,6 +153,14 @@ export class UiList implements Focusable {
     const r = this.index - this.top;
     this.cursor.setVisible(this.items.length > 0).setPosition(this.x, this.y + r * this.rowH);
     this.cursor.setStrokeStyle(1, UI.focus, this.focused ? 0.9 : 0.25).setFillStyle(UI.focus, this.focused ? 0.14 : 0.04);
+    const over = this.items.length > this.rows;
+    this.bar.setVisible(over);
+    this.thumb.setVisible(over);
+    if (over) {
+      const H = this.rows * this.rowH;
+      const th = Math.max(6, Math.round((H * this.rows) / this.items.length));
+      this.thumb.setSize(2, th).setY(this.y + Math.round(((H - th) * this.top) / (this.items.length - this.rows)));
+    }
     this.onFocus?.(this.focused ? this.items[this.index] : undefined);
   }
 }
@@ -175,6 +208,9 @@ export class FocusGroup {
   index = 0;
 
   constructor(private readonly items: Focusable[]) {
+    items.forEach((it, i) => {
+      it.requestFocus = () => this.focus(i);
+    });
     this.apply();
   }
 

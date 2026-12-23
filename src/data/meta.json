@@ -22,7 +22,7 @@
   "startUpgrades": {
     "startLevel": {
       "name": "시작 레벨",
-      "effect": "Lv1 대신 최대 Lv4에서 시작",
+      "effect": "Lv1 대신 최대 Lv4에서 시작(적도 그 레벨에 맞춰 강해지고 보스가 일찍 옴)",
       "maxLevel": 3,
       "costs": [
         150,

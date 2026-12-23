@@ -427,7 +427,7 @@ export class BattleScene extends Phaser.Scene {
       autoAttractMs: combat.pickupAutoAttractMs,
     });
     this.fx = new FxSystem(this, feelData.fxCap);
-    this.bursts = new Bursts(this, Depth.Explosion + 5);
+    this.bursts = new Bursts(this, Depth.Explosion + 5, Depth.Explosion - 2, `${this.runSeed}:bursts`);
     this.heroSaid = new Set();
     this.feel = new Feel(this, this.clock, this.fx, rng.fork('feel'));
     // 흔들림·점멸 강도(설정 0~100%)
@@ -1003,7 +1003,7 @@ export class BattleScene extends Phaser.Scene {
       this.perf.lap('misc');
     }
     this.fx.update(this.clock.effectScale);
-    this.bursts.update(dt);
+    this.bursts.update(this.clock.effectDeltaMs);
     this.feel.update(this.clock.effectDeltaMs);
     this.perf.lap('feel');
     this.audio.update({ paused: this.clock.hardPaused, slowmo: this.clock.hasScale('slowmo'), judge: this.clock.hasScale('judge') }, cam.midPoint.x, cam.midPoint.y);
@@ -1242,7 +1242,8 @@ export class BattleScene extends Phaser.Scene {
     this.ambient.blast(x, y, radius);
     if (fxName) this.fx.play(fxName, x, cy, fxScale);
     // 큰 폭발에만 도트 폭발 그림을 잠깐 덧입힘(data/bursts.json, 확률·동시 상한)
-    if (fxName === 'explosion_l') this.bursts.play('large', x, cy - 6, Math.max(0.7, fxScale / 0.7));
+    // 조합 충격파(tag card)는 주인공 자리라 덧입히지 않음(ring만) — 조합이 터질 때마다 내 캐릭터가 그림 밑에 묻히지 않게
+    if (fxName === 'explosion_l' && tag !== 'card') this.bursts.play('large', x, cy - 6, Math.max(0.7, fxScale / 0.7));
     if (impact) this.feel.hit(impact, x, cy, { groundY: y });
     if (mult <= 0 || radius <= 0) return;
     // 아군 폭발은 범위 안 적 지뢰를 걷어낸다(지뢰 지대 제거)
@@ -1412,14 +1413,14 @@ export class BattleScene extends Phaser.Scene {
     } else {
       const l = lines[when];
       if (l) this.events.emit('dialog', { speaker: name, text: l, side: 'enemy', now: when === 'defeat', portrait: face });
-      // 주인공 한마디(보스가 흔들릴 때·쓰러진 뒤)
-      this.heroSay(when);
+      // 주인공 한마디(보스가 흔들릴 때). 격파 뒤에는 결과 판이 곧 열려 겹치므로 보스 말만
+      if (when === 'half') this.heroSay('half');
     }
   }
 
   /** 주인공 대사(portraits.json heroLines): 지역 순서로 돌려 씀 */
   private heroSaid = new Set<string>();
-  heroSay(when: 'half' | 'defeat' | 'lowHp'): void {
+  heroSay(when: 'half' | 'lowHp'): void {
     if (this.heroSaid.has(when)) return;
     this.heroSaid.add(when);
     const list = PORTRAITS.heroLines[when];
@@ -1706,7 +1707,7 @@ export class BattleScene extends Phaser.Scene {
     this.events.emit('boss:dead');
     this.enemies.setSpawns([], 0);
     this.clock.setScale('slowmo', combat.captureSlowmo.scale, combat.captureSlowmo.ms);
-    const flag = this.add.image(x, y, manifest.image('ui', 'flag_ally', 32, 32).key).setOrigin(0.5, 1).setScale(0, 2).setDepth(Depth.Player + 5);
+    const flag = this.add.image(x, y, manifest.image('ui', 'flag_ally', 32, 32).key).setOrigin(0.5, 1).setScale(0, 2).setDepth(Depth.Explosion + 6);
     this.tweens.add({ targets: flag, scaleX: 2, duration: 300, ease: 'Back.Out' });
     this.bannerMessage = t('battle.captured', { name: this.stage.name });
     this.audio.play('levelup');

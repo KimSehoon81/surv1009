@@ -80,9 +80,11 @@ public/assets/
   ui/       tag_infantry  tag_artillery  tag_armor  tag_air  tag_navy  tag_intel  tag_engineer  tag_medical  tag_allied
             overlay_smoke  overlay_static  overlay_snow  overlay_night  overlay_crack  overlay_success  (120×168)
             icon_upgrade_*  star_xp  seal  bullet  shell  merit  tp  op  lock  flag_ally        (32×32)
-  portraits/ B01 ~ B20(보스 얼굴) · H01(주인공) · H02 ~ H04(주인공을 돕는 사람)   (128×128, 투명 배경)
+  portraits/ B01 ~ B20(보스 얼굴) · H01(주인공) · H02 ~ H04(주인공을 돕는 사람)   (52×52, 투명 배경. 대사 상자에 1:1로 그림)
             대사 상자 왼쪽 초상화. 어느 지역 보스·NPC가 어떤 얼굴인지는 src/data/portraits.json, 없으면 글만
-  fx_burst/ burst_1 ~ burst_8   (128×128 한 장짜리 폭발 그림, 투명 배경)
+            사용자 시트(얼굴 24 + 폭발 8)는 `python3 -I tools/art/sheet_cut.py <시트> public/assets`로 두 폴더에 한 번에 자름
+            (머리·어깨로 바짝, 얼굴마다 32색 / 폭발은 기존 폭발 시트에서 뽑은 64색, 알파를 딱 끊어 기존 도트와 결을 맞춤)
+  fx_burst/ burst_1 ~ burst_8   (64×64 한 장짜리 폭발 그림, 투명 배경, 기존 폭발 시트의 색)
             큰 순간에만 기존 폭발 위에 잠깐 덧입힘(src/data/bursts.json), 없으면 기존 폭발만
   map/      korea_map.png
   audio/    (선택, 7장 참고)

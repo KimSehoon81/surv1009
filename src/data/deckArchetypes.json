@@ -10,7 +10,7 @@
     { "id": "allied", "name": "연합군 공조", "desc": "유엔군 증원·보급으로 버티며 반격", "tags": ["allied", "infantry", "medical"], "combos": [10, 5, 20] },
     { "id": "intel", "name": "정보전", "desc": "정보 카드로 다른 병과 조합을 이어 붙임", "tags": ["intel", "artillery", "air", "navy", "infantry"], "combos": [3, 0, 19, 11] },
     { "id": "attrition", "name": "지구전", "desc": "치료·공병으로 오래 버티는 편성", "tags": ["medical", "engineer", "infantry", "armor"], "combos": [8, 18, 9, 20] },
-    { "id": "allout", "name": "총공세", "desc": "보병·포병·기갑·항공 4병과 대조합을 노림", "tags": ["infantry", "artillery", "armor", "air"], "combos": [21, 12, 7, 15] },
+    { "id": "allout", "name": "총공세", "desc": "포병·기갑·항공 대조합(총력전)과 제병 협동을 노림", "tags": ["infantry", "artillery", "armor", "air"], "combos": [21, 12, 7, 15] },
     { "id": "sea_air", "name": "해공 합동", "desc": "함포와 항공 폭격을 겹쳐 터뜨림", "tags": ["navy", "air", "intel"], "combos": [13, 1, 19, 0] },
     { "id": "engineer", "name": "공병 요새", "desc": "폭약·철조망으로 길목을 막고 포격", "tags": ["engineer", "artillery", "armor", "infantry"], "combos": [2, 9, 18, 15] }
   ]

@@ -36,6 +36,14 @@ const WEB = webJson as unknown as WebData;
 const CARDS = cardsData.cards as Record<string, DeckCard>;
 const RULES = cardsData.deckRules as DeckRules;
 const TAG_NAMES = cardsData.tags as Record<string, string>;
+/** 덱 줄 설명: 등급·효과 + 이 카드 병과가 들어가는 조합 이름 */
+function cardHint(id: string): string {
+  const c = (cardsData.cards as Record<string, { tag?: string; grade?: string; desc?: string }>)[id];
+  if (!c) return '';
+  const combos = (combosData.combos as { name: string; tags: string[] }[]).filter((k) => c.tag && k.tags.includes(c.tag)).map((k) => k.name);
+  const head = [c.grade ? t(`card.grade.${c.grade}`) : '', c.desc ?? ''].filter(Boolean).join(' · ');
+  return combos.length > 0 ? `${head}\n${t('prep.deckCombos', { list: combos.slice(0, 5).join(', ') })}` : head;
+}
 const SKILLS = skillsData.skills as Record<string, { name: string; slot: string; tpCost: number; unlock: string; desc?: string; timeline?: string }>;
 const deckErr = (e: DeckError): string => t(`prep.deckErr.${e}`, { n: RULES.size });
 
@@ -50,6 +58,7 @@ export class PrepScene extends Phaser.Scene {
   private unlockedCards: string[] = [];
   private charList!: UiList;
   private deckList!: UiList;
+  private deckHint?: Phaser.GameObjects.Text;
   private skillList!: UiList;
   private doctrineList!: UiList;
   private doctrineHint!: Phaser.GameObjects.Text;
@@ -101,7 +110,9 @@ export class PrepScene extends Phaser.Scene {
     // 중: 덱
     panel(this, 244, 40, 340, 400);
     this.deckTitle = this.add.text(252, 46, '', uiText(13, UI.hi));
-    this.deckList = new UiList(this, 248, 68, 332, 18);
+    this.deckList = new UiList(this, 248, 68, 332, 18, 18, (it) => this.deckHint?.setText(it?.hint ?? ''));
+    // 고른 카드의 등급·효과·들어가는 조합(덱 목록 아래)
+    this.deckHint = this.add.text(252, 396, '', { ...uiText(11, '#e8dcc0'), wordWrap: { width: 324 }, lineSpacing: 2 });
 
     // 우: 스킬 슬롯·스타팅 포인트·지역 정보
     panel(this, 596, 40, 352, 400, t('prep.skillSlots'));
@@ -111,6 +122,8 @@ export class PrepScene extends Phaser.Scene {
     this.meritText = this.add.text(940, 146, '', uiText(12, UI.hi)).setOrigin(1, 0);
     const hint = this.add.text(604, 270, '', { ...uiText(11, UI.dim), wordWrap: { width: 336 } });
     this.shopList = new UiList(this, 600, 166, 344, 6, 17, (it) => hint.setText(it?.hint ?? ''));
+    // 전공은 되돌릴 수 없으니 마우스·터치는 처음 누르면 설명, 한 번 더 누르면 구매
+    this.shopList.confirmClick = true;
     const node = mapData.nodes.find((n) => n.id === this.payload.stage);
     // 작전 방침(doctrines.json): 판마다 하나, 얻는 것과 잃는 것
     this.add.text(604, 290, t('prep.doctrine'), uiText(13, UI.hi));
@@ -214,6 +227,7 @@ export class PrepScene extends Phaser.Scene {
           label: `${c?.name ?? id} · ${TAG_NAMES[c?.tag ?? ''] ?? ''}`,
           right: `${n}/${maxCopies(c, RULES)}`,
           color: n > 0 ? UI.text : UI.dim,
+          hint: cardHint(id),
           onSelect: () => this.setDeck(addCard(l.deck, id, CARDS, RULES, this.unlockedCards)),
           onAdjust: (d: number) => this.setDeck(d > 0 ? addCard(l.deck, id, CARDS, RULES, this.unlockedCards) : removeCard(l.deck, id)),
         };

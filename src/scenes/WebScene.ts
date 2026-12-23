@@ -10,6 +10,7 @@ import { parseColor } from '../core/feel';
 import { manifest } from '../assets/manifest';
 import { isCharacterId } from '../entities/Player';
 import { InputMap } from '../systems/input';
+import { lastDevice } from '../systems/pad';
 import { loadProfile, updateProfile } from '../systems/save';
 import { frontSfx, playMenuMusic } from '../systems/frontAudio';
 import { uiText } from '../ui/text';
@@ -196,7 +197,7 @@ export class WebScene extends Phaser.Scene {
       const key = [ICON[firstStat(n)], 'icon_upgrade_luck'].map((k) => manifest.image('ui', k ?? '', 32, 32).key).find((k) => this.textures.exists(k));
       if (key) this.icons.set(n.id, this.m(this.add.image(p.x, p.y, key).setScale(n.capstone ? 1 : 0.8)));
       // 칸 이름(아래): 글자가 줄과 겹쳐도 읽히게 굵은 외곽선
-      const label = this.m(this.add.text(p.x, p.y + nodeR(n) + 3, n.name, { ...uiText(11, UI.dim), stroke: '#0a0604', strokeThickness: 3, align: 'center' }).setOrigin(0.5, 0));
+      const label = this.m(this.add.text(p.x, p.y + nodeR(n) + 3, n.name, { ...uiText(12, UI.dim), stroke: '#0a0604', strokeThickness: 2, align: 'center' }).setOrigin(0.5, 0));
       this.labels.set(n.id, label);
       const zone = this.m(this.add.zone(p.x, p.y, nodeR(n) * 2 + 10, nodeR(n) * 2 + 10).setInteractive({ useHandCursor: true }));
       zone.on('pointerover', (ptr: Phaser.Input.Pointer) => {
@@ -260,7 +261,7 @@ export class WebScene extends Phaser.Scene {
     this.cameras.main.ignore(this.mapObjs);
     this.mapCam.centerOn(L.cx, L.cy);
     // 지도 창 왼쪽 아래 안내(지도와 같이 움직이지 않음)
-    const hint = this.add.text(8, V.h - 20, t('web.scrollHint'), { ...uiText(12, '#cfc3a8'), stroke: '#0a0604', strokeThickness: 3 }).setScrollFactor(0).setDepth(10);
+    const hint = this.add.text(8, V.h - 20, lastDevice() === 'touch' ? t('web.scrollHintTouch') : t('web.scrollHint', hintVars()), { ...uiText(12, '#cfc3a8'), stroke: '#0a0604', strokeThickness: 3 }).setScrollFactor(0).setDepth(10);
     this.cameras.main.ignore(hint);
     this.mapObjs.push(hint);
     const inView = (p: Phaser.Input.Pointer) => p.x >= V.x && p.x < V.x + V.w && p.y >= V.y && p.y < V.y + V.h;
@@ -289,7 +290,7 @@ export class WebScene extends Phaser.Scene {
       this.follow = false;
       // Shift + 휠 = 가로
       const shift = (p.event as WheelEvent | undefined)?.shiftKey === true;
-      this.mapCam.scrollX += shift ? dy : dx;
+      this.mapCam.scrollX += dx + (shift ? dy : 0);
       this.mapCam.scrollY += shift ? 0 : dy;
     });
   }
@@ -305,7 +306,8 @@ export class WebScene extends Phaser.Scene {
   private select(id: string, sound = true, follow = false): void {
     if (id === this.sel) return;
     this.sel = id;
-    if (follow) this.follow = true;
+    // 방향키·패드로 고를 때만 따라감. 마우스·터치로 고르면 지도가 손 아래에서 움직이지 않게 멈춤
+    this.follow = follow;
     this.armedReset = false;
     if (sound) frontSfx(this, 'select');
     this.refresh();
@@ -426,7 +428,7 @@ export class WebScene extends Phaser.Scene {
       const lines: [string, boolean][] = [];
       if (!own) {
         if (n.level > 0) lines.push([t('web.req.level', { lv: n.level, now: lv.level }), lv.level >= n.level]);
-        if (n.all) lines.push([t('web.req.both', { a: branch ?? '', b: other }), isReachable(this.graph, owned, n.id)]);
+        if (n.all) lines.push([t('web.req.both', { a: branch ?? '', b: other, ring: Math.floor(n.ring) }), isReachable(this.graph, owned, n.id)]);
         else if (n.ring > 1) lines.push([t('web.req.prev'), isReachable(this.graph, owned, n.id)]);
         if (n.capstone) lines.push([t('web.req.cap', { now: caps, max: this.graph.capstoneLimit }), caps < this.graph.capstoneLimit]);
       }
@@ -515,12 +517,19 @@ export class WebScene extends Phaser.Scene {
     const target = this.pos.get(this.sel);
     if (this.follow && target) {
       const cam = this.mapCam;
-      const cx = cam.scrollX + cam.width / 2;
-      const cy = cam.scrollY + cam.height / 2;
-      const nx = cx + (target.x - cx) * 0.18;
-      const ny = cy + (target.y - cy) * 0.18;
-      cam.centerOn(nx, ny);
-      if (Math.abs(target.x - nx) < 1 && Math.abs(target.y - ny) < 1) this.follow = false;
+      // 목표 스크롤은 지도 끝(카메라 경계) 안으로 자른 값 — 바깥 칸에서도 끝이 남
+      const tx = cam.clampX(target.x - cam.width / 2);
+      const ty = cam.clampY(target.y - cam.height / 2);
+      const dx = tx - cam.scrollX;
+      const dy = ty - cam.scrollY;
+      if (Math.abs(dx) < 2 && Math.abs(dy) < 2) {
+        cam.setScroll(Math.round(tx), Math.round(ty));
+        this.follow = false;
+      } else {
+        // 카메라가 매 프레임 스크롤을 정수로 내리므로(roundPixels) 1px 미만 이동은 사라짐 → 적어도 1px씩
+        const step = (d: number): number => (Math.abs(d) < 2 ? d : d * 0.18 + Math.sign(d));
+        cam.setScroll(cam.scrollX + step(dx), cam.scrollY + step(dy));
+      }
     }
 
     // 커서·열 수 있는 칸 반짝임·연 순간 퍼짐

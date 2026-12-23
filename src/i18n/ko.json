@@ -277,7 +277,8 @@
     "doctrinePicked": "작전 방침: {name} — {desc}",
     "counter": "대응: {counter}",
     "skillCycle": "Enter로 다른 스킬",
-    "recDeckArch": "추천 {i}/{total} · {name}: {desc} (조합 {n}종)"
+    "recDeckArch": "추천 {i}/{total} · {name}: {desc} (조합 {n}종)",
+    "deckCombos": "조합: {list}"
   },
   "map": {
     "title": "한반도 작전지도",
@@ -493,12 +494,13 @@
     "req": {
       "level": "숙련 Lv {lv} 이상 (지금 Lv {now})",
       "prev": "같은 갈래의 앞 단계(또는 이어진 옆 칸)",
-      "both": "{a} 2단계와 {b} 2단계 모두",
+      "both": "{a} {ring}단계와 {b} {ring}단계 모두",
       "cap": "정점은 캐릭터당 {max}개까지 (지금 {now}개)"
     },
     "rulesChanged": "성장 지도가 새로 바뀌어 찍은 칸을 되돌렸습니다(포인트는 모두 환급) — 다시 골라 주세요",
     "legend": "○ 갈래 칸  □ 연결 칸(양쪽 같은 단계 필요)  ◇ 정점(캐릭터당 {max}개)",
-    "scrollHint": "끌기·휠·방향키로 지도 이동"
+    "scrollHint": "끌기·휠·{left}{right}{up}{down}로 지도 이동",
+    "scrollHintTouch": "끌어서 지도 이동 · 칸을 한 번 누르면 고르고, 한 번 더 누르면 개방"
   },
   "touch": {
     "sprint": "질주",

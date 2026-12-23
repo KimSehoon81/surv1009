@@ -10,6 +10,7 @@ import bursts from '../src/data/bursts.json';
 import mapData from '../src/data/map.json';
 import npcData from '../src/data/npcs.json';
 import cues from '../src/data/cues.json';
+import cardRules from '../src/data/cardRules.json';
 import { archetypeDeck, comboCoverage, validateDeck, type DeckCard, type DeckRules } from '../src/core/deckBuild';
 
 const CARDS = cardsData.cards as Record<string, DeckCard>;
@@ -67,5 +68,45 @@ describe('대사 초상화·폭발 그림', () => {
     // 기존 폭발을 갈아엎지 않음: 동시 상한이 작고, 흔한 큰 폭발은 확률
     expect(bursts.cap).toBeLessThanOrEqual(10);
     expect(bursts.presets.large.chance).toBeLessThan(1);
+  });
+});
+
+// 2026-12-23 마무리 리뷰에서 나온 데이터 실수가 다시 들어오지 않게
+describe('마무리 리뷰 회귀 방지', () => {
+  it('조합은 한 번에 낼 수 있는 장수(maxSelect) 안에서 만들어짐', () => {
+    const max = (cardRules as { maxSelect: number }).maxSelect;
+    for (const c of combosData.combos) expect(c.tags.length, c.id).toBeLessThanOrEqual(max);
+  });
+
+  it('카드 버프의 배율(op mul)은 더하는 비율(+0.15 = +15%) — 1을 넘으면 단위 실수', () => {
+    const all = Object.entries(cardsData.cards as Record<string, { effect?: string; params?: Record<string, unknown>; extra?: { effect?: string; params?: Record<string, unknown> } }>);
+    for (const [id, c] of all) {
+      for (const e of [c, c.extra]) {
+        if (e?.effect !== 'buff' || e.params?.op !== 'mul') continue;
+        expect(Math.abs(Number(e.params.value)), id).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('그림 없는 새 카드는 빌린 그림을 따라가면 실제 파일에 닿음(손패에 ? 가 뜨지 않게)', () => {
+    const cards = cardsData.cards as Record<string, { art?: string }>;
+    for (const id of Object.keys(cards)) {
+      let cur = id;
+      for (let i = 0; i < 4 && !asset(`cards/${cur}.png`) && cards[cur]?.art; i++) cur = cards[cur]?.art ?? cur;
+      expect(asset(`cards/${cur}.png`), `${id} → ${cur}`).toBe(true);
+    }
+  });
+
+  it('보스 얼굴은 진행 순서로 7지역 이상 떨어져서만 다시 씀', () => {
+    const order = mapData.nodes.map((n) => n.id);
+    const faces = portraits.bosses as Record<string, string>;
+    const seen = new Map<string, number>();
+    order.forEach((id, i) => {
+      const f = faces[id];
+      if (!f) return;
+      const prev = seen.get(f);
+      if (prev !== undefined) expect(i - prev, `${f}: ${order[prev]} ↔ ${id}`).toBeGreaterThanOrEqual(7);
+      seen.set(f, i);
+    });
   });
 });
