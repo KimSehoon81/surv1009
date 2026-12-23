@@ -2,12 +2,24 @@ import * as Phaser from 'phaser';
 import cfg from '../data/callout.json';
 import { LOGICAL_WIDTH } from '../config/display';
 import { uiText } from './text';
+import portraits from '../data/portraits.json';
+import { manifest } from '../assets/manifest';
 
 // 인물 대사·아이템 알림: 화면 가장자리에 짧고 굵게. 수치는 data/callout.json
 //  - 대사(왼쪽 위): 말한 사람 이름표 + 본문 타자, 옆에서 미끄러져 들어오며 띠가 번쩍, 무전 잡음 줄
 //  - 아이템(오른쪽): 이름(크게) + 효과(작게), 오른쪽에서 튀어 들어오며 불꽃, 아래로 쌓였다 차례로 사라짐
 
-export type Side = 'enemy' | 'ally' | 'npc';
+export type Side = 'enemy' | 'ally' | 'npc' | 'hero';
+
+/** 초상화 텍스처 키(파일이 없으면 null → 초상화 없이 글만) */
+export function portraitKey(scene: Phaser.Scene, id: string | undefined): string | null {
+  if (!id) return null;
+  const spec = manifest.image('portraits', id, 128, 128);
+  if (!spec.path || !scene.textures.exists(spec.key)) return null;
+  // 128 → 52로 줄일 때 도트가 뭉개지지 않게 부드럽게 축소
+  scene.textures.get(spec.key).setFilter(Phaser.Textures.FilterMode.LINEAR);
+  return spec.key;
+}
 const hex = (s: string): number => Phaser.Display.Color.HexStringToColor(s).color;
 const DEPTH = 1076;
 
@@ -27,7 +39,7 @@ function sparkTexture(scene: Phaser.Scene): string {
 
 /** 대사 한 줄씩(대기열). 보스·본부 무전·NPC */
 export class DialogueLane {
-  private queue: { speaker: string; text: string; side: Side }[] = [];
+  private queue: { speaker: string; text: string; side: Side; portrait?: string }[] = [];
   private box: Phaser.GameObjects.Container | null = null;
 
   constructor(
@@ -36,12 +48,12 @@ export class DialogueLane {
   ) {}
 
   /** now = 지금 것을 끊고 바로(쓰러질 때 대사 등) */
-  say(speaker: string, text: string, side: Side, now = false): void {
+  say(speaker: string, text: string, side: Side, now = false, portrait?: string): void {
     if (now) {
       this.queue = [];
       this.close();
     }
-    this.queue.push({ speaker, text, side });
+    this.queue.push({ speaker, text, side, portrait });
     while (this.queue.length > cfg.dialogue.max) this.queue.shift();
     if (!this.box) this.next();
   }
@@ -65,22 +77,40 @@ export class DialogueLane {
     const C = cfg.dialogue;
     const color = hex(cfg.colors[d.side]);
     // 본문 크기는 다 찍힌 글로 잼(상자가 타자 중에 늘어나지 않게), 짧은 말은 상자도 짧게(전장을 덜 가림)
-    const body = s.add.text(14, 26, d.text, { ...uiText(14, '#f6efe0'), stroke: '#050403', strokeThickness: 3, wordWrap: { width: C.width - 26 }, lineSpacing: 3 }).setOrigin(0, 0);
+    const face = portraitKey(s, d.portrait);
+    const P = portraits.size;
+    // 초상화가 있으면 왼쪽에 액자, 글은 그 오른쪽부터
+    const ox = face ? P + 12 : 0;
+    const body = s.add.text(14 + ox, 26, d.text, { ...uiText(14, '#f6efe0'), stroke: '#050403', strokeThickness: 3, wordWrap: { width: C.width - 26 - ox }, lineSpacing: 3 }).setOrigin(0, 0);
     const probe = s.add.text(0, 0, d.speaker, uiText(12));
-    const W = Math.round(Math.min(C.width, Math.max(body.width, probe.width + 10) + 30));
+    const W = Math.round(Math.min(C.width, Math.max(body.width, probe.width + 10) + 30 + ox));
     probe.destroy();
-    const h = Math.round(body.height + 34);
+    const h = Math.round(Math.max(body.height + 34, face ? P + 12 : 0));
     body.setText('');
     const g = s.add.graphics();
     g.fillStyle(0x080604, 0.8).fillRect(0, 0, W, h);
     g.lineStyle(1, 0x6a5a40, 0.9).strokeRect(0, 0, W, h);
     const bar = s.add.rectangle(0, 0, 4, h, 0xffffff).setOrigin(0);
     // 이름표: 띠 색 바탕에 어두운 글자(멀리서도 누가 말하는지)
-    const who = s.add.text(10, 6, d.speaker, { ...uiText(12, '#140c06') }).setOrigin(0, 0);
-    const tag = s.add.rectangle(6, 4, who.width + 10, 18, color).setOrigin(0);
+    const who = s.add.text(10 + ox, 6, d.speaker, { ...uiText(12, '#140c06') }).setOrigin(0, 0);
+    const tag = s.add.rectangle(6 + ox, 4, who.width + 10, 18, color).setOrigin(0);
     // 무전 잡음 줄: 위에서 아래로 한 번 훑음
     const scan = s.add.rectangle(0, 0, W, 2, color, 0.6).setOrigin(0).setBlendMode(Phaser.BlendModes.ADD);
-    const box = s.add.container(C.x - 40, C.y, [g, bar, tag, who, body, scan]).setDepth(DEPTH).setAlpha(0);
+    const parts: Phaser.GameObjects.GameObject[] = [g, bar, tag, who, body];
+    let pic: Phaser.GameObjects.Image | null = null;
+    if (face) {
+      // 액자: 어두운 바탕 + 말하는 쪽 색 테두리
+      const fx = 8;
+      const fy = Math.round((h - P) / 2);
+      const frame = s.add.graphics();
+      frame.fillStyle(0x1a140c, 1).fillRect(fx - 2, fy - 2, P + 4, P + 4);
+      frame.lineStyle(2, color, 1).strokeRect(fx - 2, fy - 2, P + 4, P + 4);
+      pic = s.add.image(fx + P / 2, fy + P, face).setOrigin(0.5, 1).setDisplaySize(P, P);
+      parts.push(frame, pic);
+      s.tweens.add({ targets: pic, scaleX: { from: pic.scaleX * 1.25, to: pic.scaleX }, scaleY: { from: pic.scaleY * 1.25, to: pic.scaleY }, duration: 200, ease: 'Back.Out' });
+    }
+    parts.push(scan);
+    const box = s.add.container(C.x - 40, C.y, parts).setDepth(DEPTH).setAlpha(0);
     this.box = box;
     s.tweens.add({ targets: box, x: C.x, alpha: 1, duration: 160, ease: 'Back.Out' });
     // 띠: 하얗게 번쩍 → 제 색
@@ -98,6 +128,8 @@ export class DialogueLane {
         if (this.box !== box) return timer.remove();
         n++;
         body.setText(chars.slice(0, n).join(''));
+        // 말하는 동안 초상화가 살짝 들썩(입 대신)
+        if (pic) pic.y = Math.round((h - P) / 2) + P - (n % 4 < 2 ? 1 : 0);
       },
     });
     s.time.delayedCall(chars.length * C.typeMs + C.holdMs + chars.length * C.perCharMs, () => {

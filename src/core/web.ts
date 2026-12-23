@@ -26,6 +26,8 @@ export interface MasteryCurve {
 export interface WebBridgeDef extends WebNodeDef {
   /** 잇는 두 갈래 id */
   between: [string, string];
+  /** 양쪽 갈래의 이 단계가 필요(기본 2). 2가 아니면 바깥 연결 칸(outerBridgeCost·outerBridgeLevel) */
+  ring?: number;
 }
 export interface WebData {
   /** 규칙 판(바뀌면 저장된 칸은 되돌리고 포인트 환급, 경험치는 유지) */
@@ -41,6 +43,8 @@ export interface WebData {
   capstoneLimit: number;
   bridgeCost: number;
   bridgeLevel: number;
+  outerBridgeCost?: number;
+  outerBridgeLevel?: number;
   branches: WebBranch[];
   nodes: Record<string, WebNodeDef[]>;
   bridges: WebBridgeDef[];
@@ -121,10 +125,22 @@ export function buildWeb(data: WebData, char: string): WebGraph {
   }
   for (const br of data.bridges) {
     const [a, b] = br.between;
-    const need = [`${a}2`, `${b}2`];
+    const at = br.ring ?? 2;
+    const need = [`${a}${at}`, `${b}${at}`];
     if (!need.every((id) => has.has(id))) continue;
-    const { between: _between, ...def } = br;
-    nodes.push({ ...def, id: bridgeId(a, b), branch: a, ring: 2.5, cost: data.bridgeCost, kind: 'bridge', level: data.bridgeLevel, all: need });
+    const { between: _between, ring: _ring, ...def } = br;
+    const inner = at === 2;
+    nodes.push({
+      ...def,
+      // 안쪽 연결 칸은 예전 id 그대로(br_a_b), 바깥은 단계를 붙임
+      id: inner ? bridgeId(a, b) : `${bridgeId(a, b)}_${at}`,
+      branch: a,
+      ring: at + 0.5,
+      cost: inner ? data.bridgeCost : (data.outerBridgeCost ?? data.bridgeCost),
+      kind: 'bridge',
+      level: inner ? data.bridgeLevel : (data.outerBridgeLevel ?? data.bridgeLevel),
+      all: need,
+    });
   }
   return { nodes, links, archetype, version: data.version, capstoneLimit: data.capstoneLimit };
 }

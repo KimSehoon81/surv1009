@@ -245,7 +245,7 @@
     "starting": "시작 강화 — 전공으로 구매 ({ok})",
     "regionInfo": "지역 정보",
     "regionBody": "주요 적: {enemies}\n보스: {boss}\n방해: {disruption}\n대응: {counter}",
-    "recDeck": "추천 덱",
+    "recDeck": "추천 덱 ▶",
     "recDeckDone": "추천 덱을 채웠습니다",
     "baseDeck": "기본 덱",
     "presetSave": "프리셋 저장",
@@ -276,7 +276,8 @@
     "doctrineLocked": "{name} 점령",
     "doctrinePicked": "작전 방침: {name} — {desc}",
     "counter": "대응: {counter}",
-    "skillCycle": "Enter로 다른 스킬"
+    "skillCycle": "Enter로 다른 스킬",
+    "recDeckArch": "추천 {i}/{total} · {name}: {desc} (조합 {n}종)"
   },
   "map": {
     "title": "한반도 작전지도",
@@ -393,7 +394,9 @@
       "fxSheet": "이펙트 시트",
       "propSheet": "소품 시트",
       "map": "작전지도",
-      "sprite": "단일 그림"
+      "sprite": "단일 그림",
+      "portrait": "대사 초상화",
+      "burst": "폭발 그림"
     },
     "noAlpha": "투명 채널이 없음(배경이 칠해져 보일 수 있음)",
     "notAudio": "오디오 폴더에 오디오가 아닌 파일",
@@ -447,7 +450,7 @@
     "canOpen": "{key}  개방",
     "why": {
       "owned": "개방함",
-      "unreachable": "이어진 칸을 먼저 여세요(연결 칸은 양쪽 2단계 모두)",
+      "unreachable": "이어진 칸을 먼저 여세요(연결 칸은 양쪽 갈래의 같은 단계 모두)",
       "points": "성장 포인트가 부족합니다(필요 {n})",
       "missing": "없는 칸",
       "level": "숙련 Lv {lv}부터 열 수 있습니다(지금 Lv {now})",
@@ -480,7 +483,10 @@
       "meleeRadius": "근접 범위",
       "knockback": "밀쳐내기",
       "tp": "시작 스킬 게이지",
-      "seals": "시작 인장"
+      "seals": "시작 인장",
+      "cardDamage": "카드 작전 피해",
+      "chainBonus": "연쇄 보너스",
+      "lastDitch": "배수진 체력 기준"
     },
     "subCap": "{branch} 갈래 · 정점({ring}단계) · 비용 {cost}",
     "subBridge": "연결 칸: {a} + {b} · 비용 {cost}",
@@ -491,7 +497,8 @@
       "cap": "정점은 캐릭터당 {max}개까지 (지금 {now}개)"
     },
     "rulesChanged": "성장 지도가 새로 바뀌어 찍은 칸을 되돌렸습니다(포인트는 모두 환급) — 다시 골라 주세요",
-    "legend": "○ 갈래 칸   □ 연결 칸(양쪽 2단계 필요)   ◇ 정점(캐릭터당 {max}개)"
+    "legend": "○ 갈래 칸  □ 연결 칸(양쪽 같은 단계 필요)  ◇ 정점(캐릭터당 {max}개)",
+    "scrollHint": "끌기·휠·방향키로 지도 이동"
   },
   "touch": {
     "sprint": "질주",

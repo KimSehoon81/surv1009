@@ -1,5 +1,5 @@
 {
-  "$comment": "런 정산(PRD §3·§8). merit=전공 포인트 식: perKill×처치 + perEliteKill×엘리트 + perLevel×레벨 + perMinute×분 + captureBonus(점령) + bossKill(보스 처치), 패배면 × defeatRatio(50%, PRD v0.2). D19 메타 진행에서 확장. tips=패배 원인 팁(core/results가 기록을 보고 고름, 위에서부터 먼저 맞는 것) 누적 전공·점령 기록·보스 체크포인트는 세이브(core/save, D17). startUpgrades=스타팅 포인트 항목(PRD §8.2, 작전 숙련은 v0.2 결정대로 인장 OP 감소). 비용·적용은 D19. costs=단계별 전공 포인트 비용(길이 = 최대 단계), perLevel=단계당 효과(core/meta runInit 한곳에서만 적용): levels=시작 레벨 +1(레벨업 선택지 대기), handSize=손패 +1, seals=인장, damageMul=시작 무기 피해 +비율, tp=시작 TP, sealOpReduction=인장 필요 OP −1",
+  "$comment": "런 정산(PRD §3·§8). merit=전공 포인트 식: perKill×처치 + perEliteKill×엘리트 + perLevel×레벨 + perMinute×분 + captureBonus(점령) + bossKill(보스 처치), 패배면 × defeatRatio(50%, PRD v0.2). D19 메타 진행에서 확장. tips=패배 원인 팁(core/results가 기록을 보고 고름, 위에서부터 먼저 맞는 것) 누적 전공·점령 기록·보스 체크포인트는 세이브(core/save, D17). startUpgrades=스타팅 포인트 항목(PRD §8.2, 작전 숙련은 v0.2 결정대로 인장 OP 감소). 비용·적용은 D19. costs=단계별 전공 포인트 비용(길이 = 최대 단계), perLevel=단계당 효과(core/meta runInit 한곳에서만 적용): levels=시작 레벨 +1(레벨업 선택지 대기), handSize=손패 +1, seals=인장, damageMul=시작 무기 피해 +비율, tp=시작 TP, sealOpReduction=인장 필요 OP −1 mods=단계당 능력치 수정자(upgrades.json과 같은 형식, 값×단계, 2026-12-23 전공 포인트 쓸 곳 확대: 능력치 11항목 + 기존 상한 올림)",
   "merit": {
     "perKill": 0.1,
     "perEliteKill": 5,
@@ -22,11 +22,12 @@
   "startUpgrades": {
     "startLevel": {
       "name": "시작 레벨",
-      "effect": "Lv1 대신 최대 Lv3에서 시작",
-      "maxLevel": 2,
+      "effect": "Lv1 대신 최대 Lv4에서 시작",
+      "maxLevel": 3,
       "costs": [
         150,
-        300
+        300,
+        500
       ],
       "perLevel": {
         "levels": 1
@@ -56,11 +57,12 @@
     },
     "startWeapon": {
       "name": "시작 무기",
-      "effect": "기본 무기 레벨 +1",
-      "maxLevel": 2,
+      "effect": "단계마다 기본 무기 피해 +15%(최대 +45%)",
+      "maxLevel": 3,
       "costs": [
         120,
-        240
+        240,
+        400
       ],
       "perLevel": {
         "damageMul": 0.15
@@ -68,11 +70,13 @@
     },
     "startTp": {
       "name": "시작 스킬 게이지",
-      "effect": "단계마다 스킬 게이지 +15(최대 30)로 시작",
-      "maxLevel": 2,
+      "effect": "단계마다 스킬 게이지 +15(최대 60)로 시작",
+      "maxLevel": 4,
       "costs": [
         100,
-        200
+        200,
+        320,
+        480
       ],
       "perLevel": {
         "tp": 15
@@ -89,6 +93,213 @@
       "perLevel": {
         "sealOpReduction": 1
       }
+    },
+    "vitality": {
+      "name": "체력 단련",
+      "effect": "단계마다 최대 체력 +10(최대 +50)",
+      "maxLevel": 5,
+      "costs": [
+        100,
+        180,
+        280,
+        400,
+        550
+      ],
+      "perLevel": {},
+      "mods": [
+        {
+          "stat": "hp",
+          "op": "add",
+          "value": 10
+        }
+      ]
+    },
+    "vest": {
+      "name": "방탄 조끼",
+      "effect": "단계마다 방어력 +2(최대 +8)",
+      "maxLevel": 4,
+      "costs": [
+        120,
+        220,
+        350,
+        500
+      ],
+      "perLevel": {},
+      "mods": [
+        {
+          "stat": "defense",
+          "op": "add",
+          "value": 2
+        }
+      ]
+    },
+    "marksman": {
+      "name": "사격 훈련",
+      "effect": "단계마다 공격력 +5%(최대 +25%)",
+      "maxLevel": 5,
+      "costs": [
+        120,
+        220,
+        340,
+        480,
+        650
+      ],
+      "perLevel": {},
+      "mods": [
+        {
+          "stat": "attack",
+          "op": "mul",
+          "value": 0.05
+        }
+      ]
+    },
+    "rapid": {
+      "name": "속사 훈련",
+      "effect": "단계마다 공격 속도 +4%(최대 +16%)",
+      "maxLevel": 4,
+      "costs": [
+        140,
+        260,
+        400,
+        560
+      ],
+      "perLevel": {},
+      "mods": [
+        {
+          "stat": "attackSpeed",
+          "op": "mul",
+          "value": 0.04
+        }
+      ]
+    },
+    "mobility": {
+      "name": "기동 훈련",
+      "effect": "단계마다 이동 속도 +3%(최대 +9%)",
+      "maxLevel": 3,
+      "costs": [
+        100,
+        200,
+        320
+      ],
+      "perLevel": {},
+      "mods": [
+        {
+          "stat": "moveSpeed",
+          "op": "mul",
+          "value": 0.03
+        }
+      ]
+    },
+    "vital": {
+      "name": "급소 사격",
+      "effect": "단계마다 치명타 확률 +1.5%(최대 +6%)",
+      "maxLevel": 4,
+      "costs": [
+        150,
+        280,
+        420,
+        600
+      ],
+      "perLevel": {},
+      "mods": [
+        {
+          "stat": "critChance",
+          "op": "add",
+          "value": 0.015
+        }
+      ]
+    },
+    "forage": {
+      "name": "수색 감각",
+      "effect": "단계마다 아이템 끌어당김 +15%(최대 +45%)",
+      "maxLevel": 3,
+      "costs": [
+        80,
+        160,
+        260
+      ],
+      "perLevel": {},
+      "mods": [
+        {
+          "stat": "magnet",
+          "op": "mul",
+          "value": 0.15
+        }
+      ]
+    },
+    "charm": {
+      "name": "행운 부적",
+      "effect": "단계마다 행운 +1(최대 +3, 좋은 선택지·보급)",
+      "maxLevel": 3,
+      "costs": [
+        150,
+        300,
+        500
+      ],
+      "perLevel": {},
+      "mods": [
+        {
+          "stat": "luck",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    "opPower": {
+      "name": "작전 화력",
+      "effect": "단계마다 카드 작전 피해 +6%(최대 +30%)",
+      "maxLevel": 5,
+      "costs": [
+        150,
+        280,
+        420,
+        600,
+        800
+      ],
+      "perLevel": {},
+      "mods": [
+        {
+          "stat": "cardDamage",
+          "op": "add",
+          "value": 0.06
+        }
+      ]
+    },
+    "linkage": {
+      "name": "연계 숙련",
+      "effect": "단계마다 연쇄 작전 보너스 +3%(최대 +9%)",
+      "maxLevel": 3,
+      "costs": [
+        180,
+        340,
+        520
+      ],
+      "perLevel": {},
+      "mods": [
+        {
+          "stat": "chainBonus",
+          "op": "add",
+          "value": 0.03
+        }
+      ]
+    },
+    "supplyLine": {
+      "name": "보급선 확보",
+      "effect": "단계마다 카드 보급 속도 +5%(최대 +15%)",
+      "maxLevel": 3,
+      "costs": [
+        160,
+        300,
+        460
+      ],
+      "perLevel": {},
+      "mods": [
+        {
+          "stat": "drawSpeed",
+          "op": "mul",
+          "value": 0.05
+        }
+      ]
     }
   }
 }

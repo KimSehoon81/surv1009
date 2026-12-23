@@ -1,5 +1,5 @@
 {
-  "$comment": "인물 대사·아이템 알림(2026-12-22 사용자 요청: 박진감 있게, 읽기 쉽게, 게임을 가리지 않게). ui/callout이 그림. 모두 화면 가장자리: 대사 = 왼쪽 위(상태판 아래), 아이템 = 오른쪽(스킬 칸 아래)에 아래로 쌓임. 시간은 실시간 ms. dialogue: x·y·width, typeMs(글자당), holdMs + perCharMs×글자 수만큼 머묾, max=대기열 최대(넘치면 오래된 것 버림). item: right·top·width·gap, holdMs, max=동시에 보이는 수. colors=말하는 쪽(enemy·ally·npc) 띠 색. 등장: 옆에서 미끄러져 들어오며 띠가 하얗게 번쩍 → 제 색, 무전 잡음 줄이 한 번 지나감(대사), 불꽃이 튐(아이템) item.top은 업적 알림(오른쪽 위 112~152) 아래",
+  "$comment": "인물 대사·아이템 알림(2026-12-22 사용자 요청: 박진감 있게, 읽기 쉽게, 게임을 가리지 않게). ui/callout이 그림. 모두 화면 가장자리: 대사 = 왼쪽 위(상태판 아래), 아이템 = 오른쪽(스킬 칸 아래)에 아래로 쌓임. 시간은 실시간 ms. dialogue: x·y·width, typeMs(글자당), holdMs + perCharMs×글자 수만큼 머묾, max=대기열 최대(넘치면 오래된 것 버림). item: right·top·width·gap, holdMs, max=동시에 보이는 수. colors=말하는 쪽(enemy·ally·npc) 띠 색. 등장: 옆에서 미끄러져 들어오며 띠가 하얗게 번쩍 → 제 색, 무전 잡음 줄이 한 번 지나감(대사), 불꽃이 튐(아이템) item.top은 업적 알림(오른쪽 위 112~152) 아래 hero=주인공 대사 띠 색. 초상화(data/portraits.json)가 있으면 상자 왼쪽에 액자로(2026-12-23)",
   "dialogue": {
     "x": 10,
     "y": 70,
@@ -21,6 +21,7 @@
     "enemy": "#ff7a60",
     "ally": "#7fd8ff",
     "npc": "#9fe08a",
-    "item": "#ffd34d"
+    "item": "#ffd34d",
+    "hero": "#ffd34d"
   }
 }

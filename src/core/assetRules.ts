@@ -85,6 +85,11 @@ export function checkAsset(relPath: string, info: PngInfo | null): Issue[] {
       if (!size || name.startsWith('$')) return [{ severity: 'warn', message: t('assets.badSpriteName') }];
       return [...sizeIssue(info, size[0] ?? 0, size[1] ?? 0, 'sprite'), ...(name === 'title_bg.png' ? [] : alphaIssue(info))];
     }
+    // 대사 초상화(B01~B20 보스, H01~H04 주인공·조력자)와 도트 폭발 그림(burst_1~8): 128×128 투명 배경
+    case 'portraits':
+      return /^[BH]\d{2}\.png$/.test(name) ? [...sizeIssue(info, 128, 128, 'portrait'), ...alphaIssue(info)] : [{ severity: 'warn', message: t('assets.badFolder', { folder }) }];
+    case 'fx_burst':
+      return /^burst_\d\.png$/.test(name) ? [...sizeIssue(info, 128, 128, 'burst'), ...alphaIssue(info)] : [{ severity: 'warn', message: t('assets.badFolder', { folder }) }];
     case 'map':
       return name === 'korea_map.png' ? sizeIssue(info, spec.map.width, spec.map.height, 'map') : [{ severity: 'warn', message: t('assets.badMapName') }];
     default:

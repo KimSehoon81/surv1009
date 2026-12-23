@@ -19,7 +19,7 @@ import { drawMiniMap, type MiniMap } from '../ui/koreaMap';
 import mapData from '../data/map.json';
 import { params } from '../config/params';
 import { StageIntro } from '../ui/stageIntro';
-import { DialogueLane, ItemLane } from '../ui/callout';
+import { DialogueLane, ItemLane, type Side } from '../ui/callout';
 import charactersData from '../data/characters.json';
 import { loadProfile } from '../systems/save';
 import guideData from '../data/guide.json';
@@ -250,8 +250,8 @@ export class HudScene extends Phaser.Scene {
   /** 인물 대사(왼쪽 위)·아이템 알림(오른쪽): ui/callout — 화면 가운데를 가리지 않게 가장자리에 */
   private dialogue: DialogueLane | null = null;
   private items: ItemLane | null = null;
-  private readonly onDialog = (d: { speaker: string; text: string; side: 'enemy' | 'ally' | 'npc'; now?: boolean }) => {
-    this.dialogue?.say(d.speaker, d.text, d.side, d.now === true);
+  private readonly onDialog = (d: { speaker: string; text: string; side: Side; now?: boolean; portrait?: string }) => {
+    this.dialogue?.say(d.speaker, d.text, d.side, d.now === true, d.portrait);
   };
   private readonly onItem = (d: { title: string; desc?: string; color?: string }) => {
     this.items?.show(d.title, d.desc ?? '', d.color);

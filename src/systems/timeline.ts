@@ -34,6 +34,8 @@ export interface CueDef {
   fxFrom?: number;
   fxScale?: number;
   fxLayer?: Layer;
+  /** 도트 폭발 그림 덧입힘(bursts.json 프리셋) */
+  burst?: string;
   fxAlpha?: number;
   fxDy?: number;
   fly?: { sprite: string; frame?: number; dir?: 'down' | 'left' | 'right'; ms: number; scale: number; shadow?: boolean; alpha?: number; dx?: number; dy?: number; grow?: number };
@@ -124,6 +126,8 @@ export interface TimelineDeps {
   cutCooldowns?(frac: number, from?: string): void;
   /** 방공 적(antiAir)이 화면에 있는지: 항공 타임라인 요격 단계 */
   interceptActive?(): boolean;
+  /** 도트 폭발 그림(bursts.json) */
+  burst?(name: string, x: number, y: number): void;
   /** 방어 돔 켜기 */
   dome?(spec: NonNullable<CueDef['dome']>): void;
   /** 요격이 일어남(알림) */
@@ -242,6 +246,7 @@ export class TimelineSystem {
       const s = d.fx.playFrom(c.fx, c.fxFrom ?? 0, ev.x, ev.y - (c.fxDy ?? 0), c.fxScale ?? 1, LAYER_DEPTH[layer]);
       if (s) applyLayer(s, layer, c.fxAlpha ?? 1);
     }
+    if (c.burst) d.burst?.(c.burst, ev.x, ev.y - (c.fxDy ?? 0) - 8);
     if (c.sfx) d.audio.play(c.sfx, ev.x, ev.y);
     if (c.heal) d.effects.heal(c.heal * power);
     if (c.cooldownCut) d.cutCooldowns?.(c.cooldownCut, from);

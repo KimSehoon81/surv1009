@@ -18,6 +18,14 @@ export interface StartUpgradeDef {
   maxLevel: number;
   costs: readonly number[];
   perLevel: Readonly<Record<string, number>>;
+  /** 단계당 능력치 수정자(값 × 단계) */
+  mods?: readonly StartMod[];
+}
+
+export interface StartMod {
+  stat: string;
+  op: 'add' | 'mul';
+  value: number;
 }
 
 export type Unlock = { kind: 'char' | 'skill' | 'card' | 'slot' | 'flag'; id: string };
@@ -151,6 +159,8 @@ export interface RunStart {
   weaponDamageMul: number;
   tp: number;
   sealOpReduction: number;
+  /** 능력치 강화(단계 반영된 값) */
+  mods: StartMod[];
 }
 
 export function runInit(save: SaveData, defs: Readonly<Record<string, StartUpgradeDef>>): RunStart {
@@ -163,6 +173,10 @@ export function runInit(save: SaveData, defs: Readonly<Record<string, StartUpgra
     weaponDamageMul: sum('damageMul'),
     tp: sum('tp'),
     sealOpReduction: sum('sealOpReduction'),
+    mods: Object.entries(defs).flatMap(([id, def]) => {
+      const lv = save.startUpgrades[id] ?? 0;
+      return lv > 0 ? (def.mods ?? []).map((m) => ({ ...m, value: m.value * lv })) : [];
+    }),
   };
 }
 

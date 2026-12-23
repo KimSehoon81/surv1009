@@ -1,0 +1,11 @@
+{
+  "$comment": "폭발 그림 덧입히기(2026-12-23 사용자 제공 도트 폭발 8종 → public/assets/fx_burst/burst_N.png, 128×128). 기존 폭발 시트는 그대로 두고, 큰 순간에만 그 위에 한 장짜리 폭발이 잠깐 피었다 사라짐(자연스럽게: chance 확률, 동시 cap개, 시간은 전투 시계). presets: set=고를 그림 번호, scale=[최소,최대] 표시 배율(128px 기준), ms=수명, rise=위로 떠오름 px, grow=끝 배율 ÷ 시작 배율, alpha=시작 알파, chance=나올 확률, depthUp=폭발 층 위로. 1 흙먼지 폭발·2 화염구·3 섬광·4 큰 화염 연기·5 버섯 연기·6 불꽃 별·7 흙 튐·8 충격 고리. 쓰는 곳: large=아군 큰 폭발(explosion_l: 카드 포격·폭격·조합 충격파), heavy=타임라인 큰 착탄 큐(bomb_impact_l 등, cues.json burst), ring=조합 성공 충격파, spark=마지막 착탄, boss=보스 격파",
+  "cap": 8,
+  "presets": {
+    "large": { "set": [1, 2, 7], "scale": [0.45, 0.6], "ms": 460, "rise": 6, "grow": 1.25, "alpha": 0.9, "chance": 0.55 },
+    "heavy": { "set": [2, 4], "scale": [0.6, 0.8], "ms": 620, "rise": 14, "grow": 1.3, "alpha": 0.95, "chance": 1 },
+    "spark": { "set": [3, 6], "scale": [0.35, 0.5], "ms": 260, "rise": 0, "grow": 1.4, "alpha": 1, "chance": 1 },
+    "ring": { "set": [8], "scale": [0.7, 0.8], "ms": 380, "rise": 0, "grow": 1.6, "alpha": 0.85, "chance": 1 },
+    "boss": { "set": [5], "scale": [1.0, 1.0], "ms": 1400, "rise": 26, "grow": 1.25, "alpha": 1, "chance": 1 }
+  }
+}

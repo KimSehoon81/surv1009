@@ -53,9 +53,9 @@ function fakeCtx() {
 }
 
 describe('효과 레지스트리', () => {
-  it('카드 41장(2026-12-22 확장)과 실패 잔효·두 번째 효과의 효과 ID가 모두 등록돼 있다', () => {
+  it('카드 47장(2026-12-23 확장)과 실패 잔효·두 번째 효과의 효과 ID가 모두 등록돼 있다', () => {
     const ids = Object.keys(CARDS);
-    expect(ids).toHaveLength(41);
+    expect(ids).toHaveLength(47);
     for (const id of ids) expect(EFFECTS[CARDS[id]?.effect ?? ''], id).toBeTypeOf('function');
     for (const id of ids) {
       const x = CARDS[id]?.extra;

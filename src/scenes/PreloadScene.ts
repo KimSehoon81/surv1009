@@ -15,6 +15,7 @@ import { SceneKey } from './keys';
 import { galleryUnitIds } from './GalleryScene';
 import cardsData from '../data/cards.json';
 import { cardAssetSpecs } from '../ui/cardFace';
+import portraitsData from '../data/portraits.json';
 import { CUES } from '../systems/timeline';
 import skillsData from '../data/skills.json';
 
@@ -29,7 +30,7 @@ function commonAssets(): AssetSpec[] {
   // UI 그림: 무기 투사체, 경험치 별, 레벨업 업그레이드 아이콘(데이터가 참조하는 것 전부)
   const weaponSprites = Object.values(weaponData.weapons).flatMap((w) => ('sprite' in w ? [w.sprite] : []));
   const upgradeIcons = [...upgradesData.upgrades, ...upgradesData.fallbacks].map((u) => u.icon);
-  const ui = [...new Set(['star_xp', 'icon_upgrade_reroll', 'flag_ally', 'supply_crate', ...weaponSprites, ...upgradeIcons])].map((n) => manifest.image('ui', n, 32, 32));
+  const ui = [...new Set(['star_xp', 'icon_upgrade_reroll', 'flag_ally', 'supply_crate', 'op', 'tp', ...weaponSprites, ...upgradeIcons])].map((n) => manifest.image('ui', n, 32, 32));
   // 이펙트: 무기·타격감 프리셋·총구 섬광이 참조하는 시트 전부
   const named = (o: object) => Object.values(o as Record<string, { fx?: string }>).map((v) => v.fx);
   const sheets = Object.values(feelData.particles.kinds as Record<string, { sheet?: string }>).map((k) => k.sheet);
@@ -55,7 +56,11 @@ function commonAssets(): AssetSpec[] {
     .filter((n) => !n.startsWith('$'))
     .map((n) => manifest.sprite(n))
     .filter((s) => s.path !== null);
-  return [...sprites, ...ui, ...fx, ...skillIcons, ...cards, ...props, ...floorTiles()];
+  // 대사 초상화·도트 폭발 그림(작은 한 장짜리, 있는 것만)
+  const faces = [...new Set([...Object.values(portraitsData.bosses), ...Object.values(portraitsData.npcs), portraitsData.hq, portraitsData.hero, portraitsData.bossFallback, portraitsData.npcFallback])].map((n) => manifest.image('portraits', n, 128, 128));
+  const bursts = Array.from({ length: 8 }, (_, i) => manifest.image('fx_burst', `burst_${i + 1}`, 128, 128));
+  const extras = [...faces, ...bursts].filter((s) => s.path !== null);
+  return [...sprites, ...ui, ...fx, ...skillIcons, ...cards, ...props, ...extras, ...floorTiles()];
 }
 
 export class PreloadScene extends Phaser.Scene {

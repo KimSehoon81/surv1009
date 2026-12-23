@@ -29,18 +29,20 @@ const V = data.version;
 const xpFor = (level: number) => Array.from({ length: level }, (_, n) => m.base + m.step * n).reduce((a, b) => a + b, 0);
 const web = (level: number, nodes: string[] = []): CharWeb => ({ xp: xpFor(level), nodes, v: V });
 
-describe('성장 지도 그래프(v2)', () => {
-  it('계열마다 6갈래 × 5단계 + 연결 칸 6 = 36칸, 5단계는 정점', () => {
+describe('성장 지도 그래프(v3)', () => {
+  it('계열마다 6갈래 × 8단계 + 연결 칸 12(안 6·바깥 6) = 60칸, 8단계는 정점', () => {
     for (const arch of Object.keys(data.signature)) {
       const char = Object.entries(data.archetypes).find(([, a]) => a === arch)?.[0] ?? '';
       const g = buildWeb(data, char);
       expect(g.archetype).toBe(arch);
-      expect(g.nodes).toHaveLength(36);
-      expect(new Set(g.nodes.map((n) => n.id)).size).toBe(36);
-      expect(g.nodes.filter((n) => n.kind === 'bridge')).toHaveLength(6);
-      expect(g.nodes.filter((n) => n.capstone).map((n) => n.ring)).toEqual([5, 5, 5, 5, 5, 5]);
-      // 갈래 안 4줄 × 6 + 고리(ringLinks) 6
-      expect(g.links).toHaveLength(24 + 6 * data.ringLinks.length);
+      expect(g.nodes).toHaveLength(60);
+      expect(new Set(g.nodes.map((n) => n.id)).size).toBe(60);
+      expect(g.nodes.filter((n) => n.kind === 'bridge')).toHaveLength(12);
+      // 예전 안쪽 연결 칸 id는 그대로(br_a_b), 바깥은 _5
+      expect(g.nodes.filter((n) => n.kind === 'bridge' && n.id.endsWith('_5'))).toHaveLength(6);
+      expect(g.nodes.filter((n) => n.capstone).map((n) => n.ring)).toEqual([8, 8, 8, 8, 8, 8]);
+      // 갈래 안 7줄 × 6 + 고리(ringLinks) 6씩
+      expect(g.links).toHaveLength(42 + 6 * data.ringLinks.length);
     }
   });
 
@@ -50,12 +52,13 @@ describe('성장 지도 그래프(v2)', () => {
     for (const id of ids) expect(data.signature[data.archetypes[id] ?? '']).toBeDefined();
   });
 
-  it('비용은 단계마다 오르고(1·2·3·4·6), 관문 레벨도 바깥일수록 높음', () => {
+  it('비용은 단계마다 오르고(1·2·3·4·5·6·8·10), 관문 레벨도 바깥일수록 높음', () => {
     const g = buildWeb(data, 'A01');
-    const fire = [1, 2, 3, 4, 5].map((r) => g.nodes.find((n) => n.id === `fire${r}`));
-    expect(fire.map((n) => n?.cost)).toEqual([1, 2, 3, 4, 6]);
+    const fire = [1, 2, 3, 4, 5, 6, 7, 8].map((r) => g.nodes.find((n) => n.id === `fire${r}`));
+    expect(fire.map((n) => n?.cost)).toEqual([1, 2, 3, 4, 5, 6, 8, 10]);
     expect(fire.map((n) => n?.level)).toEqual(data.levelGates.slice(1));
-    for (let r = 2; r <= 5; r++) expect(data.levelGates[r]).toBeGreaterThan(data.levelGates[r - 1] ?? -1);
+    expect(g.nodes.find((n) => n.id === 'br_sig_fire_5')?.all).toEqual(['sig5', 'fire5']);
+    for (let r = 2; r <= 8; r++) expect(data.levelGates[r]).toBeGreaterThan(data.levelGates[r - 1] ?? -1);
     expect(g.nodes.find((n) => n.kind === 'bridge')?.cost).toBe(data.bridgeCost);
   });
 
@@ -95,7 +98,7 @@ describe('숙련과 포인트', () => {
   it('전부는 못 엶: 정점 제한 안에서 쓸 수 있는 최대가 최대 레벨 포인트보다 많음', () => {
     const g = buildWeb(data, 'A01');
     const all = g.nodes.reduce((s, n) => s + n.cost, 0);
-    expect(all).toBe(6 * 16 + 6 * data.bridgeCost);
+    expect(all).toBe(6 * 39 + 6 * data.bridgeCost + 6 * (data.outerBridgeCost ?? 0));
     const capCost = g.nodes.find((n) => n.capstone)?.cost ?? 0;
     const spendable = all - (6 - data.capstoneLimit) * capCost;
     expect(spendable).toBeGreaterThan(m.maxLevel * m.pointsPerLevel);
@@ -136,15 +139,18 @@ describe('숙련과 포인트', () => {
 
   it('정점은 캐릭터당 capstoneLimit개까지', () => {
     const g = buildWeb(data, 'A01');
-    const branch = (b: string) => [1, 2, 3, 4].map((r) => `${b}${r}`);
-    const base = [...branch('fire'), ...branch('move'), ...branch('guard')];
-    let cw = web(m.maxLevel, base);
-    cw = unlockNode(g, cw, m, 'fire5');
-    cw = unlockNode(g, cw, m, 'move5');
-    expect(capstones(g, cw.nodes)).toBe(2);
-    expect(data.capstoneLimit).toBe(2);
-    expect(checkUnlock(g, cw, m, 'guard5')).toBe('limit');
-    expect(unlockNode(g, cw, m, 'guard5').nodes).not.toContain('guard5');
+    const branch = (b: string) => [1, 2, 3, 4, 5, 6].map((r) => `${b}${r}`);
+    const base = [...branch('fire'), ...branch('move'), ...branch('guard'), ...branch('ops')];
+    // 포인트는 넉넉히(정점 제한만 보려고): 관문 통과 + 7단계 칸은 비용 0으로 취급하지 않고 그냥 넣음
+    let cw: CharWeb = { ...web(m.maxLevel, [...base, 'fire7', 'move7', 'guard7', 'ops7']), xp: 1e9 };
+    const rich = { ...g, nodes: g.nodes.map((n) => ({ ...n, cost: 0 })) };
+    cw = unlockNode(rich, cw, m, 'fire8');
+    cw = unlockNode(rich, cw, m, 'move8');
+    cw = unlockNode(rich, cw, m, 'guard8');
+    expect(capstones(rich, cw.nodes)).toBe(3);
+    expect(data.capstoneLimit).toBe(3);
+    expect(checkUnlock(rich, cw, m, 'ops8')).toBe('limit');
+    expect(unlockNode(rich, cw, m, 'ops8').nodes).not.toContain('ops8');
   });
 
   it('규칙 판이 다른 저장(v1)은 칸이 없는 것으로 보고 포인트를 돌려줌, 경험치는 그대로', () => {

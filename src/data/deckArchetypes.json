@@ -1,0 +1,17 @@
+{
+  "$comment": "추천 덱 종류(2026-12-23 사용자 요청: 덱 다양성·추천 덱 종류 확대). 준비 화면 '추천 덱'을 누를 때마다 다음 종류로 바뀜. tags=중심 병과(앞일수록 많이), combos=노리는 조합 번호(combos.json 순서 0부터), 그 조합에 드는 병과부터 채우고 남은 칸은 tags 순서로. core/deckBuild archetypeDeck이 만듦(잠긴 카드는 건너뜀). balanced=기존 방식(모든 조합 고루)",
+  "list": [
+    { "id": "balanced", "name": "균형 편성", "desc": "모든 조합을 고루 노림. 처음이라면 이것", "tags": [], "combos": [] },
+    { "id": "artillery", "name": "포병 화력전", "desc": "관측 → 포격. 멀리서 덩어리째 녹임", "tags": ["artillery", "intel", "engineer", "navy"], "combos": [3, 15, 2, 6] },
+    { "id": "armor", "name": "기갑 돌파", "desc": "전차로 길을 뚫고 보병이 뒤따름", "tags": ["armor", "infantry", "engineer"], "combos": [7, 16, 9, 12] },
+    { "id": "air", "name": "제공권 장악", "desc": "정찰로 찾고 하늘에서 쓸어냄", "tags": ["air", "intel", "navy", "medical"], "combos": [0, 1, 13, 17] },
+    { "id": "landing", "name": "상륙 작전", "desc": "함포로 해안을 두드리고 상륙", "tags": ["navy", "infantry", "artillery", "intel"], "combos": [6, 14, 19, 13] },
+    { "id": "infantry", "name": "보병 연계", "desc": "흔한 보병 카드로 3장 조합을 자주", "tags": ["infantry", "intel", "engineer", "medical"], "combos": [4, 11, 18, 8] },
+    { "id": "allied", "name": "연합군 공조", "desc": "유엔군 증원·보급으로 버티며 반격", "tags": ["allied", "infantry", "medical"], "combos": [10, 5, 20] },
+    { "id": "intel", "name": "정보전", "desc": "정보 카드로 다른 병과 조합을 이어 붙임", "tags": ["intel", "artillery", "air", "navy", "infantry"], "combos": [3, 0, 19, 11] },
+    { "id": "attrition", "name": "지구전", "desc": "치료·공병으로 오래 버티는 편성", "tags": ["medical", "engineer", "infantry", "armor"], "combos": [8, 18, 9, 20] },
+    { "id": "allout", "name": "총공세", "desc": "보병·포병·기갑·항공 4병과 대조합을 노림", "tags": ["infantry", "artillery", "armor", "air"], "combos": [21, 12, 7, 15] },
+    { "id": "sea_air", "name": "해공 합동", "desc": "함포와 항공 폭격을 겹쳐 터뜨림", "tags": ["navy", "air", "intel"], "combos": [13, 1, 19, 0] },
+    { "id": "engineer", "name": "공병 요새", "desc": "폭약·철조망으로 길목을 막고 포격", "tags": ["engineer", "artillery", "armor", "infantry"], "combos": [2, 9, 18, 15] }
+  ]
+}

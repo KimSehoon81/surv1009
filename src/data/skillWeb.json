@@ -1,18 +1,21 @@
 {
-  "$comment": "성장 지도 v2(2026-11-15, 사용자 요청 '너무 쉽다 → 더 복잡하고 한 단계씩 넘어가기 어렵게'). 캐릭터마다 숙련 경험치(그 캐릭터로 번 전공)가 쌓여 레벨마다 pointsPerLevel 포인트. 구조: 6갈래 × 5단계(5단계 = 정점, 캐릭터당 capstoneLimit개까지) + 옆 갈래를 잇는 연결 칸 6개(양쪽 갈래의 2단계를 모두 열어야 함). 관문: levelGates[단계] = 그 단계를 열 수 있는 숙련 레벨, 연결 칸은 bridgeLevel. 비용 costs = 1·2·3·4·6, 연결 칸 bridgeCost. 같은 갈래는 안→밖, ringLinks 단계는 옆 갈래에서도 이어짐. 전부(정점 2개 제한 기준 90포인트)는 최대 레벨(80포인트)로도 다 못 여니 캐릭터마다 방향을 골라야 함. 숙련 레벨 n→n+1에 base + step·n 경험치(v1의 1.5배). 수정자 mul은 core/stats처럼 더하는 비율(0.05 = +5%). version이 바뀌면 저장된 칸은 되돌리고(포인트 환급) 경험치는 유지.",
-  "version": 2,
+  "$comment": "성장 지도 v2(2026-11-15, 사용자 요청 '너무 쉽다 → 더 복잡하고 한 단계씩 넘어가기 어렵게'). 캐릭터마다 숙련 경험치(그 캐릭터로 번 전공)가 쌓여 레벨마다 pointsPerLevel 포인트. 구조: 6갈래 × 5단계(5단계 = 정점, 캐릭터당 capstoneLimit개까지) + 옆 갈래를 잇는 연결 칸 6개(양쪽 갈래의 2단계를 모두 열어야 함). 관문: levelGates[단계] = 그 단계를 열 수 있는 숙련 레벨, 연결 칸은 bridgeLevel. 비용 costs = 1·2·3·4·6, 연결 칸 bridgeCost. 같은 갈래는 안→밖, ringLinks 단계는 옆 갈래에서도 이어짐. 전부(정점 2개 제한 기준 90포인트)는 최대 레벨(80포인트)로도 다 못 여니 캐릭터마다 방향을 골라야 함. 숙련 레벨 n→n+1에 base + step·n 경험치(v1의 1.5배). 수정자 mul은 core/stats처럼 더하는 비율(0.05 = +5%). version이 바뀌면 저장된 칸은 되돌리고(포인트 환급) 경험치는 유지. v3(2026-12-23 사용자 요청 \"성장맵 더 늘리고 크게, 스크롤해서 보기\"): 갈래마다 8단계(8단계 = 정점, capstoneLimit 3), 바깥 연결 칸 6개(ring 5: 양쪽 5단계 필요, 비용 outerBridgeCost·관문 outerBridgeLevel), 숙련 최대 60. layout은 큰 지도(월드 좌표) + view=지도를 보여 주는 창(드래그·휠·방향키로 스크롤). 규칙 판 3 → 예전 칸은 환급",
+  "version": 3,
   "mastery": {
     "base": 60,
     "step": 30,
     "pointsPerLevel": 2,
-    "maxLevel": 40
+    "maxLevel": 60
   },
   "costs": [
     1,
     2,
     3,
     4,
-    6
+    5,
+    6,
+    8,
+    10
   ],
   "levelGates": [
     0,
@@ -20,27 +23,41 @@
     2,
     5,
     9,
-    14
+    14,
+    20,
+    27,
+    35
   ],
   "ringLinks": [
-    4
+    4,
+    7
   ],
-  "capstoneLimit": 2,
+  "capstoneLimit": 3,
   "bridgeCost": 3,
   "bridgeLevel": 4,
   "layout": {
-    "cx": 300,
-    "cy": 304,
+    "cx": 640,
+    "cy": 640,
     "radii": [
       0,
-      42,
-      76,
-      110,
-      144,
-      178
+      84,
+      150,
+      216,
+      282,
+      348,
+      414,
+      480,
+      546
     ],
-    "labelRadius": 222,
-    "bridgeRadius": 93
+    "labelRadius": 606,
+    "bridgeRadius": 183,
+    "outerBridgeRadius": 381,
+    "view": {
+      "x": 0,
+      "y": 64,
+      "w": 572,
+      "h": 476
+    }
   },
   "branches": [
     {
@@ -136,6 +153,51 @@
             "value": 0.3
           }
         ]
+      },
+      {
+        "name": "탄약 관리",
+        "player": [
+          {
+            "stat": "attackSpeed",
+            "op": "mul",
+            "value": 0.06
+          }
+        ]
+      },
+      {
+        "name": "연속 사격",
+        "player": [
+          {
+            "stat": "attack",
+            "op": "mul",
+            "value": 0.08
+          },
+          {
+            "stat": "critChance",
+            "op": "add",
+            "value": 0.03
+          }
+        ]
+      },
+      {
+        "name": "화력의 정점",
+        "player": [
+          {
+            "stat": "attack",
+            "op": "mul",
+            "value": 0.15
+          },
+          {
+            "stat": "critMult",
+            "op": "add",
+            "value": 0.4
+          },
+          {
+            "stat": "attackSpeed",
+            "op": "mul",
+            "value": 0.08
+          }
+        ]
       }
     ],
     "move": [
@@ -193,6 +255,56 @@
             "value": 0.05
           }
         ]
+      },
+      {
+        "name": "지형 숙지",
+        "player": [
+          {
+            "stat": "moveSpeed",
+            "op": "mul",
+            "value": 0.05
+          },
+          {
+            "stat": "magnet",
+            "op": "mul",
+            "value": 0.1
+          }
+        ]
+      },
+      {
+        "name": "기동 사격",
+        "player": [
+          {
+            "stat": "attackSpeed",
+            "op": "mul",
+            "value": 0.06
+          },
+          {
+            "stat": "range",
+            "op": "mul",
+            "value": 0.06
+          }
+        ]
+      },
+      {
+        "name": "번개 기동",
+        "player": [
+          {
+            "stat": "moveSpeed",
+            "op": "mul",
+            "value": 0.12
+          },
+          {
+            "stat": "range",
+            "op": "mul",
+            "value": 0.1
+          },
+          {
+            "stat": "attackSpeed",
+            "op": "mul",
+            "value": 0.06
+          }
+        ]
       }
     ],
     "supply": [
@@ -244,6 +356,58 @@
             "value": 0.06
           }
         ]
+      },
+      {
+        "name": "탄약 보급",
+        "weapons": [
+          {
+            "stat": "damageMult",
+            "op": "mul",
+            "value": 0.05
+          }
+        ],
+        "start": {
+          "tp": 10
+        }
+      },
+      {
+        "name": "보급 수송대",
+        "player": [
+          {
+            "stat": "magnet",
+            "op": "mul",
+            "value": 0.15
+          },
+          {
+            "stat": "luck",
+            "op": "add",
+            "value": 1
+          }
+        ],
+        "start": {
+          "tp": 10
+        }
+      },
+      {
+        "name": "군수 총괄",
+        "player": [
+          {
+            "stat": "drawSpeed",
+            "op": "mul",
+            "value": 0.08
+          }
+        ],
+        "weapons": [
+          {
+            "stat": "damageMult",
+            "op": "mul",
+            "value": 0.08
+          }
+        ],
+        "start": {
+          "tp": 25,
+          "seals": 1
+        }
       }
     ],
     "ops": [
@@ -309,6 +473,54 @@
             "value": 2
           }
         ]
+      },
+      {
+        "name": "작전 검토",
+        "player": [
+          {
+            "stat": "cardDamage",
+            "op": "add",
+            "value": 0.08
+          }
+        ]
+      },
+      {
+        "name": "연쇄 작전",
+        "player": [
+          {
+            "stat": "chainBonus",
+            "op": "add",
+            "value": 0.05
+          },
+          {
+            "stat": "drawSpeed",
+            "op": "mul",
+            "value": 0.06
+          }
+        ]
+      },
+      {
+        "name": "작전 사령관",
+        "player": [
+          {
+            "stat": "cardDamage",
+            "op": "add",
+            "value": 0.15
+          },
+          {
+            "stat": "chainBonus",
+            "op": "add",
+            "value": 0.06
+          },
+          {
+            "stat": "luck",
+            "op": "add",
+            "value": 2
+          }
+        ],
+        "start": {
+          "tp": 15
+        }
       }
     ],
     "guard": [
@@ -369,6 +581,51 @@
             "stat": "defense",
             "op": "add",
             "value": 5
+          }
+        ]
+      },
+      {
+        "name": "참호 구축",
+        "player": [
+          {
+            "stat": "defense",
+            "op": "add",
+            "value": 3
+          },
+          {
+            "stat": "hp",
+            "op": "add",
+            "value": 15
+          }
+        ]
+      },
+      {
+        "name": "응급 처치법",
+        "player": [
+          {
+            "stat": "hp",
+            "op": "add",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "name": "불멸의 방패",
+        "player": [
+          {
+            "stat": "hp",
+            "op": "add",
+            "value": 60
+          },
+          {
+            "stat": "defense",
+            "op": "add",
+            "value": 6
+          },
+          {
+            "stat": "lastDitch",
+            "op": "add",
+            "value": 0.1
           }
         ]
       }
@@ -481,6 +738,124 @@
           "value": 15
         }
       ]
+    },
+    {
+      "name": "필살 연계",
+      "weapons": [
+        {
+          "stat": "damageMult",
+          "op": "mul",
+          "value": 0.1
+        }
+      ],
+      "between": [
+        "sig",
+        "fire"
+      ],
+      "ring": 5
+    },
+    {
+      "name": "질주 사격",
+      "player": [
+        {
+          "stat": "attackSpeed",
+          "op": "mul",
+          "value": 0.06
+        },
+        {
+          "stat": "moveSpeed",
+          "op": "mul",
+          "value": 0.05
+        }
+      ],
+      "between": [
+        "fire",
+        "move"
+      ],
+      "ring": 5
+    },
+    {
+      "name": "전장 수색",
+      "player": [
+        {
+          "stat": "magnet",
+          "op": "mul",
+          "value": 0.3
+        },
+        {
+          "stat": "luck",
+          "op": "add",
+          "value": 2
+        }
+      ],
+      "between": [
+        "move",
+        "supply"
+      ],
+      "ring": 5
+    },
+    {
+      "name": "보급 작전",
+      "player": [
+        {
+          "stat": "drawSpeed",
+          "op": "mul",
+          "value": 0.08
+        },
+        {
+          "stat": "cardDamage",
+          "op": "add",
+          "value": 0.06
+        }
+      ],
+      "start": {
+        "tp": 15
+      },
+      "between": [
+        "supply",
+        "ops"
+      ],
+      "ring": 5
+    },
+    {
+      "name": "냉철한 지휘",
+      "player": [
+        {
+          "stat": "hp",
+          "op": "add",
+          "value": 25
+        },
+        {
+          "stat": "chainBonus",
+          "op": "add",
+          "value": 0.04
+        }
+      ],
+      "between": [
+        "ops",
+        "guard"
+      ],
+      "ring": 5
+    },
+    {
+      "name": "최후의 보루",
+      "player": [
+        {
+          "stat": "defense",
+          "op": "add",
+          "value": 5
+        },
+        {
+          "stat": "lastDitch",
+          "op": "add",
+          "value": 0.1
+        }
+      ],
+      "between": [
+        "guard",
+        "sig"
+      ],
+      "ring": 5
     }
   ],
   "signature": {
@@ -553,6 +928,60 @@
               "stat": "critChance",
               "op": "add",
               "value": 0.05
+            }
+          ]
+        },
+        {
+          "name": "조준경",
+          "player": [
+            {
+              "stat": "range",
+              "op": "mul",
+              "value": 0.08
+            }
+          ],
+          "weapons": [
+            {
+              "stat": "damageMult",
+              "op": "mul",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "name": "철갑탄",
+          "weapons": [
+            {
+              "stat": "pierce",
+              "op": "add",
+              "value": 1
+            },
+            {
+              "stat": "damageMult",
+              "op": "mul",
+              "value": 0.06
+            }
+          ]
+        },
+        {
+          "name": "전설의 저격수",
+          "player": [
+            {
+              "stat": "critChance",
+              "op": "add",
+              "value": 0.06
+            },
+            {
+              "stat": "critMult",
+              "op": "add",
+              "value": 0.5
+            }
+          ],
+          "weapons": [
+            {
+              "stat": "damageMult",
+              "op": "mul",
+              "value": 0.15
             }
           ]
         }
@@ -634,6 +1063,55 @@
               "value": 0.2
             }
           ]
+        },
+        {
+          "name": "방호벽",
+          "player": [
+            {
+              "stat": "defense",
+              "op": "add",
+              "value": 4
+            }
+          ],
+          "weapons": [
+            {
+              "stat": "auraRadius",
+              "op": "mul",
+              "value": 0.1
+            }
+          ]
+        },
+        {
+          "name": "보호 본능",
+          "player": [
+            {
+              "stat": "hp",
+              "op": "add",
+              "value": 30
+            }
+          ]
+        },
+        {
+          "name": "철벽 수호",
+          "player": [
+            {
+              "stat": "hp",
+              "op": "add",
+              "value": 70
+            },
+            {
+              "stat": "defense",
+              "op": "add",
+              "value": 8
+            }
+          ],
+          "weapons": [
+            {
+              "stat": "auraRadius",
+              "op": "mul",
+              "value": 0.25
+            }
+          ]
         }
       ]
     },
@@ -702,6 +1180,51 @@
               "stat": "cooldownMs",
               "op": "mul",
               "value": -0.1
+            }
+          ]
+        },
+        {
+          "name": "사격 제원",
+          "weapons": [
+            {
+              "stat": "aoeRadius",
+              "op": "mul",
+              "value": 0.1
+            }
+          ]
+        },
+        {
+          "name": "효력사",
+          "weapons": [
+            {
+              "stat": "damageMult",
+              "op": "mul",
+              "value": 0.1
+            },
+            {
+              "stat": "cooldownMs",
+              "op": "mul",
+              "value": -0.06
+            }
+          ]
+        },
+        {
+          "name": "포병의 신",
+          "weapons": [
+            {
+              "stat": "aoeRadius",
+              "op": "mul",
+              "value": 0.25
+            },
+            {
+              "stat": "damageMult",
+              "op": "mul",
+              "value": 0.2
+            },
+            {
+              "stat": "cooldownMs",
+              "op": "mul",
+              "value": -0.12
             }
           ]
         }
@@ -779,6 +1302,65 @@
               "value": 0.06
             }
           ]
+        },
+        {
+          "name": "육탄 돌격",
+          "player": [
+            {
+              "stat": "attack",
+              "op": "mul",
+              "value": 0.06
+            }
+          ],
+          "weapons": [
+            {
+              "stat": "meleeRadius",
+              "op": "mul",
+              "value": 0.1
+            }
+          ]
+        },
+        {
+          "name": "돌격 함성",
+          "player": [
+            {
+              "stat": "moveSpeed",
+              "op": "mul",
+              "value": 0.05
+            },
+            {
+              "stat": "critChance",
+              "op": "add",
+              "value": 0.03
+            }
+          ]
+        },
+        {
+          "name": "불패의 선봉",
+          "player": [
+            {
+              "stat": "attack",
+              "op": "mul",
+              "value": 0.15
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "mul",
+              "value": 0.08
+            },
+            {
+              "stat": "critChance",
+              "op": "add",
+              "value": 0.08
+            }
+          ],
+          "weapons": [
+            {
+              "stat": "knockback",
+              "op": "mul",
+              "value": 0.2
+            }
+          ]
         }
       ]
     },
@@ -840,6 +1422,53 @@
               "value": 0.12
             }
           ]
+        },
+        {
+          "name": "작전 지도",
+          "player": [
+            {
+              "stat": "drawSpeed",
+              "op": "mul",
+              "value": 0.06
+            }
+          ],
+          "start": {
+            "tp": 10
+          }
+        },
+        {
+          "name": "연락 장교",
+          "player": [
+            {
+              "stat": "chainBonus",
+              "op": "add",
+              "value": 0.04
+            },
+            {
+              "stat": "cardDamage",
+              "op": "add",
+              "value": 0.06
+            }
+          ]
+        },
+        {
+          "name": "전략 참모",
+          "player": [
+            {
+              "stat": "drawSpeed",
+              "op": "mul",
+              "value": 0.12
+            },
+            {
+              "stat": "cardDamage",
+              "op": "add",
+              "value": 0.12
+            }
+          ],
+          "start": {
+            "tp": 30,
+            "seals": 1
+          }
         }
       ]
     },
@@ -910,6 +1539,51 @@
               "value": 0.3
             }
           ]
+        },
+        {
+          "name": "위장",
+          "player": [
+            {
+              "stat": "moveSpeed",
+              "op": "mul",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "name": "적정 파악",
+          "player": [
+            {
+              "stat": "critChance",
+              "op": "add",
+              "value": 0.04
+            },
+            {
+              "stat": "luck",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "name": "전설의 척후",
+          "player": [
+            {
+              "stat": "moveSpeed",
+              "op": "mul",
+              "value": 0.12
+            },
+            {
+              "stat": "critChance",
+              "op": "add",
+              "value": 0.1
+            },
+            {
+              "stat": "magnet",
+              "op": "mul",
+              "value": 0.35
+            }
+          ]
         }
       ]
     }
@@ -945,5 +1619,7 @@
     "A28": "assault",
     "A29": "support",
     "A30": "support"
-  }
+  },
+  "outerBridgeCost": 6,
+  "outerBridgeLevel": 16
 }

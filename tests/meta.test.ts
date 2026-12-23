@@ -65,19 +65,33 @@ describe('스타팅 포인트', () => {
     expect(r.ok).toBe(true);
     if (r.ok) s = r.save;
     expect(s.merit).toBe(1000 - c1);
-    r = buyStartUpgrade(s, 'startLevel', DEFS);
-    if (r.ok) s = r.save;
-    expect(s.startUpgrades.startLevel).toBe(2);
+    for (let i = 1; i < DEFS.startLevel!.maxLevel; i++) {
+      r = buyStartUpgrade({ ...s, merit: 10000 }, 'startLevel', DEFS);
+      if (r.ok) s = r.save;
+    }
+    expect(s.startUpgrades.startLevel).toBe(DEFS.startLevel!.maxLevel);
     expect(buyStartUpgrade(s, 'startLevel', DEFS)).toEqual({ ok: false, error: 'max' });
     expect(buyStartUpgrade({ ...defaultSave(), merit: 10 }, 'startSeal', DEFS)).toEqual({ ok: false, error: 'merit' });
     expect(buyStartUpgrade(s, 'nope', DEFS)).toEqual({ ok: false, error: 'unknown' });
   });
 
-  it('런 시작 상태는 runInit 한곳에서: 6항목 최대치 반영, 강화 없으면 기본값', () => {
-    expect(runInit(defaultSave(), DEFS)).toEqual({ level: 1, handSizeBonus: 0, seals: 0, weaponDamageMul: 0, tp: 0, sealOpReduction: 0 });
+  it('런 시작 상태는 runInit 한곳에서: 최대치 반영(능력치 강화는 값×단계), 강화 없으면 기본값', () => {
+    expect(runInit(defaultSave(), DEFS)).toEqual({ level: 1, handSizeBonus: 0, seals: 0, weaponDamageMul: 0, tp: 0, sealOpReduction: 0, mods: [] });
     const maxed = { ...defaultSave(), startUpgrades: Object.fromEntries(Object.entries(DEFS).map(([k, d]) => [k, d.maxLevel])) };
     const r = runInit(maxed, DEFS);
-    expect(r).toEqual({ level: 3, handSizeBonus: 1, seals: 1, weaponDamageMul: 0.3, tp: 30, sealOpReduction: 2 });
+    const { mods: _m, ...rest } = r;
+    expect(rest.level).toBe(4);
+    expect(rest.handSizeBonus).toBe(1);
+    expect(rest.seals).toBe(1);
+    expect(rest.weaponDamageMul).toBeCloseTo(0.45);
+    expect(rest.tp).toBe(60);
+    expect(rest.sealOpReduction).toBe(2);
+    const hp = r.mods.find((m) => m.stat === 'hp');
+    expect(hp?.value).toBe(50);
+    expect(r.mods.find((m) => m.stat === 'cardDamage')?.value).toBeCloseTo(0.3);
+    // 전공 포인트 쓸 곳: 전부 사는 데 10000 이상(점령 한 번 ≈ 500)
+    const total = Object.values(DEFS).reduce((a, d) => a + d.costs.reduce((x, y) => x + y, 0), 0);
+    expect(total).toBeGreaterThan(10000);
   });
 });
 

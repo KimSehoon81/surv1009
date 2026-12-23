@@ -1,5 +1,6 @@
-// 성장 지도(거미줄형 캐릭터 성장): 가운데 캐릭터에서 6갈래 × 5단계로 뻗은 칸을 숙련 포인트로 연다(skillWeb.json).
-// v2(2026-11-15): 단계마다 숙련 레벨 관문, 옆 갈래를 잇는 연결 칸(양쪽 2단계가 모두 필요, 네모), 5단계 정점(마름모, 캐릭터당 개수 제한)
+// 성장 지도(거미줄형 캐릭터 성장): 가운데 캐릭터에서 6갈래 × 8단계로 뻗은 칸을 숙련 포인트로 연다(skillWeb.json).
+// v2(2026-11-15): 단계마다 숙련 레벨 관문, 옆 갈래를 잇는 연결 칸(양쪽 같은 단계가 모두 필요, 네모), 정점(마름모, 캐릭터당 개수 제한)
+// v3(2026-12-23): 큰 지도 + 지도 창(별도 카메라). 드래그·휠·방향키(고른 칸을 따라감)로 스크롤, 칸·글자·아이콘 크게, 칸마다 이름
 import * as Phaser from 'phaser';
 import webJson from '../data/skillWeb.json';
 import characters from '../data/characters.json';
@@ -25,6 +26,9 @@ interface Layout {
   labelRadius: number;
   /** 연결 칸(갈래 사이)의 반지름 */
   bridgeRadius: number;
+  outerBridgeRadius: number;
+  /** 지도를 보여 주는 창(화면 좌표) */
+  view: { x: number; y: number; w: number; h: number };
 }
 const DATA = webJson as unknown as WebData & { layout: Layout };
 const L = DATA.layout;
@@ -52,10 +56,15 @@ const ICON: Record<string, string> = {
   knockback: 'icon_upgrade_attack',
   tp: 'tp',
   seals: 'seal',
+  cardDamage: 'op',
+  chainBonus: 'tag_intel',
+  lastDitch: 'icon_upgrade_defense',
 };
 const firstStat = (n: WebNode): string => n.player?.[0]?.stat ?? n.weapons?.[0]?.stat ?? (n.start?.tp ? 'tp' : 'seals');
-/** 칸 반지름: 단계가 높을수록 조금 크게, 연결 칸은 13, 정점은 17 */
-const nodeR = (n: WebNode | undefined): number => (!n ? 14 : n.kind === 'bridge' ? 13 : n.capstone ? 17 : 12 + Math.min(3, Math.floor(n.ring)));
+/** 칸 반지름: 단계가 높을수록 조금 크게, 연결 칸은 17, 정점은 23 */
+const nodeR = (n: WebNode | undefined): number => (!n ? 18 : n.kind === 'bridge' ? 17 : n.capstone ? 23 : 16 + Math.min(4, Math.floor(n.ring / 2)));
+/** 지도 가장자리 여백 포함 반지름(스크롤 한계) */
+const EXTENT = L.labelRadius + 60;
 
 /** 효과 한 줄들(칸 설명·합계 공용) */
 function effectLines(n: WebNode): string[] {
@@ -85,6 +94,13 @@ export class WebScene extends Phaser.Scene {
   private total!: Phaser.GameObjects.Text;
   private message!: Phaser.GameObjects.Text;
   private bursts: { x: number; y: number; at: number; color: number }[] = [];
+  private mapCam!: Phaser.Cameras.Scene2D.Camera;
+  /** 지도에 속한 것(지도 카메라만 그림) */
+  private mapObjs: Phaser.GameObjects.GameObject[] = [];
+  private labels = new Map<string, Phaser.GameObjects.Text>();
+  /** 방향키로 고른 칸을 카메라가 따라감(드래그하면 꺼짐) */
+  private follow = false;
+  private drag: { x: number; y: number; moved: number } | null = null;
 
   constructor() {
     super(SceneKey.Web);
@@ -97,6 +113,16 @@ export class WebScene extends Phaser.Scene {
     this.bursts = [];
     this.pos = new Map();
     this.icons = new Map();
+    this.labels = new Map();
+    this.mapObjs = [];
+    this.follow = false;
+    this.drag = null;
+  }
+
+  /** 지도 쪽 물체 등록(지도 카메라만 그림) */
+  private m<T extends Phaser.GameObjects.GameObject>(o: T): T {
+    this.mapObjs.push(o);
+    return o;
   }
 
   create(): void {
@@ -111,7 +137,7 @@ export class WebScene extends Phaser.Scene {
       // 연결 칸은 이 갈래와 다음 갈래의 한가운데 각도
       const deg = (b?.angle ?? 0) + (n.kind === 'bridge' ? step / 2 : 0);
       const a = (deg * Math.PI) / 180;
-      const r = n.kind === 'bridge' ? L.bridgeRadius : (L.radii[n.ring] ?? 0);
+      const r = n.kind === 'bridge' ? (n.ring > 3 ? L.outerBridgeRadius : L.bridgeRadius) : (L.radii[n.ring] ?? 0);
       this.pos.set(n.id, { x: Math.round(L.cx + Math.cos(a) * r), y: Math.round(L.cy + Math.sin(a) * r) });
     }
     // 규칙 판이 바뀌었으면 예전에 찍은 칸을 되돌리고 알림(포인트 환급, 경험치 유지)
@@ -123,8 +149,16 @@ export class WebScene extends Phaser.Scene {
     }
 
     this.add.rectangle(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT, 0x100c08).setOrigin(0);
+    // 지도 바탕: 옅은 모눈(스크롤할 때 움직임이 보이게)
+    const grid = this.m(this.add.graphics());
+    grid.fillStyle(0x140f0a, 1).fillRect(L.cx - EXTENT, L.cy - EXTENT, EXTENT * 2, EXTENT * 2);
+    grid.lineStyle(1, 0x1c160f, 1);
+    for (let v = -EXTENT; v <= EXTENT; v += 40) {
+      grid.lineBetween(L.cx + v, L.cy - EXTENT, L.cx + v, L.cy + EXTENT);
+      grid.lineBetween(L.cx - EXTENT, L.cy + v, L.cx + EXTENT, L.cy + v);
+    }
     // 장식: 옅은 거미줄(모든 단계 고리 + 바큇살) — 실제로 이어진 줄은 그 위에 굵게
-    const deco = this.add.graphics();
+    const deco = this.m(this.add.graphics());
     deco.lineStyle(1, 0x2a2218, 1);
     for (let ring = 1; ring < L.radii.length; ring++) {
       const r = L.radii[ring] ?? 0;
@@ -137,20 +171,22 @@ export class WebScene extends Phaser.Scene {
       const a = (b.angle * Math.PI) / 180;
       deco.lineBetween(L.cx, L.cy, L.cx + Math.cos(a) * (L.labelRadius - 14), L.cy + Math.sin(a) * (L.labelRadius - 14));
       const name = b.id === 'sig' ? (DATA.signature[this.graph.archetype]?.name ?? b.name) : b.name;
-      this.add
-        .text(L.cx + Math.cos(a) * L.labelRadius, L.cy + Math.sin(a) * L.labelRadius, name, { ...uiText(13, b.color), stroke: '#0a0604', strokeThickness: 3 })
-        .setOrigin(0.5);
+      this.m(
+        this.add
+          .text(L.cx + Math.cos(a) * L.labelRadius, L.cy + Math.sin(a) * L.labelRadius, name, { ...uiText(18, b.color), stroke: '#0a0604', strokeThickness: 4 })
+          .setOrigin(0.5),
+      );
     }
-    this.linkGfx = this.add.graphics();
-    this.nodeGfx = this.add.graphics();
+    this.linkGfx = this.m(this.add.graphics());
+    this.nodeGfx = this.m(this.add.graphics());
 
     // 가운데: 캐릭터
-    const c = this.add.graphics();
-    c.fillStyle(0x2a2014, 1).fillCircle(L.cx, L.cy, 27).lineStyle(2, 0xffd34d, 1).strokeCircle(L.cx, L.cy, 27);
+    const c = this.m(this.add.graphics());
+    c.fillStyle(0x2a2014, 1).fillCircle(L.cx, L.cy, 36).lineStyle(3, 0xffd34d, 1).strokeCircle(L.cx, L.cy, 36);
     // 발 기준점(50,92)·몸체 56~64px → 몸 가운데가 원 가운데에 오게
     if (isCharacterId(char)) {
       const fsz = manifest.sheet(char, 'move_slow').frameSize;
-      this.add.image(L.cx, L.cy, manifest.sheetKey(char, 'move_slow'), 0).setOrigin(0.5, (fsz * manifest.anchor.y - 31) / fsz).setScale(0.75);
+      this.m(this.add.image(L.cx, L.cy, manifest.sheetKey(char, 'move_slow'), 0).setOrigin(0.5, (fsz * manifest.anchor.y - 31) / fsz).setScale(1));
     }
 
     for (const n of this.graph.nodes) {
@@ -158,15 +194,23 @@ export class WebScene extends Phaser.Scene {
       if (!p) continue;
       // 그림이 없는 아이콘(tp 등)은 행운 아이콘으로
       const key = [ICON[firstStat(n)], 'icon_upgrade_luck'].map((k) => manifest.image('ui', k ?? '', 32, 32).key).find((k) => this.textures.exists(k));
-      if (key) this.icons.set(n.id, this.add.image(p.x, p.y, key).setScale(n.capstone ? 0.75 : 0.625));
-      const zone = this.add.zone(p.x, p.y, 32, 32).setInteractive({ useHandCursor: true });
-      zone.on('pointerover', () => this.select(n.id, false));
-      zone.on('pointerdown', () => {
-        this.select(n.id, false);
-        this.tryUnlock();
+      if (key) this.icons.set(n.id, this.m(this.add.image(p.x, p.y, key).setScale(n.capstone ? 1 : 0.8)));
+      // 칸 이름(아래): 글자가 줄과 겹쳐도 읽히게 굵은 외곽선
+      const label = this.m(this.add.text(p.x, p.y + nodeR(n) + 3, n.name, { ...uiText(11, UI.dim), stroke: '#0a0604', strokeThickness: 3, align: 'center' }).setOrigin(0.5, 0));
+      this.labels.set(n.id, label);
+      const zone = this.m(this.add.zone(p.x, p.y, nodeR(n) * 2 + 10, nodeR(n) * 2 + 10).setInteractive({ useHandCursor: true }));
+      zone.on('pointerover', (ptr: Phaser.Input.Pointer) => {
+        if (!ptr.isDown) this.select(n.id, false);
+      });
+      // 누른 채 끌면 지도 이동, 그냥 떼면: 이미 고른 칸이면 열기, 아니면 고르기(터치는 한 번 고르고 한 번 더 눌러 엶)
+      zone.on('pointerup', () => {
+        if (this.drag && this.drag.moved > 8) return;
+        if (this.sel === n.id) this.tryUnlock();
+        else this.select(n.id);
       });
     }
-    this.fxGfx = this.add.graphics();
+    this.fxGfx = this.m(this.add.graphics());
+    this.setupMapCamera();
 
     // 위: 이름·숙련
     const cd = (characters.characters as Record<string, { name: string }>)[char];
@@ -201,15 +245,67 @@ export class WebScene extends Phaser.Scene {
     this.sel = this.graph.nodes.find((n) => !owned.includes(n.id) && isReachable(this.graph, owned, n.id))?.id ?? this.graph.nodes[0]?.id ?? '';
     this.refresh();
     if (stale) this.say(t('web.rulesChanged'), UI.hi);
+    // 지도 카메라는 지도 물체만, 기본 카메라는 나머지만
+    const mapSet = new Set(this.mapObjs);
+    this.mapCam.ignore(this.children.list.filter((o) => !mapSet.has(o)));
+    const sel = this.pos.get(this.sel);
+    if (sel) this.centerOn(sel.x, sel.y);
+  }
+
+  /** 지도 창 카메라 + 드래그·휠 스크롤 */
+  private setupMapCamera(): void {
+    const V = L.view;
+    this.mapCam = this.cameras.add(V.x, V.y, V.w, V.h).setBackgroundColor(0x100c08);
+    this.mapCam.setBounds(L.cx - EXTENT, L.cy - EXTENT, EXTENT * 2, EXTENT * 2);
+    this.cameras.main.ignore(this.mapObjs);
+    this.mapCam.centerOn(L.cx, L.cy);
+    // 지도 창 왼쪽 아래 안내(지도와 같이 움직이지 않음)
+    const hint = this.add.text(8, V.h - 20, t('web.scrollHint'), { ...uiText(12, '#cfc3a8'), stroke: '#0a0604', strokeThickness: 3 }).setScrollFactor(0).setDepth(10);
+    this.cameras.main.ignore(hint);
+    this.mapObjs.push(hint);
+    const inView = (p: Phaser.Input.Pointer) => p.x >= V.x && p.x < V.x + V.w && p.y >= V.y && p.y < V.y + V.h;
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      this.drag = inView(p) ? { x: p.x, y: p.y, moved: 0 } : null;
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (!this.drag || !p.isDown) return;
+      const dx = p.x - this.drag.x;
+      const dy = p.y - this.drag.y;
+      this.drag.moved += Math.abs(dx) + Math.abs(dy);
+      this.drag.x = p.x;
+      this.drag.y = p.y;
+      if (this.drag.moved > 8) {
+        this.follow = false;
+        this.mapCam.scrollX -= dx;
+        this.mapCam.scrollY -= dy;
+      }
+    });
+    this.input.on('pointerup', () => {
+      // 다음 틀에서 지움(칸의 pointerup이 먼저 드래그 여부를 봄)
+      this.time.delayedCall(0, () => (this.drag = null));
+    });
+    this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, dx: number, dy: number) => {
+      if (!inView(p)) return;
+      this.follow = false;
+      // Shift + 휠 = 가로
+      const shift = (p.event as WheelEvent | undefined)?.shiftKey === true;
+      this.mapCam.scrollX += shift ? dy : dx;
+      this.mapCam.scrollY += shift ? 0 : dy;
+    });
+  }
+
+  private centerOn(x: number, y: number): void {
+    this.mapCam.centerOn(x, y);
   }
 
   private charWeb(): CharWeb | undefined {
     return loadProfile().web?.[this.payload.char];
   }
 
-  private select(id: string, sound = true): void {
+  private select(id: string, sound = true, follow = false): void {
     if (id === this.sel) return;
     this.sel = id;
+    if (follow) this.follow = true;
     this.armedReset = false;
     if (sound) frontSfx(this, 'select');
     this.refresh();
@@ -237,7 +333,7 @@ export class WebScene extends Phaser.Scene {
         best = id;
       }
     }
-    if (best) this.select(best);
+    if (best) this.select(best, true, true);
   }
 
   private tryUnlock(): void {
@@ -395,7 +491,8 @@ export class WebScene extends Phaser.Scene {
         ng.fillPoints(pts, true).strokePoints(pts, true);
         ng.lineStyle(1, own ? 0xffd34d : 0x6a5a30, 0.9).strokeCircle(p.x, p.y, r + 7);
       } else ng.fillCircle(p.x, p.y, r).strokeCircle(p.x, p.y, r);
-      this.icons.get(n.id)?.setAlpha(own ? 1 : open ? 0.8 : 0.28);
+      this.icons.get(n.id)?.setAlpha(own ? 1 : open ? 0.85 : 0.3);
+      this.labels.get(n.id)?.setColor(own ? '#ffe9a8' : open ? '#e8dcc0' : '#6a5e48');
     }
   }
 
@@ -413,6 +510,18 @@ export class WebScene extends Phaser.Scene {
     else if (c.justDown('uiConfirm')) this.tryUnlock();
     else if (c.justDown('webReset')) this.reset();
     c.endFrame();
+
+    // 고른 칸을 따라 지도가 부드럽게 움직임(방향키·패드)
+    const target = this.pos.get(this.sel);
+    if (this.follow && target) {
+      const cam = this.mapCam;
+      const cx = cam.scrollX + cam.width / 2;
+      const cy = cam.scrollY + cam.height / 2;
+      const nx = cx + (target.x - cx) * 0.18;
+      const ny = cy + (target.y - cy) * 0.18;
+      cam.centerOn(nx, ny);
+      if (Math.abs(target.x - nx) < 1 && Math.abs(target.y - ny) < 1) this.follow = false;
+    }
 
     // 커서·열 수 있는 칸 반짝임·연 순간 퍼짐
     const fx = this.fxGfx.clear();

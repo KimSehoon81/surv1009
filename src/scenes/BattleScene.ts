@@ -68,6 +68,8 @@ import { prefs, qualityPreset, type Prefs } from '../systems/prefs';
 import settingsData from '../data/settings.json';
 import shopData from '../data/shop.json';
 import doctrineData from '../data/doctrines.json';
+import portraitsData from '../data/portraits.json';
+import { Bursts, type BurstPreset } from '../systems/bursts';
 import { pickDoctrine, type DoctrineDef } from '../core/doctrine';
 import mapData from '../data/map.json';
 import { globalStep, threatReward } from '../core/scaling';
@@ -135,6 +137,7 @@ const isPriorityTarget = (e: Enemy): boolean => {
 type CharDef = { cardBonus?: Record<string, number>; cardPower?: Record<string, number>; periodic?: { timeline: string; everyMs: number }; levelUpBonus?: { rarePlusBonus?: number } };
 const SHOP_ITEMS = shopData.items as ShopItem[];
 const DOCTRINES = doctrineData.list as DoctrineDef[];
+const PORTRAITS = portraitsData;
 const TP_BY_TIER: Record<string, number> = { normal: TP.perKill, elite: TP.perEliteKill, boss: TP.perBossKill };
 const SKILL_ACTIONS = skillsData.slots.map((s) => s.action as InputAction);
 const STAGES = stagesData.stages as unknown as Record<string, StageDef>;
@@ -271,6 +274,7 @@ export class BattleScene extends Phaser.Scene {
   chestOpen = false;
   /** 조합·고급 스킬 연출 타임라인 */
   timelines!: TimelineSystem;
+  bursts!: Bursts;
   /** 지뢰(조합 지뢰 살포, D23 적 지뢰) */
   mines!: MineSystem;
   /** 피해 장판(화염 등) */
@@ -423,6 +427,8 @@ export class BattleScene extends Phaser.Scene {
       autoAttractMs: combat.pickupAutoAttractMs,
     });
     this.fx = new FxSystem(this, feelData.fxCap);
+    this.bursts = new Bursts(this, Depth.Explosion + 5);
+    this.heroSaid = new Set();
     this.feel = new Feel(this, this.clock, this.fx, rng.fork('feel'));
     // 흔들림·점멸 강도(설정 0~100%)
     // 이펙트 품질(D40): 입자·숫자 상한, 흔들림 배율
@@ -689,6 +695,7 @@ export class BattleScene extends Phaser.Scene {
       scene: this,
       clock: this.clock,
       fx: this.fx,
+      burst: (name, x, y) => this.bursts.play(name as BurstPreset, x, y),
       feel: this.feel,
       audio: this.audio,
       effects: this.effects,
@@ -819,6 +826,7 @@ export class BattleScene extends Phaser.Scene {
       rs.tp += doc.tp ?? 0;
       rs.seals += doc.seals ?? 0;
     }
+    if (rs.mods.length > 0) this.player.addMods(rs.mods as Parameters<Player['addMods']>[0]);
     if (rs.handSizeBonus > 0) this.player.addMods([{ stat: 'handSize', op: 'add', value: rs.handSizeBonus }]);
     if (rs.sealOpReduction > 0) this.player.addMods([{ stat: 'sealOpReduction', op: 'add', value: rs.sealOpReduction }]);
     if (rs.weaponDamageMul > 0) for (const id of this.player.weapons) this.weapons.addMods(id, [{ stat: 'damageMult', op: 'mul', value: rs.weaponDamageMul }]);
@@ -954,7 +962,7 @@ export class BattleScene extends Phaser.Scene {
       this.timelines.update();
       this.perf.lap('skills');
       this.npcs.update(now, target, {
-        onTalk: (id, text) => this.events.emit('dialog', { speaker: npcData.npcs[id].name, text, side: 'npc' }),
+        onTalk: (id, text) => this.events.emit('dialog', { speaker: npcData.npcs[id].name, text, side: 'npc', portrait: (PORTRAITS.npcs as Record<string, string>)[id] ?? PORTRAITS.npcFallback }),
         onGive: (id) => {
           const def = npcData.npcs[id] as unknown as { effects: { effect: string; params: unknown }[]; action?: string };
           for (const fx of def.effects) runEffect(fx.effect, this.effects, fx.params as Params, 1);
@@ -995,6 +1003,7 @@ export class BattleScene extends Phaser.Scene {
       this.perf.lap('misc');
     }
     this.fx.update(this.clock.effectScale);
+    this.bursts.update(dt);
     this.feel.update(this.clock.effectDeltaMs);
     this.perf.lap('feel');
     this.audio.update({ paused: this.clock.hardPaused, slowmo: this.clock.hasScale('slowmo'), judge: this.clock.hasScale('judge') }, cam.midPoint.x, cam.midPoint.y);
@@ -1189,6 +1198,7 @@ export class BattleScene extends Phaser.Scene {
       this.shockAt = now;
       const sw = TACTICS.shockwave;
       this.effects.schedule(cardTactics.launchMs, () => {
+        if (combo) this.bursts.play('ring', p.x, p.y - combat.bodyOffsetY * 0.4);
         this.explode(p.x, p.y, combo ? sw.comboRadius : sw.radius, (combo ? sw.comboDamage : sw.damage) * d.mul, combo ? 'explosion_l' : 'explosion_s', combo ? 0.9 : 0.6, combo ? 'impact_l' : 'impact_s', 'card');
       });
     }
@@ -1231,6 +1241,8 @@ export class BattleScene extends Phaser.Scene {
     const cy = y - combat.bodyOffsetY * 0.4;
     this.ambient.blast(x, y, radius);
     if (fxName) this.fx.play(fxName, x, cy, fxScale);
+    // 큰 폭발에만 도트 폭발 그림을 잠깐 덧입힘(data/bursts.json, 확률·동시 상한)
+    if (fxName === 'explosion_l') this.bursts.play('large', x, cy - 6, Math.max(0.7, fxScale / 0.7));
     if (impact) this.feel.hit(impact, x, cy, { groundY: y });
     if (mult <= 0 || radius <= 0) return;
     // 아군 폭발은 범위 안 적 지뢰를 걷어낸다(지뢰 지대 제거)
@@ -1332,6 +1344,7 @@ export class BattleScene extends Phaser.Scene {
     const p = this.player;
     const ratio = p.hp / p.maxHp;
     if (p.hp <= 0 || ratio >= L.ratio || this.result) return;
+    if (ratio < PORTRAITS.lowHpRatio) this.heroSay('lowHp');
     if (now < this.heartAt) return;
     const danger = 1 - ratio / L.ratio;
     const [slow = 900, fast = slow] = L.beatMs;
@@ -1392,13 +1405,27 @@ export class BattleScene extends Phaser.Scene {
     const id = this.boss?.id ?? (this.stage.boss as { enemy?: string } | undefined)?.enemy ?? '';
     if (!lines || (when !== 'defeat' && !this.boss?.alive)) return;
     const name = this.bossDisplayName(id);
+    const face = (PORTRAITS.bosses as Record<string, string>)[this.payload.stage] ?? PORTRAITS.bossFallback;
     if (when === 'intro') {
-      for (const l of lines.intro ?? []) this.events.emit('dialog', { speaker: name, text: l, side: 'enemy' });
-      if (lines.reply) this.events.emit('dialog', { speaker: t('hud.dialogHq'), text: lines.reply, side: 'ally' });
+      for (const l of lines.intro ?? []) this.events.emit('dialog', { speaker: name, text: l, side: 'enemy', portrait: face });
+      if (lines.reply) this.events.emit('dialog', { speaker: t('hud.dialogHq'), text: lines.reply, side: 'ally', portrait: PORTRAITS.hq });
     } else {
       const l = lines[when];
-      if (l) this.events.emit('dialog', { speaker: name, text: l, side: 'enemy', now: when === 'defeat' });
+      if (l) this.events.emit('dialog', { speaker: name, text: l, side: 'enemy', now: when === 'defeat', portrait: face });
+      // 주인공 한마디(보스가 흔들릴 때·쓰러진 뒤)
+      this.heroSay(when);
     }
+  }
+
+  /** 주인공 대사(portraits.json heroLines): 지역 순서로 돌려 씀 */
+  private heroSaid = new Set<string>();
+  heroSay(when: 'half' | 'defeat' | 'lowHp'): void {
+    if (this.heroSaid.has(when)) return;
+    this.heroSaid.add(when);
+    const list = PORTRAITS.heroLines[when];
+    const i = Math.max(0, mapData.nodes.findIndex((n) => n.id === this.payload.stage));
+    const text = list[i % list.length];
+    if (text) this.events.emit('dialog', { speaker: (characterData.characters as Record<string, { name?: string }>)[this.player.id]?.name ?? '', text, side: 'hero', portrait: PORTRAITS.hero });
   }
 
   /** 스테이지 진행: 스폰 표·밀도, 엘리트·방해·보스 예고와 등장 */
@@ -1673,6 +1700,7 @@ export class BattleScene extends Phaser.Scene {
   private capture(x: number, y: number): void {
     this.run.captured = true;
     this.run.bossKill = true;
+    this.bursts.play('boss', x, y - 30);
     this.bossSay('defeat');
     this.boss = null;
     this.events.emit('boss:dead');

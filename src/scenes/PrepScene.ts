@@ -6,13 +6,14 @@ const DOCTRINES = doctrineData.list as DoctrineDef[];
 import stagesData from '../data/stages.json';
 import cardsData from '../data/cards.json';
 import combosData from '../data/combos.json';
+import archData from '../data/deckArchetypes.json';
 import characters from '../data/characters.json';
 import skillsData from '../data/skills.json';
 import mapData from '../data/map.json';
 import metaData from '../data/meta.json';
 import { autoEquip, buyStartUpgrade, nextCost, openSlots, type StartUpgradeDef } from '../core/meta';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from '../config/display';
-import { addCard, available, countBy, maxCopies, recommendedDeck, removeCard, validateDeck, type DeckCard, type DeckError, type DeckRules } from '../core/deckBuild';
+import { addCard, archetypeDeck, available, comboCoverage, countBy, maxCopies, removeCard, validateDeck, type DeckCard, type DeckError, type DeckRules } from '../core/deckBuild';
 import type { Loadout } from '../core/save';
 import { manifest } from '../assets/manifest';
 import { isCharacterId, isImplemented, type CharacterId } from '../entities/Player';
@@ -52,6 +53,8 @@ export class PrepScene extends Phaser.Scene {
   private skillList!: UiList;
   private doctrineList!: UiList;
   private doctrineHint!: Phaser.GameObjects.Text;
+  /** 추천 덱 종류(누를 때마다 다음) */
+  private archIdx = -1;
   private shopList!: UiList;
   private meritText!: Phaser.GameObjects.Text;
   private deckTitle!: Phaser.GameObjects.Text;
@@ -118,7 +121,7 @@ export class PrepScene extends Phaser.Scene {
 
     // 아래: 덱 버튼 + 출정
     const by = 470;
-    const btnRec = new UiButton(this, 296, by, t('prep.recDeck'), () => this.setDeck(recommendedDeck(CARDS, combosData.combos, RULES, this.unlockedCards), t('prep.recDeckDone')));
+    const btnRec = new UiButton(this, 296, by, t('prep.recDeck'), () => this.nextArchetype());
     const btnDef = new UiButton(this, 384, by, t('prep.baseDeck'), () => this.setDeck([...cardsData.starterDeck], t('prep.baseDeck')));
     const btnSave = new UiButton(this, 486, by, t('prep.presetSave'), () => this.savePreset());
     const btnLoad = new UiButton(this, 626, by, t('prep.presetLoad'), () => this.loadPreset());
@@ -142,6 +145,17 @@ export class PrepScene extends Phaser.Scene {
     this.loadout.deck = deck;
     if (msg) this.say(msg);
     this.refresh();
+  }
+
+  /** 추천 덱: 누를 때마다 다음 종류(data/deckArchetypes.json) — 이름·설명·만들 수 있는 조합 수 */
+  private nextArchetype(): void {
+    const list = archData.list;
+    this.archIdx = (this.archIdx + 1) % list.length;
+    const a = list[this.archIdx];
+    if (!a) return;
+    const deck = archetypeDeck(CARDS, combosData.combos, RULES, this.unlockedCards, a);
+    const n = comboCoverage(deck, CARDS, combosData.combos);
+    this.setDeck(deck, t('prep.recDeckArch', { i: this.archIdx + 1, total: list.length, name: a.name, desc: a.desc, n }));
   }
 
   private savePreset(): void {

@@ -245,7 +245,7 @@
     "starting": "Starting points ({ok} to buy)",
     "regionInfo": "Region intel",
     "regionBody": "Enemies: {enemies}\nBoss: {boss}\nDisruption: {disruption}\nCounter: {counter}",
-    "recDeck": "Suggested",
+    "recDeck": "Suggest ▶",
     "recDeckDone": "Suggested deck filled",
     "baseDeck": "Starter deck",
     "presetSave": "Save preset",
@@ -276,7 +276,8 @@
     "doctrineLocked": "Capture {name}",
     "doctrinePicked": "Doctrine: {name} — {desc}",
     "counter": "Counter: {counter}",
-    "skillCycle": "Enter for another skill"
+    "skillCycle": "Enter for another skill",
+    "recDeckArch": "Suggested {i}/{total} · {name}: {desc} ({n} combos)"
   },
   "map": {
     "title": "Korean Peninsula Campaign Map",
@@ -393,7 +394,9 @@
       "fxSheet": "Effect sheet",
       "propSheet": "Prop sheet",
       "map": "Campaign map",
-      "sprite": "sprite"
+      "sprite": "sprite",
+      "portrait": "portrait",
+      "burst": "burst sprite"
     },
     "noAlpha": "No alpha channel (background may show)",
     "notAudio": "Non-audio file in the audio folder",
@@ -447,7 +450,7 @@
     "canOpen": "{key}  Unlock",
     "why": {
       "owned": "Unlocked",
-      "unreachable": "Unlock a linked node first (bridges need both ring-2 nodes)",
+      "unreachable": "Unlock a linked node first (bridges need the same ring on both sides)",
       "points": "Not enough points (need {n})",
       "missing": "No such node",
       "level": "Unlocks at mastery Lv {lv} (now Lv {now})",
@@ -480,7 +483,10 @@
       "meleeRadius": "Melee reach",
       "knockback": "Knockback",
       "tp": "Starting TP",
-      "seals": "Starting seals"
+      "seals": "Starting seals",
+      "cardDamage": "Card op damage",
+      "chainBonus": "Chain bonus",
+      "lastDitch": "Last stand HP threshold"
     },
     "subCap": "{branch} branch · capstone (ring {ring}) · cost {cost}",
     "subBridge": "Bridge: {a} + {b} · cost {cost}",
@@ -491,7 +497,8 @@
       "cap": "Up to {max} capstones per character (now {now})"
     },
     "rulesChanged": "The growth web was reworked, so your nodes were refunded — pick them again",
-    "legend": "○ branch   □ bridge (needs both ring 2)   ◇ capstone (max {max})"
+    "legend": "○ branch  □ bridge (needs both sides)  ◇ capstone (max {max})",
+    "scrollHint": "Drag, wheel or arrows to scroll"
   },
   "touch": {
     "sprint": "Dash",
