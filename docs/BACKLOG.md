@@ -21,7 +21,9 @@
 | 카드 강화·10지역 완화(2026-11-28) | 사람이 해 보지 않고 정한 값 | 카드가 너무 세면 `src/data/cardTactics.json`의 stageDamage, 10지역이 아직 어렵거나 쉬우면 `scaling.json` stageEase. 보스 곡·엔딩 곡은 `tools/audio/compose_bgm.py` |
 | 영문판 용어 | 한국어는 스킬 게이지·인장 조각·적 강도로 바꿨고 영문판은 TP·OP·Step 그대로 | 영어로도 내보낼 때 정리 |
 | 미스털이(mrlee.co.kr) 배너 | 배너 그림은 사용자가 직접 제작. 6.25 서바이벌 ↔ 고스트택틱스 슬라이드 코드(PC·모바일)는 docs/BANNER.md | 사용자가 사이트에 직접 넣음: 코드의 `[...]` 세 곳(배너 그림 주소 2개·고스트택틱스 주소)을 채우기 |
-| 성장 지도 수치(v2) | 36칸·90포인트 중 최대 80(숙련 Lv40). 한 갈래 정점까지 16포인트 = Lv8이지만 관문이 Lv14 | 너무 느리면 skillWeb.json `mastery`(base·step)·`levelGates`, 너무 빠르면 costs |
+| 성장 지도 수치(v3, 2026-12-23) | 60칸·288포인트 중 최대 120(숙련 Lv60). 한 갈래 정점까지 39포인트, 8단계 관문 Lv35, 정점 3개까지 | 너무 느리면 skillWeb.json `mastery`(base·step)·`levelGates`, 너무 빠르면 costs |
+| 시작 강화·추천 덱(2026-12-23) | 사람이 해 보지 않고 정한 값(시작 강화 전부 약 14,000점) | 시작 강화가 너무 세거나 비싸면 meta.json `startUpgrades`의 mods 값·costs, 추천 덱 구성은 deckArchetypes.json `tags`·`combos` |
+| 새 카드 그림(2026-12-23) | 카드 P17~P39는 비슷한 카드 그림을 빌려 씀(cards.json `art`) | `public/assets/cards/P17.png` 등 104×104를 넣으면 그 그림이 우선 |
 | 10레벨 이후 | Lv10→11 248, 이후 12%씩. 보스 공격 빈도 레벨당 +4%(최대 +60%) | 보스전이 너무 쉬워지거나 버거우면 stages.json `rules.overLevel`, levels.json `overGrowth` |
 
 ## 2. 콘텐츠·번역

@@ -70,7 +70,8 @@ public/assets/
   props/    tree_leaf_L  tree_pine_L  tree_dead_L  tree_snow_L  burnt_truck_L
             grass  reed  bush  flag  drum_fire  wire  sandbag  rock  smoke_col (.png, 앞 6칸 루프 — 풀·억새는 5·6번째 칸이 밟힘 프레임)
   cards/    frame_common  frame_rare  frame_legend  frame_minus  card_back       (120×168)
-            P01 ~ P16  M01 ~ M08  M00(예비)                                      (104×104 일러스트)
+            P01 ~ P39  M01 ~ M08  M00(예비)                                      (104×104 일러스트)
+            (P17~P39는 파일이 없으면 비슷한 카드 그림을 빌림: cards.json art)
   fx/       bomb_fall  explosion_s  explosion_l  bomber  bomber_shadow  timebomb  burst_shell
             support_volley  hit_spark  naval_shell  tank_charge  supply_drop  mines  crit_ring
             muzzle  dust  scorch_decal  dirt_spray  dust_ring(200)  embers  flare_smoke
@@ -79,6 +80,10 @@ public/assets/
   ui/       tag_infantry  tag_artillery  tag_armor  tag_air  tag_navy  tag_intel  tag_engineer  tag_medical  tag_allied
             overlay_smoke  overlay_static  overlay_snow  overlay_night  overlay_crack  overlay_success  (120×168)
             icon_upgrade_*  star_xp  seal  bullet  shell  merit  tp  op  lock  flag_ally        (32×32)
+  portraits/ B01 ~ B20(보스 얼굴) · H01(주인공) · H02 ~ H04(주인공을 돕는 사람)   (128×128, 투명 배경)
+            대사 상자 왼쪽 초상화. 어느 지역 보스·NPC가 어떤 얼굴인지는 src/data/portraits.json, 없으면 글만
+  fx_burst/ burst_1 ~ burst_8   (128×128 한 장짜리 폭발 그림, 투명 배경)
+            큰 순간에만 기존 폭발 위에 잠깐 덧입힘(src/data/bursts.json), 없으면 기존 폭발만
   map/      korea_map.png
   audio/    (선택, 7장 참고)
 docs/mockup/
