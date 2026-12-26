@@ -351,6 +351,12 @@ export class HudScene extends Phaser.Scene {
     this.achQueue.length = 0;
     this.achBusyUntil = 0;
     this.guideQueue.length = 0;
+    this.guideUntil = 0;
+    this.hushUntil = 0;
+    this.tipWrap = 0;
+    this.bossJudge = null;
+    this.chestClicked = false;
+    this.levelCursorGfx = null;
     this.controls = new InputMap(this);
     ensurePixelFont(this);
 

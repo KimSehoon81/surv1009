@@ -462,6 +462,11 @@ export class BattleScene extends Phaser.Scene {
     // 씬은 다시 시작해도 같은 객체: 지난 판의 그리기 객체·목록을 비운다
     this.swingGfx = null;
     this.swings = [];
+    // 전투 시계가 0부터 다시 가므로, 시계 시각을 담은 값도 처음으로(안 하면 지난 판의 그 시각까지 질주가 막힘)
+    this.sprint = createSprint();
+    this.sprintFxAt = 0;
+    this.sprintGhostAt = 0;
+    this.wadeUntil = -Infinity;
     this.director = new StageDirector(this.stage);
     this.disruptions = new Disruptions(stagesData.rules.maxDisruptions, stagesData.rules.maxCardObscuring);
     this.boss = null;
@@ -2162,14 +2167,15 @@ export class BattleScene extends Phaser.Scene {
   private sprintTick(now: number): void {
     const cfg = combat.sprint as SprintConfig;
     const p = this.player;
-    const free = !this.run.defeated && !this.run.captured && !this.clock.hasScale('pause') && !this.progression.isOpen && !this.modalOpen;
-    const lock = this.quests.sprintLock;
-    if (this.controls.justDown('sprint') && free && lock) {
-      this.audio.play('skill_denied');
-      this.toast(t('battle.quest.noSprint', { name: lock }), '#b0a890');
-    } else if (this.controls.justDown('sprint') && free) {
+    const free = !this.run.defeated && !this.run.captured && !this.clock.hasScale('pause') && !this.clock.hasScale('intro') && !this.progression.isOpen && !this.modalOpen;
+    // 누름은 한 번 읽으면 지워짐(justDown): 조건을 나눌 때도 여기서 한 번만 읽음
+    if (this.controls.justDown('sprint') && free) {
+      const lock = this.quests.sprintLock;
       const r = trySprint(this.sprint, now, cfg);
-      if (r.ok) {
+      if (lock) {
+        this.audio.play('skill_denied');
+        this.toast(t('battle.quest.noSprint', { name: lock }), '#b0a890');
+      } else if (r.ok) {
         this.sprint = r.state;
         p.invulnUntilMs = Math.max(p.invulnUntilMs, now + cfg.invulnMs);
         this.audio.play('dash');

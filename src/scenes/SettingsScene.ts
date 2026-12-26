@@ -61,6 +61,8 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   private refresh(): void {
+    // 되돌리기 확인은 화면을 떠나거나 목록이 바뀌면 처음부터 다시(지난번에 한 번 누른 것이 남지 않게)
+    this.restoreArmed = false;
     this.tabs.setItems(
       settingsData.tabs.map((t, i) => ({
         label: `${i === this.tab ? '▶ ' : '  '}${t.name}`,

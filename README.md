@@ -13,7 +13,7 @@
 npm install
 npm run dev        # 개발 서버 (http://localhost:5173)
 npm run check      # 타입 검사 + 테스트 + 빌드(커밋 전 필수)
-npm run test:e2e   # 브라우저 검사(부팅 → 지도 → 전투 → 결과, 휴대폰 조작, 구사일생 폭발, 사연 완수 저장)
+npm run test:e2e   # 브라우저 검사(부팅 → 지도 → 전투 → 결과, 휴대폰 조작, C 질주가 다음 판에서도 되는지, 구사일생 폭발, 사연 완수 저장)
 npm run build      # dist/ 에 배포용 빌드 (build:release는 아틀라스까지, Python Pillow 필요)
 ```
 
