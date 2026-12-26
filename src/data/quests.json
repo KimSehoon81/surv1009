@@ -161,7 +161,7 @@
     "Q05": {
       "name": "얼어붙은 발자국",
       "giver": "girl",
-      "limitSec": 44,
+      "limitSec": 50,
       "snow": true,
       "calm": 0.3,
       "story": "피난길에 놓친 손을, 서른세 해가 지나서야 다시 잡은 남매도 있었다.",
@@ -170,11 +170,11 @@
       },
       "prints": {"from": "giver", "to": "boy", "n": 5, "amp": 130, "clear": 42},
       "steps": [
-        {"at": ["boy"], "hold": 2000, "radius": 46, "take": "brother", "cover": 14000, "text": "발자국만 밟고 가서 동생을 찾으세요"},
+        {"at": ["boy"], "hold": 2000, "radius": 46, "take": "brother", "cover": 18000, "text": "발자국만 밟고 가서 동생을 찾으세요"},
         {"at": ["giver"], "hold": 0, "radius": 48, "give": true, "text": "동생을 업고 발자국을 되짚어 누나에게"}
       ],
       "hazards": [
-        {"type": "mines", "at": "boy", "radius": 460},
+        {"type": "mines", "at": "boy", "radius": 460, "dmgPct": 0.26},
         {"type": "cold", "warm": ["giver"], "steps": [1], "drainPerSec": 5},
         {"type": "ambush", "at": "boy", "radius": 220, "count": 6, "everyMs": 12000}
       ],

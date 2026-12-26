@@ -478,7 +478,8 @@
   "web": {
     "title": "Growth web — {name}",
     "head": "Mastery Lv {level} · XP {xp}/{need} · points {free} (of {total}) · capstones {caps}/{capMax}",
-    "howToEarn": "Merit earned with this character becomes mastery XP; each level gives 2 points. Outer rings need higher mastery",
+    "headQuest": ", stories +{n}",
+    "howToEarn": "How to earn growth points\n· Merit with this character = mastery XP, +2 a level\n· Help someone who calls out (!) in battle: +1 at once\nOuter rings need a higher mastery level",
     "back": "{key}  Back",
     "sub": "{branch} branch · ring {ring} · cost {cost}",
     "canOpen": "{key}  Unlock",
@@ -531,7 +532,7 @@
       "cap": "Up to {max} capstones per character (now {now})"
     },
     "rulesChanged": "The growth web was reworked, so your nodes were refunded — pick them again",
-    "legend": "○ branch  □ bridge (needs both sides)  ◇ capstone (max {max})",
+    "legend": "○ branch  □ bridge (both sides)  ◇ capstone (max {max})",
     "scrollHint": "Drag, wheel or {left}{right}{up}{down} to scroll",
     "scrollHintTouch": "Drag to scroll · tap a node to select, tap again to unlock"
   },

@@ -253,7 +253,8 @@ export class BattleScene extends Phaser.Scene {
         tier: stageNumber(this.payload.stage),
         rng,
         player: () => ({ x: this.player.x, y: this.player.y, facing: this.player.facing, moving: this.player.isMoving }),
-        canOffer: () => free() && !this.boss?.alive && this.director.bossAt === null && !this.rush?.live,
+        // 보스 예고·증원·점령 지점이 끝난 뒤에(한 번에 한 가지 일만)
+        canOffer: () => free() && !this.boss?.alive && this.director.bossAt === null && !this.rush?.live && this.outposts.spots().length === 0,
         place: (x, y, r) => this.obstacles.resolve(x, y, r),
         river: (x, y) => {
           const s = this.terrain?.streams;

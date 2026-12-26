@@ -401,8 +401,7 @@ export class WebScene extends Phaser.Scene {
     const pt = points(this.graph, cw, DATA.mastery);
     const caps = capstones(this.graph, owned);
     this.head.setText(
-      t('web.head', { level: lv.level, xp: Math.round(lv.into), need: lv.need || '—', free: pt.free, total: pt.total, caps, capMax: this.graph.capstoneLimit }) +
-        (lv.level === 0 ? `\n${t('web.howToEarn')}` : ''),
+      t('web.head', { level: lv.level, xp: Math.round(lv.into), need: lv.need || '—', free: pt.free, total: `${pt.total}${cw?.bonus ? t('web.headQuest', { n: cw.bonus }) : ''}`, caps, capMax: this.graph.capstoneLimit }),
     );
     const bar = this.xpBar.clear();
     bar.fillStyle(0x2a2216, 1).fillRect(16, 54, 220, 4);
@@ -438,7 +437,8 @@ export class WebScene extends Phaser.Scene {
       });
     }
     const lines = summarize(webEffects(this.graph, owned)).map((s) => `${t(`web.stat.${s.stat}`)} ${formatMod(s.op, s.value, INVERSE.has(s.stat))}`);
-    this.total.setText(lines.length > 0 ? lines.join(' · ') : t('web.totalNone'));
+    // 아직 연 칸이 없으면 빈 자리에 포인트 얻는 법
+    this.total.setText(lines.length > 0 ? lines.join(' · ') : `${t('web.totalNone')}\n\n${t('web.howToEarn')}`);
     this.drawWeb(owned, pt.free);
   }
 

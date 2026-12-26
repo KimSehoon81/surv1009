@@ -336,3 +336,22 @@ describe('방해원(적이 거는 방해, D22)', () => {
     expect(m.clearOne()?.type).toBe('jam');
   });
 });
+
+describe('지역별 적 밀도', () => {
+  /** 초당 몰려오는 적의 체력 합. 무리로 나오는 적(돌격대·근위병…)은 한 번에 나오는 수만큼 */
+  const pressure = (s: StageDef, sec: number): number =>
+    (s.spawnScale ?? 1) *
+    phaseAt(s, sec).spawns.reduce((sum, x) => {
+      const e = ENEMIES[x.enemy] as unknown as { hp: number; group?: { count: [number, number] } };
+      return sum + x.perSec * (e.group ? (e.group.count[0] + e.group.count[1]) / 2 : 1) * e.hp;
+    }, 0);
+
+  it.each([30, 120, 240, 400, 600])('%d초: 어느 지역도 다른 지역의 두 배로 몰려오지 않음', (sec) => {
+    const all = Object.entries(STAGES).map(([id, s]) => [id, pressure(s, sec)] as const);
+    const mid = all.map(([, v]) => v).sort((a, b) => a - b)[Math.floor(all.length / 2)] ?? 0;
+    for (const [id, v] of all) {
+      expect(v, id).toBeLessThan(mid * 2);
+      expect(v, id).toBeGreaterThan(mid * 0.4);
+    }
+  });
+});

@@ -10,3 +10,5 @@ src/assets/atlases.json
 public/atlas/
 __pycache__/
 tools/audio/out/
+# npm run test:e2e 결과
+test-results/

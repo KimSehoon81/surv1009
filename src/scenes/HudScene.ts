@@ -992,25 +992,14 @@ export class HudScene extends Phaser.Scene {
       t('hud.result.opsLog'),
       t('hud.result.opsLine', { submits: rec.submits, rate: r.rate, streak: rec.longestFailStreak, seals: rec.sealsUsed, residue: rec.residueDamage }),
     ];
-    root.add(this.add.text(LOGICAL_WIDTH / 2, 140, lines.join('\n'), { ...textStyle(14, '#e8dcc0'), align: 'center', lineSpacing: 6 }).setOrigin(0.5, 0));
-    if (r.tip) root.add(this.add.text(LOGICAL_WIDTH / 2, 320, t('hud.result.tip', { tip: r.tip }), { ...textStyle(13, '#7fd8ff'), align: 'center', wordWrap: { width: 640 } }).setOrigin(0.5, 0));
+    const record = this.add.text(LOGICAL_WIDTH / 2, 140, lines.join('\n'), { ...textStyle(14, '#e8dcc0'), align: 'center', lineSpacing: 6 }).setOrigin(0.5, 0);
+    root.add(record);
+    // 기록이 길어지면(사연 완수 줄) 그 아래로 내림
+    const below = Math.max(320, record.y + record.height + 10);
+    if (r.tip) root.add(this.add.text(LOGICAL_WIDTH / 2, below, t('hud.result.tip', { tip: r.tip }), { ...textStyle(13, '#7fd8ff'), align: 'center', wordWrap: { width: 640 } }).setOrigin(0.5, 0));
     // 새로 해금됨(첫 점령)
-    if (r.unlocked.length > 0) {
-      const chars = r.unlocked.filter((u) => u.kind === 'char').length;
-      const names = r.unlocked
-        .filter((u) => u.kind !== 'char')
-        .map((u) =>
-          u.kind === 'skill'
-            ? t('hud.unlock.skill', { name: (skillsData.skills as Record<string, { name: string }>)[u.id]?.name ?? u.id })
-            : u.kind === 'card'
-              ? t('hud.unlock.card', { name: (cardsData.cards as Record<string, { name: string }>)[u.id]?.name ?? u.id })
-              : u.kind === 'slot'
-                ? t('hud.unlock.slot', { id: u.id })
-                : t('hud.unlock.ending'),
-        );
-      const text = `${t('hud.unlock.title')}  ${[chars > 0 ? t('hud.unlock.chars', { n: chars }) : '', ...names].filter(Boolean).join(' · ')}`;
-      root.add(this.add.text(LOGICAL_WIDTH / 2, 320, text, { ...textStyle(14, '#ffe14d'), align: 'center', wordWrap: { width: 700 } }).setOrigin(0.5, 0));
-    }
+    const unlocked = this.unlockLine();
+    if (unlocked) root.add(this.add.text(LOGICAL_WIDTH / 2, below, unlocked, { ...textStyle(14, '#ffe14d'), align: 'center', wordWrap: { width: 700 } }).setOrigin(0.5, 0));
     if (r.ending) {
       // 마지막 지역 점령: 엔딩으로(Enter·M 모두)
       const end = this.add.text(LOGICAL_WIDTH / 2, 400, t('hud.result.ending', { ok: buttonLabel('redeploy') }), textStyle(18, '#ffe14d')).setOrigin(0.5);
@@ -1060,23 +1049,10 @@ export class HudScene extends Phaser.Scene {
       t('hud.result.opsLog'),
       t('hud.result.opsLine', { submits: rec.submits, rate: r.rate, streak: rec.longestFailStreak, seals: rec.sealsUsed, residue: rec.residueDamage }),
     ];
-    root.add(this.add.text(right, 112, lines.join('\n'), { ...uiText(13, '#e8dcc0'), align: 'center', lineSpacing: 6, wordWrap: { width: 560 } }).setOrigin(0.5, 0));
-    if (r.unlocked.length > 0) {
-      const chars = r.unlocked.filter((u) => u.kind === 'char').length;
-      const names = r.unlocked
-        .filter((u) => u.kind !== 'char')
-        .map((u) =>
-          u.kind === 'skill'
-            ? t('hud.unlock.skill', { name: (skillsData.skills as Record<string, { name: string }>)[u.id]?.name ?? u.id })
-            : u.kind === 'card'
-              ? t('hud.unlock.card', { name: (cardsData.cards as Record<string, { name: string }>)[u.id]?.name ?? u.id })
-              : u.kind === 'slot'
-                ? t('hud.unlock.slot', { id: u.id })
-                : t('hud.unlock.ending'),
-        );
-      const text = `${t('hud.unlock.title')}  ${[chars > 0 ? t('hud.unlock.chars', { n: chars }) : '', ...names].filter(Boolean).join(' · ')}`;
-      root.add(this.add.text(right, 262, text, { ...uiText(13, '#ffe14d'), align: 'center', wordWrap: { width: 560 } }).setOrigin(0.5, 0));
-    }
+    const record = this.add.text(right, 104, lines.join('\n'), { ...uiText(13, '#e8dcc0'), align: 'center', lineSpacing: 5, wordWrap: { width: 560 } }).setOrigin(0.5, 0);
+    root.add(record);
+    const unlocked = this.unlockLine();
+    if (unlocked) root.add(this.add.text(right, Math.max(262, record.y + record.height + 5), unlocked, { ...uiText(13, '#ffe14d'), align: 'center', wordWrap: { width: 560 } }).setOrigin(0.5, 0));
     // 다음 목표(크게) + 버튼
     if (nextNode) {
       const box = this.add.graphics();
@@ -1224,6 +1200,22 @@ export class HudScene extends Phaser.Scene {
 
   /** 결과: 이 캐릭터 숙련(성장 지도) 경험치와 진급 */
   /** 이번 판에 완수한 사연(없으면 빈 줄 없이) */
+  /** 첫 점령으로 새로 열린 것 한 줄(없으면 빈 글) */
+  private unlockLine(): string {
+    const got = this.battle.result?.unlocked ?? [];
+    if (got.length === 0) return '';
+    const name = (table: unknown, id: string) => (table as Record<string, { name: string }>)[id]?.name ?? id;
+    const chars = got.filter((u) => u.kind === 'char').length;
+    const names = got
+      .filter((u) => u.kind !== 'char')
+      .map((u) => {
+        if (u.kind === 'skill') return t('hud.unlock.skill', { name: name(skillsData.skills, u.id) });
+        if (u.kind === 'card') return t('hud.unlock.card', { name: name(cardsData.cards, u.id) });
+        return u.kind === 'slot' ? t('hud.unlock.slot', { id: u.id }) : t('hud.unlock.ending');
+      });
+    return `${t('hud.unlock.title')}  ${[chars > 0 ? t('hud.unlock.chars', { n: chars }) : '', ...names].filter(Boolean).join(' · ')}`;
+  }
+
   private questLines(): string[] {
     const ids = this.battle.result?.quests ?? [];
     return ids.length > 0 ? [t('hud.result.quests', { names: ids.map((id) => QUESTS.quests[id]?.name ?? '').join(' · '), n: ids.length * QUESTS.points })] : [];

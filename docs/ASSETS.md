@@ -84,6 +84,9 @@ public/assets/
             대사 상자 왼쪽 초상화. 어느 지역 보스·NPC가 어떤 얼굴인지는 src/data/portraits.json, 없으면 글만
             사용자 시트(얼굴 24 + 폭발 8)는 `python3 -I tools/art/sheet_cut.py <시트> public/assets`로 두 폴더에 한 번에 자름
             (머리·어깨로 바짝, 얼굴마다 32색 / 폭발은 기존 폭발 시트에서 뽑은 64색, 알파를 딱 끊어 기존 도트와 결을 맞춤)
+            QK1~4(김 상사) · QM1~5(피난민 어머니) · QS1~4(학도병) · QN1~4(간호병) · QG1~5(소녀) · QO1~4(할아버지) · QB1~3(아이): 사연 퀘스트의 얼굴
+  sprites/  q_*.png 49장(2026-12-26) — 사연 퀘스트의 사람·소품·아이콘(사람 키 약 60px, 발이 그림 맨 아래)
+            사용자 시트 2장은 `python3 -I tools/art/quest_cut.py <고지 시트> <설원 시트> public/assets`로 초상화와 함께 자름
   fx_burst/ burst_1 ~ burst_8   (64×64 한 장짜리 폭발 그림, 투명 배경, 기존 폭발 시트의 색)
             큰 순간에만 기존 폭발 위에 잠깐 덧입힘(src/data/bursts.json), 없으면 기존 폭발만
   map/      korea_map.png

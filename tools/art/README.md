@@ -31,6 +31,7 @@ OpenAI 이미지 API로 게임 그래픽 112장을 만들고, 게임 규격(`doc
 | `postprocess.py` | 원본 → 게임 규격 변환. 로컬 실행: `python3 tools/art/postprocess.py --raw <원본 폴더> --out <출력 폴더>` (Pillow, numpy 필요) |
 | `selftest.py` | 변환 규격 자체 검증 `python3 tools/art/selftest.py` |
 | `prompts_plain_oneline.txt` | 한 줄에 하나씩. ChatGPT 등에 수동으로 붙여넣을 때 |
+| `quest_cut.py` | 사연 퀘스트 도트 시트 2장(고지·피난 / 설원·구호, 2026-12-26) → 초상화 52×52 29장·사람과 소품 `sprites/q_*.png` 49장. `python3 -I tools/art/quest_cut.py <고지 시트> <설원 시트> public/assets` (Pillow) |
 | `sheet_cut.py` | 사용자 도트 시트(보스·주인공 얼굴 24 + 폭발 8, 2026-12-23) → 대사 초상화 52×52·폭발 그림 64×64. `python3 -I tools/art/sheet_cut.py <시트> public/assets` (Pillow) |
 
 ## 다른 곳에서 만든 그림을 쓸 때

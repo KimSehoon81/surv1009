@@ -3267,8 +3267,12 @@
               "perSec": 0.4
             },
             {
+              "enemy": "E06",
+              "perSec": 0.2
+            },
+            {
               "enemy": "E41",
-              "perSec": 0.3
+              "perSec": 0.03
             }
           ]
         },
@@ -3281,8 +3285,12 @@
               "perSec": 0.4
             },
             {
+              "enemy": "E06",
+              "perSec": 0.22
+            },
+            {
               "enemy": "E41",
-              "perSec": 0.35
+              "perSec": 0.035
             },
             {
               "enemy": "E16",
@@ -3299,8 +3307,12 @@
               "perSec": 0.4
             },
             {
+              "enemy": "E06",
+              "perSec": 0.25
+            },
+            {
               "enemy": "E41",
-              "perSec": 0.4
+              "perSec": 0.045
             },
             {
               "enemy": "E16",
@@ -3321,8 +3333,12 @@
               "perSec": 0.45
             },
             {
+              "enemy": "E06",
+              "perSec": 0.28
+            },
+            {
               "enemy": "E41",
-              "perSec": 0.45
+              "perSec": 0.05
             },
             {
               "enemy": "E16",
@@ -3343,8 +3359,12 @@
               "perSec": 0.5
             },
             {
+              "enemy": "E06",
+              "perSec": 0.32
+            },
+            {
               "enemy": "E41",
-              "perSec": 0.5
+              "perSec": 0.055
             },
             {
               "enemy": "E16",
@@ -3369,8 +3389,12 @@
               "perSec": 0.55
             },
             {
+              "enemy": "E06",
+              "perSec": 0.35
+            },
+            {
               "enemy": "E41",
-              "perSec": 0.55
+              "perSec": 0.06
             },
             {
               "enemy": "E16",
@@ -3468,7 +3492,7 @@
       ],
       "bgm": "bgm_stage15",
       "bossBgm": "bgm_boss15",
-      "spawnScale": 1.15,
+      "spawnScale": 1.05,
       "bossLines": {
         "intro": [
           "함흥 평야에서 너희의 북진을 끝내 주마!",

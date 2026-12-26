@@ -25,6 +25,7 @@ Phaser 3 + TypeScript + Vite, 테스트 Vitest. 논리 해상도 960×540, 정�
 - 눈부심(기술·성공 순간의 빛)은 전투 장면에서 `events.emit('glare', { kind })`(src/data/feel.json `glare`, 그리는 곳 `ui/glare.ts`). 화면 안내에 버튼 이름을 쓸 때는 `buttonLabel`·`hintVars`(장치별로 바뀜), 문구에 키 이름을 직접 쓰지 않음
 - 터치(모바일): 화면 위 DOM 조작판(`systems/touch.ts`, 버튼 목록 `data/touch.json`)이 액션 이름으로 눌림을 넣음. 세로 화면은 `systems/view.ts`가 90° 돌림. 새 조작을 넣으면 터치 버튼도 같이
 - 유닛 시트(캐릭터·적·NPC)는 전투마다 필요한 것만 올림(`systems/unitAssets.ts`, 스테이지·적 데이터에서 id를 찾아냄). 전부 미리 올리지 않음(휴대폰 메모리). 메뉴 화면은 캐릭터 `move_slow` 한 장씩만 씀
+- 사연 퀘스트(도움 요청): `src/data/quests.json`에 단계·지점·위험 부품을 조합(코드 분기 금지). 규칙 `core/quest.ts`, 진행 `systems/quests.ts`, 위험 `systems/questHazards.ts`, 바로 보기 `?battle=1&stage=S8&quest=Q05`, 목록 `docs/QUESTS.md`
 - 조작 원칙(PRD §3): 생각은 멈춘 화면에서, 전투 중에는 키 하나로. 입력은 controls.json 액션 이름으로만, 고급 스킬 키는 Q·E·R·F
 
 ## 명령
