@@ -346,6 +346,11 @@ export class AudioSystem implements AudioSink {
     currentBgm = { name, src, gain, owner: this };
   }
 
+  /** 전투 중에 갑자기 틀 합성 곡을 미리 만들어 둠(처음 틀 때 화면이 멈칫하지 않게) */
+  warmBgm(name: string): void {
+    if (this.ctx && !this.fileBuffers(name)) this.songBuffer(this.ctx, name);
+  }
+
   private songBuffer(ctx: AudioContext, name: string): AudioBuffer | undefined {
     const song = SONGS[name];
     if (!song) return undefined;

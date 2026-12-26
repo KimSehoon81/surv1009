@@ -118,7 +118,7 @@
     "sprint": 6
   },
   "sprites": {
-    "$comment": "단일 그림(public/assets/sprites/<이름>.png) → [가로, 세로] px. 첫 화면 배경(사용자 제공 그림), 코드가 그리던 것을 대신하는 그림(tools/art P5). 파일이 없으면 코드 그림을 그대로 씀",
+    "$comment": "단일 그림(public/assets/sprites/<이름>.png) → [가로, 세로] px. 첫 화면 배경(사용자 제공 그림), 코드가 그리던 것을 대신하는 그림(tools/art P5). 파일이 없으면 코드 그림을 그대로 씀. q_* = 사연 퀘스트 인물·소품(tools/art/quest_cut.py가 사용자 시트 2장에서 자름, 사람 키 ≈ 60px)",
     "title_bg": [
       960,
       540
@@ -250,6 +250,172 @@
     "decal_bricks": [
       48,
       32
+    ],
+    "q_kim_stand": [
+      28,
+      62
+    ],
+    "q_kim_salute": [
+      34,
+      62
+    ],
+    "q_kim_scope": [
+      38,
+      50
+    ],
+    "q_mom_cry": [
+      37,
+      48
+    ],
+    "q_mom_pray": [
+      38,
+      50
+    ],
+    "q_mom_baby": [
+      29,
+      61
+    ],
+    "q_stu_phone": [
+      58,
+      61
+    ],
+    "q_stu_guard": [
+      59,
+      53
+    ],
+    "q_basket": [
+      43,
+      44
+    ],
+    "q_baby": [
+      25,
+      33
+    ],
+    "q_sandbag": [
+      61,
+      30
+    ],
+    "q_bunker": [
+      63,
+      43
+    ],
+    "q_dugout": [
+      64,
+      46
+    ],
+    "q_flag": [
+      58,
+      64
+    ],
+    "q_phone": [
+      38,
+      29
+    ],
+    "q_wire_cut": [
+      61,
+      18
+    ],
+    "q_wire_ok": [
+      61,
+      18
+    ],
+    "q_crate": [
+      28,
+      27
+    ],
+    "q_memorial": [
+      52,
+      56
+    ],
+    "q_letter": [
+      42,
+      21
+    ],
+    "q_mark": [
+      8,
+      22
+    ],
+    "q_mark_ret": [
+      14,
+      22
+    ],
+    "q_sp": [
+      21,
+      26
+    ],
+    "q_nurse": [29, 54],
+    "q_stretcher": [96, 53],
+    "q_girl_cry": [28, 43],
+    "q_girl_hug": [37, 44],
+    "q_siblings": [43, 53],
+    "q_boy_cold": [28, 39],
+    "q_old_stand": [41, 53],
+    "q_old_walk": [41, 54],
+    "q_minesign": [
+      78,
+      38
+    ],
+    "q_mine": [
+      26,
+      14
+    ],
+    "q_jige": [48, 49],
+    "q_medkit": [
+      47,
+      32
+    ],
+    "q_fire": [
+      54,
+      49
+    ],
+    "q_blanket": [
+      68,
+      34
+    ],
+    "q_ice": [
+      64,
+      40
+    ],
+    "q_bridge": [
+      96,
+      38
+    ],
+    "q_cave": [
+      97,
+      47
+    ],
+    "q_ruinwall": [
+      143,
+      44
+    ],
+    "q_bundle": [32, 25],
+    "q_photo": [
+      34,
+      30
+    ],
+    "q_watch": [
+      22,
+      29
+    ],
+    "q_shoes": [
+      32,
+      24
+    ],
+    "q_canteen": [
+      18,
+      29
+    ],
+    "q_tag": [
+      23,
+      27
+    ],
+    "q_snow": [
+      17,
+      20
+    ],
+    "q_steps": [
+      16,
+      19
     ]
   }
 }

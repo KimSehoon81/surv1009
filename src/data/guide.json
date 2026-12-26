@@ -1,5 +1,5 @@
 {
-  "$comment": "첫 플레이 가이드(PRD §5.2 v0.2). tips=상황 ID → 한 줄 문구(나중 i18n 대상), 처음 그 상황이 생길 때 한 번만. moveAtSec=이동 팁 시각, firstCardAtSec=첫 카드 팁 시각. practicePair=첫 판 첫 손패에 넣는 공군+정보 짝(정밀 폭격), 이 카드가 들어간 첫 제출은 확정 성공(연습). showMs=팁 표시 시간. 이미 그 행동을 했으면(카드 제출·Q 사용) 팁을 건너뜀, 레벨업 창이 열린 동안은 팁을 미룸. 저장 키: guide(enabled·seen), profile.firstRunDone stageIntroMs(단순성 점검)=전투 시작 때 지역·목표 배너 표시 시간(매 판, 안내 설정과 무관). 문구의 {move}·{submit}·{seal}·{skill}은 HUD가 지금 장치(키보드·패드)의 버튼 이름으로 바꿈(D43). sprintAtSec·sprint(2026-11-14)=질주 안내 시각·문구({sprint}는 지금 장치의 질주 버튼).",
+  "$comment": "첫 플레이 가이드(PRD §5.2 v0.2). tips=상황 ID → 한 줄 문구(나중 i18n 대상), 처음 그 상황이 생길 때 한 번만. moveAtSec=이동 팁 시각, firstCardAtSec=첫 카드 팁 시각. practicePair=첫 판 첫 손패에 넣는 공군+정보 짝(정밀 폭격), 이 카드가 들어간 첫 제출은 확정 성공(연습). showMs=팁 표시 시간. 이미 그 행동을 했으면(카드 제출·Q 사용) 팁을 건너뜀, 레벨업 창이 열린 동안은 팁을 미룸. 저장 키: guide(enabled·seen), profile.firstRunDone stageIntroMs(단순성 점검)=전투 시작 때 지역·목표 배너 표시 시간(매 판, 안내 설정과 무관). 문구의 {move}·{submit}·{seal}·{skill}은 HUD가 지금 장치(키보드·패드)의 버튼 이름으로 바꿈(D43). sprintAtSec·sprint(2026-11-14)=질주 안내 시각·문구({sprint}는 지금 장치의 질주 버튼). questOffer·questBarrage·questSniper·questCold·questMines·questIce(2026-12-26)=사연 퀘스트의 위험을 처음 만날 때(systems/questHazards가 부름).",
   "moveAtSec": 5,
   "firstCardAtSec": 12,
   "showMs": 4500,
@@ -17,7 +17,13 @@
     "firstMinus": "붉은 마이너스 카드: 혼자 내면 버려짐(인장 조각 3개), 조합에 끼우면 무리수",
     "firstDisruption": "방해는 원인인 적을 처치하면 바로 걷힘(통신 복구 카드로도 해제, 시간이 지나도 걷힘)",
     "sprint": "{sprint}로 1초 질주 — 처음 잠깐 무적, 포위를 뚫을 때",
-    "chainHint": "작전 성공! 다음 작전도 같은 병과(카드 왼쪽 위 표시)로 성공하면 연계 — 카드 피해가 단계마다 +25%"
+    "chainHint": "작전 성공! 다음 작전도 같은 병과(카드 왼쪽 위 표시)로 성공하면 연계 — 카드 피해가 단계마다 +25%",
+    "questOffer": "도움을 청하는 사람 곁으로 가면 사연을 듣고 돕기 시작 — 완수하면 성장 포인트 +1",
+    "questBarrage": "붉은 원 = 포탄이 떨어질 자리. 멈추지 말고 원 밖으로 움직이세요",
+    "questSniper": "붉은 조준선이 굵어지면 곧 총알! 선 옆으로 비켜서거나 건물 뒤에 숨으세요",
+    "questCold": "체온이 바닥나면 느려지고 체력이 깎임 — 모닥불의 주황빛 안에서 몸을 녹이세요",
+    "questMines": "발자국 위는 안전. 지뢰는 밟으면 옆 지뢰까지 터짐(수류탄·포격으로 미리 터뜨릴 수 있음)",
+    "questIce": "얼음 위에서는 발이 느려짐 — 필요한 것만 줍고 바로 나오세요"
   },
   "stageIntroMs": 4000,
   "sprintAtSec": 40

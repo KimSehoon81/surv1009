@@ -14,7 +14,7 @@ import stagesData from '../data/stages.json';
 import disruptionsData from '../data/disruptions.json';
 import metaData from '../data/meta.json';
 import webJson from '../data/skillWeb.json';
-import { addMasteryXp, buildWeb, masteryLevel, ownedNodes, webEffects, type WebData } from '../core/web';
+import { addMasteryXp, addWebBonus, buildWeb, masteryLevel, ownedNodes, webEffects, type WebData } from '../core/web';
 import { StageDirector, bossAttackRate, rushBursts, type OverLevelRule, type RushRule, type StageDef, type StageEvent } from '../core/stage';
 import { Disruptions } from '../core/disruptions';
 import { actualRate, defeatTip, meritPoints, type RunRecord } from '../core/results';
@@ -58,7 +58,7 @@ import { KillGhosts } from '../systems/killGhosts';
 import { killCenter, newMultiKill, registerKill } from '../core/multiKill';
 import terrainData from '../data/terrain.json';
 import { freshSeed, hashString } from '../core/rng';
-import { inStream, type TerrainCfg } from '../core/terrain';
+import { inStream, nearestStream, type TerrainCfg } from '../core/terrain';
 import { ChestSystem, MagnetDrops } from '../systems/chests';
 import chestData from '../data/chest.json';
 import { chestCount, dropsChest, type ChestConfig } from '../core/chest';
@@ -90,6 +90,7 @@ import enemyData from '../data/enemies.json';
 import { manifest, type SheetSpec } from '../assets/manifest';
 import { battleUnitIds, finishUnits, prepareUnits } from '../systems/unitAssets';
 import { OutpostSystem } from '../systems/outposts';
+import { QuestSystem } from '../systems/quests';
 import cardTactics from '../data/cardTactics.json';
 import { cardDamageMul, emptyChain, stepChain, type CardTacticsCfg, type ChainState } from '../core/cardTactics';
 import { resolveLethal } from '../core/lastStand';
@@ -138,6 +139,7 @@ type CharDef = { cardBonus?: Record<string, number>; cardPower?: Record<string, 
 const SHOP_ITEMS = shopData.items as ShopItem[];
 const DOCTRINES = doctrineData.list as DoctrineDef[];
 const PORTRAITS = portraitsData;
+const QUEST_BGM = 'bgm_quest';
 const TP_BY_TIER: Record<string, number> = { normal: TP.perKill, elite: TP.perEliteKill, boss: TP.perBossKill };
 const SKILL_ACTIONS = skillsData.slots.map((s) => s.action as InputAction);
 const STAGES = stagesData.stages as unknown as Record<string, StageDef>;
@@ -157,6 +159,14 @@ export interface Mastery {
   from: number;
   to: number;
   points: number;
+}
+
+/** 화면 밖 관심 지점(HUD 가장자리 화살표). label이 있으면 그 글자(사연 목표 이름·거리) */
+export interface OffscreenPoint {
+  x: number;
+  y: number;
+  kind: 'supply' | 'airdrop' | 'chest' | 'npc' | 'boss' | 'rush' | 'outpost' | 'quest' | 'fire';
+  label?: string;
 }
 
 export class BattleScene extends Phaser.Scene {
@@ -217,7 +227,7 @@ export class BattleScene extends Phaser.Scene {
   /** 살아 있는 보스(HUD 체력바·작전 카드) */
   boss: Enemy | null = null;
   /** 결과 화면에 넘긴 기록(점령·전사 뒤) */
-  result: { record: RunRecord; merit: number; tip: string; rate: number; unlocked: Unlock[]; step: number; threat: number; ending: boolean; mastery: Mastery } | null = null;
+  result: { record: RunRecord; merit: number; tip: string; rate: number; unlocked: Unlock[]; step: number; threat: number; ending: boolean; mastery: Mastery; quests: string[] } | null = null;
   /** 고급 스킬 슬롯(Q·E·R·F)과 TP. HUD가 읽음 */
   skills!: SkillSlots;
   /** 적 공격 예고·포탄 */
@@ -226,10 +236,77 @@ export class BattleScene extends Phaser.Scene {
   effects!: EffectRunner;
   support!: SupportSystem;
   outposts!: OutpostSystem;
+  /** 사연 퀘스트(도움을 청하는 사람 → 완수하면 성장 포인트) */
+  quests!: QuestSystem;
   /** 카드 연계(같은 병과로 이어 성공, core/cardTactics) */
   chain: ChainState = emptyChain();
   private bossHalfSaid = false;
   private shockAt = -1;
+  /** 사연 퀘스트: 규칙·연출은 systems/quests, 여기서는 전투와 잇기만(피해·폭발·적 소환·대사·저장) */
+  private makeQuests(rng: Rng, footSoldier: (id: string) => boolean): QuestSystem {
+    const free = () => !this.result && !this.run.defeated && !this.run.captured;
+    return new QuestSystem(
+      this,
+      {
+        stage: this.payload.stage,
+        rng,
+        player: () => ({ x: this.player.x, y: this.player.y, facing: this.player.facing, moving: this.player.isMoving }),
+        canOffer: () => free() && !this.boss?.alive && this.director.bossAt === null && !this.rush?.live,
+        place: (x, y) => this.obstacles.resolve(x, y, 24),
+        river: (x, y) => {
+          const s = this.terrain?.streams;
+          return s ? { ...nearestStream(s, this.terrainSeed, x, y), vertical: s.dir === 'v' } : null;
+        },
+        told: () => loadProfile().quests ?? {},
+        hurt: (pct, x, y, cause) => this.hitPlayer(this.player.maxHp * pct, x, y, cause),
+        chill: (pct) => this.effects.hurtPlayer(pct, 0),
+        explode: (x, y, radius, mult) => this.explode(x, y, radius, mult, 'explosion_l', 0.66, 'impact_s', 'quest'),
+        incoming: (x, y, r, fromX, fromY, untilMs) => this.enemyAttacks.incoming(x, y, r, fromX, fromY, this.clock.timeMs, untilMs),
+        covered: (x0, y0, x1, y1) => this.obstacles.any && this.obstacles.blocks(x0, y0, x1, y1),
+        wave: (count) => {
+          // 지금 이 지역에 나오는 보병 가운데 가장 흔한 적으로
+          const foot = [...this.enemies.spawns].filter((sp) => footSoldier(sp.enemy)).sort((a, b) => b.perSec - a.perSec)[0];
+          const id = foot?.enemy ?? this.stage.phases.flatMap((ph) => ph.spawns).find((sp) => footSoldier(sp.enemy))?.enemy;
+          if (id && isEnemyId(id)) this.enemies.burst(id, count, 300);
+        },
+        runEffects: (list) => {
+          for (const fx of list) runEffect(fx.effect, this.effects, fx.params as unknown as Params, 1);
+        },
+        feel: (preset, x, y) => this.feel.hit(preset, x, y, { groundY: y + 16 }),
+        glare: (kind, x, y) => this.events.emit('glare', { kind, x, y }),
+        stamp: (title, sub) => this.events.emit('stamp', title, sub),
+        say: (speaker, text, face) => {
+          const hero = face === 'hero';
+          this.events.emit('dialog', { speaker: hero ? this.heroName : speaker, text, side: hero ? 'hero' : 'npc', portrait: hero ? PORTRAITS.hero : face });
+        },
+        slowmo: (scale, ms) => this.clock.setScale('quest', scale, ms),
+        schedule: (ms, fn) => this.effects.schedule(ms, fn),
+        audio: (cue, x, y) => this.audio.play(cue, x, y),
+        toast: (msg, color) => this.toast(msg, color),
+        tip: (id) => this.tip(id),
+        onPhase: (phase, id) => {
+          this.battleBgm();
+          this.events.emit('quest', phase, id);
+        },
+        // 완수한 그 자리에서 저장: 뒤에 쓰러지거나 창을 닫아도 성장 포인트는 남음
+        reward: (id, points) => {
+          const char = this.payload.char;
+          updateProfile((d) => {
+            d.web = { ...(d.web ?? {}), [char]: addWebBonus(d.web?.[char], points) };
+            d.quests = { ...(d.quests ?? {}), [id]: (d.quests?.[id] ?? 0) + 1 };
+          });
+        },
+      },
+      params.quest,
+    );
+  }
+
+  /** 지금 틀 곡: 보스전 → 사연 퀘스트 → 지역 곡 */
+  private battleBgm(): void {
+    if (this.result) return;
+    this.audio.playBgm(this.boss?.alive ? (this.stage.bossBgm ?? null) : this.quests.active ? QUEST_BGM : (this.stage.bgm ?? null));
+  }
+
   /** 구사일생을 쓴 횟수(판마다, combat.json lastStand) */
   lastStandUsed = 0;
   private heartAt = 0;
@@ -441,6 +518,7 @@ export class BattleScene extends Phaser.Scene {
     this.audio.mono = this.pref.mono;
     this.feel.setAudio(this.audio);
     this.audio.playBgm(this.stage.bgm ?? null);
+    this.audio.warmBgm(QUEST_BGM);
     // 큰 착탄 직전 0.2초 무음(타임라인 훅, PRD §6.2)
     this.events.on('timeline:hook', (hook: string) => {
       if (hook === 'pre_impact_silence') this.audio.silence(200);
@@ -614,7 +692,7 @@ export class BattleScene extends Phaser.Scene {
     this.outposts = new OutpostSystem(this, {
       rng: rng.fork('outpost'),
       player: () => ({ x: this.player.x, y: this.player.y }),
-      canSpawn: () => !this.result && !this.run.defeated && !this.run.captured && !(outpostData.bossPause && this.boss?.alive),
+      canSpawn: () => !this.result && !this.run.defeated && !this.run.captured && !this.quests?.busy && !(outpostData.bossPause && this.boss?.alive),
       place: (x, y) => this.obstacles.resolve(x, y, 24),
       runEffects: (list) => {
         for (const fx of list) runEffect(fx.effect, this.effects, fx.params as unknown as Params, 1);
@@ -626,6 +704,8 @@ export class BattleScene extends Phaser.Scene {
       stamp: (title, sub) => this.events.emit('stamp', title, sub),
       audio: (cue, x, y) => this.audio.play(cue, x, y),
     });
+    this.quests?.destroy();
+    this.quests = this.makeQuests(rng.fork('quests'), footSoldier);
     this.lastStandUsed = 0;
     this.heartAt = 0;
     this.chain = emptyChain();
@@ -908,6 +988,7 @@ export class BattleScene extends Phaser.Scene {
     const cam = this.cameras.main;
     // 장애물: 화면 주변 청크 준비 → 플레이어 밀어내기(벽 따라 미끄러짐은 이동 입력이 이어지며 자연히)
     this.obstacles.update(cam, now);
+    this.props.clearings = this.quests.clearings;
     this.props.update(cam, now, p);
     const pr = this.obstacles.resolve(p.x, p.y, combat.playerRadius);
     if (pr.x !== p.x || pr.y !== p.y) p.sprite.setPosition(pr.x, pr.y);
@@ -927,6 +1008,7 @@ export class BattleScene extends Phaser.Scene {
       this.contactDamage(now);
       this.support.update(now, dt);
       this.outposts.update(now, dt);
+      this.quests.update(now, dt);
       this.lowHpBeat(now);
       // 경험치 배율(전공 훈장 등)은 주울 때 곱한다
       const gained = this.pickups.update(dt, p.x, p.y, p.stats.magnet, now) * p.stats.xpMul;
@@ -942,7 +1024,7 @@ export class BattleScene extends Phaser.Scene {
       this.ambient.update(now, dt, p, this.cameras.main);
       // 개울 건너기: 물 위면 잠깐 느려짐(지형 감속 태그라 산악병 등 면역이면 무시), 언 개울은 그대로
       const tr = this.terrain;
-      if (tr?.streams && !tr.streams.frozen && tr.wade && now > this.wadeUntil - 120 && inStream(tr.streams, this.terrainSeed, p.x, p.y)) {
+      if (tr?.streams && !tr.streams.frozen && tr.wade && now > this.wadeUntil - 120 && inStream(tr.streams, this.terrainSeed, p.x, p.y) && !this.quests.onBridge(p.x, p.y)) {
         this.wadeUntil = now + 300;
         p.addBuff('wade', [{ stat: 'moveSpeed', op: 'mul', value: -tr.wade, tag: 'terrain' }], 300, now);
       }
@@ -981,7 +1063,8 @@ export class BattleScene extends Phaser.Scene {
       this.syncFlip();
       // 포위망(D35): 스폰 밀도 + 사방 고르게, 플레이어 이동 배율
       this.enemies.encircle = Math.max(1, ...this.disruptions.active.map((a) => DTYPES[a.type]?.spawnMul ?? 1));
-      p.envSpeedMul = Math.min(1, ...this.disruptions.active.map((a) => DTYPES[a.type]?.playerSpeedMul ?? 1));
+      // 사연 퀘스트에서 든 짐·언 몸·빙판도 여기서 함께
+      p.envSpeedMul = Math.min(1, ...this.disruptions.active.map((a) => DTYPES[a.type]?.playerSpeedMul ?? 1)) * this.quests.speedMul;
       this.updateSupply();
       this.periodicSupport(now);
       this.drawDome(now);
@@ -1240,6 +1323,7 @@ export class BattleScene extends Phaser.Scene {
   private explode(x: number, y: number, radius: number, mult: number, fxName: string | undefined, fxScale: number, impact: string | undefined, tag?: string): void {
     const cy = y - combat.bodyOffsetY * 0.4;
     this.ambient.blast(x, y, radius);
+    this.quests?.blast(x, y, radius, this.clock.timeMs);
     if (fxName) this.fx.play(fxName, x, cy, fxScale);
     // 큰 폭발에만 도트 폭발 그림을 잠깐 덧입힘(data/bursts.json, 확률·동시 상한)
     // 조합 충격파(tag card)는 주인공 자리라 덧입히지 않음(ring만) — 조합이 터질 때마다 내 캐릭터가 그림 밑에 묻히지 않게
@@ -1426,7 +1510,11 @@ export class BattleScene extends Phaser.Scene {
     const list = PORTRAITS.heroLines[when];
     const i = Math.max(0, mapData.nodes.findIndex((n) => n.id === this.payload.stage));
     const text = list[i % list.length];
-    if (text) this.events.emit('dialog', { speaker: (characterData.characters as Record<string, { name?: string }>)[this.player.id]?.name ?? '', text, side: 'hero', portrait: PORTRAITS.hero });
+    if (text) this.events.emit('dialog', { speaker: this.heroName, text, side: 'hero', portrait: PORTRAITS.hero });
+  }
+
+  private get heroName(): string {
+    return (characterData.characters as Record<string, { name?: string }>)[this.player.id]?.name ?? '';
   }
 
   /** 스테이지 진행: 스폰 표·밀도, 엘리트·방해·보스 예고와 등장 */
@@ -1547,19 +1635,20 @@ export class BattleScene extends Phaser.Scene {
 
   /** 화면 밖 방해원(HUD 가장자리 화살표) */
   /**
-   * 화면 밖 관심 지점(HUD 가장자리 화살표, 화면 좌표): 숨은 보급품·보급 투하 상자·보물 상자·만날 NPC·보스.
+   * 화면 밖 관심 지점(HUD 가장자리 화살표, 화면 좌표): 숨은 보급품·보급 투하 상자·보물 상자·만날 NPC·보스·사연 퀘스트의 목표.
    * 방해원은 disruptorsOffscreen(따로, 위협 우선 조준 표시와 함께)
    */
-  pointsOffscreen(): { x: number; y: number; kind: 'supply' | 'airdrop' | 'chest' | 'npc' | 'boss' | 'rush' | 'outpost' }[] {
+  pointsOffscreen(): OffscreenPoint[] {
     const v = this.cameras.main.worldView;
-    const out: { x: number; y: number; kind: 'supply' | 'airdrop' | 'chest' | 'npc' | 'boss' | 'rush' | 'outpost' }[] = [];
-    const add = (x: number, y: number, kind: (typeof out)[number]['kind']) => {
-      if (!v.contains(x, y)) out.push({ x: x - v.x, y: y - v.y, kind });
+    const out: OffscreenPoint[] = [];
+    const add = (x: number, y: number, kind: OffscreenPoint['kind'], label?: string) => {
+      if (!v.contains(x, y)) out.push({ x: x - v.x, y: y - v.y, kind, ...(label ? { label } : {}) });
     };
     if (this.supply) add(this.supply.x, this.supply.y, 'supply');
     for (const c of this.support.crateSpots()) add(c.x, c.y, 'airdrop');
     for (const c of this.chests.spots()) add(c.x, c.y, 'chest');
     for (const o of this.outposts.spots()) add(o.x, o.y, 'outpost');
+    for (const q of this.quests.arrows()) add(q.x, q.y - 20, q.kind, q.label);
     for (const n of this.npcs.waiting()) add(n.x, n.y, 'npc');
     if (this.boss?.alive) add(this.boss.x, this.boss.y - 40, 'boss');
     // 돌격대가 오는 방향(예고부터 등장 직후까지)
@@ -1609,7 +1698,7 @@ export class BattleScene extends Phaser.Scene {
           this.boss = b;
           this.timelines.cue('boss_intro', b.x, b.y);
           this.events.emit('boss:spawn', b);
-          this.audio.playBgm(this.stage.bossBgm ?? null);
+          this.battleBgm();
           // 보스 대사: 등장 제목이 사라질 즈음부터
           this.time.delayedCall(feelData.bossIntro.titleMs, () => this.bossSay('intro'));
         }
@@ -1769,7 +1858,7 @@ export class BattleScene extends Phaser.Scene {
       if (ending) next.flags = { ...next.flags, endingSeen: true };
       return next;
     });
-    this.result = { record, merit, tip: victory ? '' : defeatTip(record, metaData.tips), rate: actualRate(record), unlocked, step, threat, ending, mastery };
+    this.result = { record, merit, tip: victory ? '' : defeatTip(record, metaData.tips), rate: actualRate(record), unlocked, step, threat, ending, mastery, quests: [...this.quests.completed] };
   }
 
   /** 다시 출정(같은 구성) */
@@ -2070,7 +2159,11 @@ export class BattleScene extends Phaser.Scene {
     const cfg = combat.sprint as SprintConfig;
     const p = this.player;
     const free = !this.run.defeated && !this.run.captured && !this.clock.hasScale('pause') && !this.progression.isOpen && !this.modalOpen;
-    if (this.controls.justDown('sprint') && free) {
+    const lock = this.quests.sprintLock;
+    if (this.controls.justDown('sprint') && free && lock) {
+      this.audio.play('skill_denied');
+      this.toast(t('battle.quest.noSprint', { name: lock }), '#b0a890');
+    } else if (this.controls.justDown('sprint') && free) {
       const r = trySprint(this.sprint, now, cfg);
       if (r.ok) {
         this.sprint = r.state;

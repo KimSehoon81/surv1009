@@ -85,9 +85,9 @@ export function checkAsset(relPath: string, info: PngInfo | null): Issue[] {
       if (!size || name.startsWith('$')) return [{ severity: 'warn', message: t('assets.badSpriteName') }];
       return [...sizeIssue(info, size[0] ?? 0, size[1] ?? 0, 'sprite'), ...(name === 'title_bg.png' ? [] : alphaIssue(info))];
     }
-    // 대사 초상화(B01~B20 보스, H01~H04 주인공·조력자) 52×52와 도트 폭발 그림(burst_1~8) 64×64, 투명 배경. 표시 크기 그대로 그린 도트(줄여 그리면 뭉개짐)
+    // 대사 초상화(B01~B20 보스, H01~H04 주인공·조력자, Q??=사연 퀘스트 인물 표정) 52×52와 도트 폭발 그림(burst_1~8) 64×64, 투명 배경. 표시 크기 그대로 그린 도트(줄여 그리면 뭉개짐)
     case 'portraits':
-      return /^[BH]\d{2}\.png$/.test(name) ? [...sizeIssue(info, 52, 52, 'portrait'), ...alphaIssue(info)] : [{ severity: 'warn', message: t('assets.badFolder', { folder }) }];
+      return /^([BH]\d{2}|Q[A-Z]\d)\.png$/.test(name) ? [...sizeIssue(info, 52, 52, 'portrait'), ...alphaIssue(info)] : [{ severity: 'warn', message: t('assets.badFolder', { folder }) }];
     case 'fx_burst':
       return /^burst_\d\.png$/.test(name) ? [...sizeIssue(info, 64, 64, 'burst'), ...alphaIssue(info)] : [{ severity: 'warn', message: t('assets.badFolder', { folder }) }];
     case 'map':

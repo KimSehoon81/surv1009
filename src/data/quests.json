@@ -1,0 +1,392 @@
+{
+  "$comment": "사연 퀘스트(2026-12-26, 사용자 요청: 실제 6·25 사연 모티브 + 고지전처럼 지점에 들어가 버티기, 어려워야 함, 완수하면 성장 포인트 +1). 판마다 atSec의 구간[최소,최대]초마다 한 번씩(보스가 나오기 전까지) stages[지역] 중 이번 판에 안 나온 사연(많이 완수한 것일수록 덜)을 가진 사람이 플레이어 왼쪽이나 오른쪽 giverDistance px(위아래로는 giverRise 안)에 나타나고(머리 위 노란 !), offerMs 안에 다가가면 수락(대사 accept) — 안 가면 떠남. 수락하면 limitSec 안에 steps를 차례로: at(지점들, 여럿이면 모두, 순서 무관) 반경 radius 안에서 hold ms 버티기(밖에 나가면 decayMul 속도로 줄어듦), take=물건을 듦(items: speed 이동 배율, sprint=false면 질주 불가, show held=품에 안음·back=등에 짐·follow=뒤따라옴), give=건넴. 거리는 이동 속도(약 120px/초)로 가기만 해도 8초 안팎이 되게, 제한 시간은 곧장 갔을 때의 2~2.5배(적·위험을 피하는 만큼). spots=수락한 자리 기준(from 기준 dist px, angle=퀘스트 기준 방향에서 돈 각, between=[a,b,t,옆 px]), 세로는 squash배. move=기준에서 멀어지는 쪽으로 px/초로 움직임(끌려가는 행렬), join=목표를 채우면 줄지어 따라나서는 사람(looks), 한 사람마다 이동 ×joinSpeed. voice=그 자리에서 들려오는 외침(목표를 채울 때까지 머리 위에 맥박처럼 뜸), label=화살표 이름, rope=따라나서기 전까지 밧줄로 이어 그림, water=가장 가까운 강줄기 위로 옮겨 놓음(강이 있는 지역), bridge=강가 다리 앞에서 시작하고 목표는 모두 강 건너(다리 위는 물에 느려지지 않음), prints=발자국 길(from→to, n마디, 옆으로 amp px, 길에서 clear px 안에는 지뢰 없음), wire=전화선을 잇는 순서, snow=눈 데칼·눈발. hazards(steps 단계에서만, 없으면 내내): barrage=구역(at,radius) 안 아무 곳(구역 안에 있으면 bias 확률로 near px 안 발밑)에 everyMs마다 warnMs 붉은 예고 뒤 포탄(blast px, 최대 체력 dmgPct 피해, 적에게도 공격력 enemyMult배), sniper=everyMs마다 플레이어를 따라오는 붉은 사선을 warnMs 예고(lockFrac 지점에서 멈춤) 뒤 발사(선에서 width px 안이면 dmgPct), ambush=구역 안에 들어서면 곧바로, 그 뒤 everyMs마다 지금 지역 보병 count명이 화면 밖에서 몰려옴(at 없으면 어디서나), cold=체온(max)이 drainPerSec씩 줄고 warm 지점 warmRadius 안에서 warmPerSec씩 오름, 0이면 tickMs마다 dmgPct 피해·이동 ×slow, mines=수락할 때 구역에 count개(서로 gap px, 목표·사람에게서 keepOut px 떨어져) 보이는 지뢰, trigger px에 들어서면 armMs 딸깍 뒤 blast px 폭발(dmgPct, 적도), slow=유빙 구역 안 이동 ×mult. 완수 = 그 캐릭터 성장 지도 포인트 +points(그 자리에서 저장, 처음 완수면 결과 화면에 표시) + reward 효과(effects 레지스트리) + strike(delayMs 뒤 그 지점 둘레 radius px에 shells발 아군 포격, 한 발 폭발 blast px, 공격력 mult배; at=bridge면 다리 폭파). 실패해도 다른 벌은 없음(시간이 다 되면 다른 부대에 맡기고 떠남 — 민간인 피해 묘사 없음, PRD §1). 대사 lines = [얼굴(초상화 id, hero = 주인공), 말], story = 완수했을 때 띄우는 실제 역사 한 줄. 사연은 기록의 모티브만 빌리고 실존 인물 이름은 쓰지 않음(지게부대, 학도병이 부치지 못한 편지, 초산에서 수통에 담은 압록강 물, 열다섯 번 주인이 바뀐 328고지, 납북, 끊어진 다리, 1983년 이산가족 상봉 등).",
+  "atSec": [[140, 190], [290, 335]],
+  "color": "#ffae42",
+  "offerMs": 40000,
+  "giverDistance": [230, 290],
+  "giverRise": [-40, 110],
+  "contactRadius": 34,
+  "decayMul": 0.5,
+  "keepMs": 5000,
+  "points": 1,
+  "squash": 0.8,
+  "joinSpeed": 0.93,
+  "follow": {"gap": 6, "first": 40, "spacing": 32, "max": 90},
+  "slowmo": {"scale": 0.35, "ms": 900},
+  "beepSec": 10,
+  "hazard": {
+    "barrage": {"everyMs": 640, "warnMs": 950, "blast": 48, "dmgPct": 0.13, "bias": 0.5, "near": 64, "enemyMult": 1.5},
+    "sniper": {"everyMs": 2700, "warnMs": 1100, "lockFrac": 0.55, "width": 15, "dmgPct": 0.2},
+    "ambush": {"count": 9, "everyMs": 8000},
+    "cold": {"max": 100, "drainPerSec": 4.5, "warmPerSec": 38, "warmRadius": 95, "tickMs": 1000, "dmgPct": 0.05, "slow": 0.75},
+    "mines": {"count": 60, "trigger": 20, "armMs": 380, "blast": 56, "dmgPct": 0.2, "gap": 40, "keepOut": 66, "enemyMult": 3},
+    "slow": {"mult": 0.55}
+  },
+  "looks": {
+    "farmer": {"unit": "W04"},
+    "woman": {"unit": "W05"},
+    "stretcher": {"sprite": "q_stretcher"},
+    "mother": {"sprite": "q_mom_baby"},
+    "elder": {"sprite": "q_old_walk"},
+    "siblings": {"sprite": "q_siblings"}
+  },
+  "givers": {
+    "kim": {"name": "김 상사", "short": "김 상사", "face": "QK1", "wait": "q_kim_scope", "done": "q_kim_salute", "deco": [["q_sandbag", 0, 16]]},
+    "engineer": {"name": "김 상사", "short": "다리", "face": "QK1", "wait": "q_kim_stand", "done": "q_kim_salute", "deco": [["q_crate", -36, 4], ["q_phone", 38, 6]]},
+    "mother": {"name": "피난민 어머니", "short": "어머니", "face": "QM2", "wait": "q_mom_cry", "done": "q_mom_baby", "deco": [["q_sandbag", 4, 18]]},
+    "wife": {"name": "피난민 아낙", "short": "가족", "face": "QM2", "wait": "q_mom_pray", "done": "q_mom_pray", "deco": []},
+    "student": {"name": "학도병 민수", "short": "민수", "face": "QS1", "wait": "q_stu_phone", "done": "q_stu_guard", "deco": []},
+    "letter": {"name": "학도병 민수", "short": "민수", "face": "QS4", "wait": "q_stu_guard", "done": "q_stu_guard", "deco": []},
+    "nurse": {"name": "간호병", "short": "간호병", "face": "QN1", "wait": "q_nurse", "done": "q_nurse", "deco": [["q_medkit", -40, 6], ["q_blanket", 44, 8], ["q_fire", 0, 44]]},
+    "girl": {"name": "피난민 소녀", "short": "누나", "face": "QG1", "wait": "q_girl_cry", "done": "q_siblings", "deco": [["q_fire", 44, 12]]},
+    "elder": {"name": "피난민 할아버지", "short": "할아버지", "face": "QO1", "wait": "q_old_stand", "done": "q_old_walk", "deco": []},
+    "porter": {"name": "지게꾼 할아버지", "short": "할아버지", "face": "QO1", "wait": "q_old_stand", "done": "q_old_walk", "deco": [["q_jige", 40, 4]]}
+  },
+  "items": {
+    "baby": {"name": "아기", "sprite": "q_baby", "speed": 0.72, "sprint": true, "show": "held"},
+    "keepsake": {"name": "인식표와 편지", "sprite": "q_tag", "speed": 0.9, "sprint": true, "show": "held"},
+    "wounded": {"name": "들것의 부상병", "sprite": "q_stretcher", "speed": 0.62, "sprint": false, "show": "follow"},
+    "brother": {"name": "동생", "sprite": "q_boy_cold", "speed": 0.76, "sprint": false, "show": "back"},
+    "bundle": {"name": "유품 보따리", "sprite": "q_bundle", "speed": 0.88, "sprint": true, "show": "back"},
+    "canteen": {"name": "전우의 수통", "sprite": "q_canteen", "speed": 0.95, "sprint": true, "show": "held"},
+    "ammo": {"name": "탄약 상자", "sprite": "q_crate", "speed": 0.7, "sprint": false, "show": "back"},
+    "letter": {"name": "어머니께 쓴 편지", "sprite": "q_letter", "speed": 1, "sprint": true, "show": "held"}
+  },
+  "quests": {
+    "Q01": {
+      "name": "포화 속의 울음소리",
+      "giver": "mother",
+      "limitSec": 46,
+      "story": "피난길에 아이를 놓친 어머니들은 포성 속으로 몇 번이고 되돌아갔다.",
+      "spots": {
+        "house": {"label": "폐가", "dist": [940, 1060], "sprite": "ruin_2", "deco": [["q_basket", 0, 14]], "hideDeco": true, "voice": "응애… 응애…"}
+      },
+      "steps": [
+        {"at": ["house"], "hold": 3000, "radius": 50, "take": "baby", "text": "포격이 쏟아지는 폐가에서 아기를 찾으세요"},
+        {"at": ["giver"], "hold": 0, "radius": 48, "give": true, "text": "아기를 안고 어머니에게 돌아가세요"}
+      ],
+      "hazards": [
+        {"type": "barrage", "at": "house", "radius": 240},
+        {"type": "ambush", "at": "house", "radius": 270, "count": 10},
+        {"type": "ambush", "steps": [1], "count": 8, "everyMs": 9000}
+      ],
+      "lines": {
+        "accept": [["QM3", "우리 아기가… 저 집에 아직 아기가 있어요!"], ["QM4", "포탄이 쏟아지는데… 제발, 제발 데려와 주세요!"]],
+        "take": [["hero", "찾았다… 울지 마라. 엄마한테 가자."]],
+        "done": [["QM1", "아가야…! 이 은혜를 어떻게 다 갚아요."]],
+        "fail": [["QM5", "…이웃 부대가 대신 가 보겠대요. 고마웠어요."]]
+      },
+      "reward": [{"effect": "heal", "params": {"pct": 0.3}}]
+    },
+    "Q02": {
+      "name": "끊어진 고지의 목소리",
+      "giver": "student",
+      "limitSec": 64,
+      "story": "펜 대신 총을 든 학도병들은 끊어진 전화선을 이으려 포화 속을 기었다.",
+      "spots": {
+        "w1": {"label": "끊어진 선", "dist": [430, 520], "angle": 0, "sprite": "q_wire_cut", "doneSprite": "q_wire_ok"},
+        "w2": {"label": "끊어진 선", "dist": [430, 520], "angle": 120, "sprite": "q_wire_cut", "doneSprite": "q_wire_ok"},
+        "w3": {"label": "끊어진 선", "dist": [430, 520], "angle": 240, "sprite": "q_wire_cut", "doneSprite": "q_wire_ok"}
+      },
+      "wire": ["giver", "w1", "w2", "w3", "giver"],
+      "steps": [
+        {"at": ["w1", "w2", "w3"], "hold": 3000, "radius": 44, "text": "끊어진 전화선 세 곳을 이으세요(한 곳에 3초)"},
+        {"at": ["giver"], "hold": 1500, "radius": 48, "text": "민수 곁에서 포격 지원을 요청하세요"}
+      ],
+      "hazards": [
+        {"type": "sniper", "everyMs": 2600},
+        {"type": "ambush", "count": 8, "everyMs": 9000}
+      ],
+      "lines": {
+        "accept": [["QS2", "전화선이 끊겨서 본부와 연락이 안 됩니다!"], ["QS1", "세 군데만 이으면 포격을 부를 수 있습니다. 저격수를 조심하십시오!"]],
+        "done": [["QS3", "여기는 고지! 좌표 불러 드립니다. 포격 지원 바랍니다!"], ["QS4", "…이제 어머니께 편지라도 쓸 수 있겠습니다."]],
+        "fail": [["QS4", "…다른 통신병이 선을 따라가 보기로 했습니다."]]
+      },
+      "reward": [{"effect": "heal", "params": {"pct": 0.2}}],
+      "strike": {"at": "player", "radius": 330, "shells": 12, "mult": 5}
+    },
+    "Q03": {
+      "name": "마지막 유품",
+      "giver": "kim",
+      "limitSec": 46,
+      "story": "이름 모를 능선에 남은 철모와 인식표. 누군가는 그 이름을 가족에게 전해야 했다.",
+      "spots": {
+        "flag": {"label": "유품", "dist": [940, 1060], "sprite": "q_memorial", "deco": [["q_flag", 44, 4]]}
+      },
+      "steps": [
+        {"at": ["flag"], "hold": 5000, "radius": 48, "take": "keepsake", "text": "적진의 철모 아래에서 유품을 수습하세요"},
+        {"at": ["giver"], "hold": 0, "radius": 48, "give": true, "text": "유품을 김 상사에게 전하세요"}
+      ],
+      "hazards": [
+        {"type": "ambush", "at": "flag", "radius": 270, "count": 14, "everyMs": 6000},
+        {"type": "sniper", "steps": [1], "everyMs": 3000}
+      ],
+      "lines": {
+        "accept": [["QK4", "저 고지에… 내 전우가 아직 있소."], ["QK1", "인식표와 편지만이라도 가족에게 보내야 하오. 부탁하오."]],
+        "take": [["hero", "인식표와 편지… 꼭 전하겠다."]],
+        "done": [["QK4", "고맙소… 이 친구, 이제 집에 가는구려."]],
+        "fail": [["QK1", "…다음 공격 때 내가 직접 가겠소. 수고했소."]]
+      },
+      "reward": [{"effect": "buff", "params": {"id": "quest_resolve", "stat": "attack", "op": "mul", "value": 0.2, "ms": 40000}}]
+    },
+    "Q04": {
+      "name": "설원의 들것",
+      "giver": "nurse",
+      "limitSec": 48,
+      "snow": true,
+      "story": "영하 삼십 도의 산길에서도 위생병들은 마지막 부상병까지 들것에 실어 날랐다.",
+      "spots": {
+        "team": {"label": "들것조", "dist": [880, 980], "join": ["stretcher"], "voice": "여깁니다! 여기!"},
+        "fire1": {"label": "모닥불", "between": ["giver", "team", 0.5, 90], "sprite": "q_fire"}
+      },
+      "steps": [
+        {"at": ["team"], "hold": 2500, "radius": 54, "take": "wounded", "text": "적 사격에 묶인 들것조를 데려오세요"},
+        {"at": ["giver"], "hold": 0, "radius": 54, "give": true, "text": "들것을 이끌고 간호병에게 돌아가세요"}
+      ],
+      "hazards": [
+        {"type": "cold", "warm": ["giver", "fire1"]},
+        {"type": "sniper", "steps": [1], "everyMs": 3000},
+        {"type": "ambush", "at": "team", "radius": 250, "count": 10}
+      ],
+      "lines": {
+        "accept": [["QN3", "저기 들것조가 적 사격에 묶였어요!"], ["QN2", "이 추위엔 오래 못 버텨요. 같이 데려와 주세요!"]],
+        "take": [["hero", "들것을 들어라! 내가 앞장선다!"]],
+        "done": [["QN1", "살았어요… 이제 따뜻한 데로 옮길게요."]],
+        "fail": [["QN4", "…다른 후송조가 맡기로 했어요. 고마워요."]]
+      },
+      "reward": [{"effect": "heal", "params": {"pct": 0.4}}]
+    },
+    "Q05": {
+      "name": "얼어붙은 발자국",
+      "giver": "girl",
+      "limitSec": 42,
+      "snow": true,
+      "story": "피난길에 놓친 손을, 서른세 해가 지나서야 다시 잡은 남매도 있었다.",
+      "spots": {
+        "boy": {"label": "동생", "dist": [860, 950], "sprite": "q_ruinwall", "deco": [["q_boy_cold", 0, 16]], "hideDeco": true, "voice": "누나… 추워…"}
+      },
+      "prints": {"from": "giver", "to": "boy", "n": 9, "amp": 64, "clear": 46},
+      "steps": [
+        {"at": ["boy"], "hold": 2000, "radius": 46, "take": "brother", "text": "발자국만 밟고 가서 동생을 찾으세요"},
+        {"at": ["giver"], "hold": 0, "radius": 48, "give": true, "text": "동생을 업고 발자국을 되짚어 누나에게"}
+      ],
+      "hazards": [
+        {"type": "mines", "at": "boy", "radius": 420},
+        {"type": "cold", "warm": ["giver"], "steps": [1], "drainPerSec": 6},
+        {"type": "ambush", "at": "boy", "radius": 220, "count": 8, "everyMs": 10000}
+      ],
+      "lines": {
+        "accept": [["QG3", "동생이… 동생이 없어졌어요!"], ["QG2", "저 폐허 쪽은 지뢰밭이래요. 동생 발자국만 따라가면…!"]],
+        "take": [["QB1", "누나… 누나한테 갈래…"]],
+        "done": [["QG2", "영철아…! 다시는 손 안 놓을게."]],
+        "fail": [["QG4", "…피난민 아저씨들이 찾아 주기로 했어요."]]
+      },
+      "reward": [{"effect": "heal", "params": {"pct": 0.3}}]
+    },
+    "Q06": {
+      "name": "마지막 짐보따리",
+      "giver": "elder",
+      "limitSec": 60,
+      "snow": true,
+      "story": "사흘이면 돌아올 줄 알고 떠난 고향이었다. 그 길이 평생이 되었다.",
+      "spots": {
+        "k1": {"label": "가족사진", "dist": [450, 540], "angle": 0, "sprite": "q_photo"},
+        "k2": {"label": "회중시계", "dist": [600, 690], "angle": 120, "sprite": "q_watch", "deco": [["q_bridge", 0, -30]]},
+        "k3": {"label": "고무신", "dist": [450, 540], "angle": 240, "sprite": "q_shoes"}
+      },
+      "steps": [
+        {"at": ["k1", "k2", "k3"], "hold": 1500, "radius": 42, "take": "bundle", "text": "흩어진 사진·회중시계·고무신을 찾으세요"},
+        {"at": ["giver"], "hold": 0, "radius": 48, "give": true, "text": "유품을 할아버지에게 돌려드리세요"}
+      ],
+      "hazards": [
+        {"type": "slow", "at": "k2", "radius": 170, "steps": [0]},
+        {"type": "barrage", "at": "k2", "radius": 200, "steps": [0]},
+        {"type": "ambush", "at": "k1", "radius": 180, "count": 10, "everyMs": 12000},
+        {"type": "ambush", "at": "k3", "radius": 180, "count": 10, "everyMs": 12000},
+        {"type": "sniper", "steps": [1]}
+      ],
+      "lines": {
+        "accept": [["QO2", "피난 짐이 터져서… 다 흩어졌소."], ["QO1", "가족사진하고 집사람 시계, 손주 고무신이오. 그것만은…"]],
+        "take": [["hero", "다 찾았다. 할아버지께 가자."]],
+        "done": [["QO3", "고맙소… 이것만 있으면 어디서든 고향이오."]],
+        "fail": [["QO2", "…괜찮소. 마음에 담아 가면 되지."]]
+      },
+      "reward": [{"effect": "heal", "params": {"pct": 0.25}}, {"effect": "buff", "params": {"id": "quest_pace", "stat": "moveSpeed", "op": "mul", "value": 0.12, "ms": 40000}}]
+    },
+    "Q07": {
+      "name": "약속한 수통",
+      "giver": "kim",
+      "limitSec": 56,
+      "snow": true,
+      "story": "압록강에 닿은 병사들은 수통에 강물을 담았다. 끝내 닿지 못한 전우의 몫까지.",
+      "spots": {
+        "cave": {"label": "동굴", "dist": [800, 890], "angle": 0, "sprite": "q_cave"},
+        "camp": {"label": "모닥불", "between": ["giver", "cave", 0.6, -90], "sprite": "q_fire"},
+        "river": {"label": "압록강", "water": true, "from": "cave", "dist": [420, 500], "angle": 75, "sprite": "q_ice"}
+      },
+      "steps": [
+        {"at": ["cave"], "hold": 3000, "radius": 48, "take": "canteen", "text": "얼음 동굴 앞에서 전우의 수통을 찾으세요"},
+        {"at": ["river"], "hold": 3000, "radius": 48, "text": "강가에서 수통에 압록강 물을 담으세요"},
+        {"at": ["giver"], "hold": 0, "radius": 48, "give": true, "text": "수통을 김 상사에게 전하세요"}
+      ],
+      "hazards": [
+        {"type": "cold", "warm": ["camp"]},
+        {"type": "ambush", "at": "cave", "radius": 250, "count": 12, "everyMs": 7500, "steps": [0]},
+        {"type": "ambush", "at": "river", "radius": 220, "count": 10, "steps": [1]},
+        {"type": "sniper", "steps": [1, 2], "everyMs": 2900}
+      ],
+      "lines": {
+        "accept": [["QK4", "압록강 물을 같이 마시자던 친구가 있었소."], ["QK1", "저 능선 동굴에 그 친구 수통이 있소. 강물을 담아다 주겠소?"]],
+        "take": [["hero", "찾았다. 이름이 새겨져 있다."]],
+        "done": [["QK4", "…이보게, 압록강이네. 우리가 왔네."]],
+        "fail": [["QK1", "…날이 풀리면 내가 다시 가 보겠소."]]
+      },
+      "reward": [{"effect": "heal", "params": {"pct": 0.3}}, {"effect": "buff", "params": {"id": "quest_resolve", "stat": "attack", "op": "mul", "value": 0.2, "ms": 40000}}]
+    },
+    "Q08": {
+      "name": "지게부대",
+      "giver": "porter",
+      "limitSec": 56,
+      "story": "군번도 총도 없이, 지게만 진 사람들이 포탄이 떨어지는 고지로 탄약과 주먹밥을 져 날랐다.",
+      "spots": {
+        "dump": {"label": "탄약 더미", "dist": [260, 330], "sprite": "q_crate", "deco": [["q_crate", 26, 4], ["q_crate", 12, -14]]},
+        "hill": {"label": "고지 진지", "from": "dump", "dist": [650, 740], "sprite": "q_bunker", "deco": [["q_sandbag", 0, 34]]}
+      },
+      "steps": [
+        {"at": ["dump"], "hold": 1000, "radius": 46, "take": "ammo", "text": "탄약 집적소에서 탄약 상자를 지세요"},
+        {"at": ["hill"], "hold": 1200, "radius": 54, "give": true, "text": "고지 진지에 탄약을 올리세요(1/2)"},
+        {"at": ["dump"], "hold": 1000, "radius": 46, "take": "ammo", "text": "한 번 더! 탄약 상자를 지세요"},
+        {"at": ["hill"], "hold": 1200, "radius": 54, "give": true, "text": "고지 진지에 마지막 탄약을 올리세요(2/2)"}
+      ],
+      "hazards": [
+        {"type": "barrage", "at": "hill", "radius": 240, "steps": [1, 3]},
+        {"type": "ambush", "at": "hill", "radius": 260, "count": 9, "steps": [1, 3]}
+      ],
+      "lines": {
+        "accept": [["QO1", "젊은이, 고지에 탄약이 떨어졌다오."], ["QO2", "이 늙은 다리로는 두 번을 못 오르겠소. 같이 져 주겠소?"]],
+        "done": [["QO3", "기관총 소리가 다시 나는구먼… 우리 애들 살았소."]],
+        "fail": [["QO2", "…해 지면 다시 지고 오르리다."]]
+      },
+      "reward": [{"effect": "buff", "params": {"id": "quest_resolve", "stat": "attack", "op": "mul", "value": 0.2, "ms": 40000}}],
+      "strike": {"at": "hill", "radius": 300, "shells": 10, "mult": 5}
+    },
+    "Q09": {
+      "name": "주인이 바뀌는 고지",
+      "giver": "kim",
+      "limitSec": 65,
+      "story": "하룻밤 새 몇 번씩, 모두 열다섯 번이나 주인이 바뀐 고지가 있었다.",
+      "spots": {
+        "hill": {"label": "고지", "dist": [450, 540], "deco": [["q_flag", 0, -34], ["q_sandbag", -58, 32], ["q_sandbag", 58, 32], ["q_bunker", -48, -48]]}
+      },
+      "steps": [
+        {"at": ["hill"], "hold": 30000, "radius": 108, "text": "고지 진지 안에서 30초 버티세요"}
+      ],
+      "hazards": [
+        {"type": "ambush", "at": "hill", "radius": 140, "count": 10, "everyMs": 5000},
+        {"type": "barrage", "at": "hill", "radius": 160, "everyMs": 950}
+      ],
+      "lines": {
+        "accept": [["QK3", "적이 고지를 다시 노린다! 같이 지켜 주게!"], ["QK1", "진지 안에서 버티기만 하면 되네. 물러서면 끝이야."]],
+        "done": [["QK3", "버텼다…! 이 고지는 우리 것이다!"]],
+        "fail": [["QK4", "…빼앗겼군. 다음엔 꼭 되찾세."]]
+      },
+      "reward": [{"effect": "heal", "params": {"pct": 0.3}}],
+      "strike": {"at": "hill", "radius": 320, "shells": 12, "mult": 5}
+    },
+    "Q10": {
+      "name": "부치지 못한 편지",
+      "giver": "letter",
+      "limitSec": 27,
+      "story": "어느 학도병의 주머니에서, 어머니께 쓴 편지가 부치지 못한 채 발견되었다.",
+      "spots": {
+        "post": {"label": "야전 우체국", "dist": [1500, 1620], "sprite": "q_dugout", "deco": [["q_bundle", 46, 6], ["q_flag", -52, 0]]}
+      },
+      "steps": [
+        {"at": ["giver"], "hold": 400, "radius": 80, "take": "letter", "text": "민수의 편지를 받으세요"},
+        {"at": ["post"], "hold": 800, "radius": 52, "give": true, "text": "행낭이 떠나기 전에 야전 우체국까지!"}
+      ],
+      "hazards": [
+        {"type": "sniper", "steps": [1], "everyMs": 1900, "warnMs": 950},
+        {"type": "ambush", "steps": [1], "count": 9, "everyMs": 6000}
+      ],
+      "lines": {
+        "accept": [["QS4", "어머니께 쓴 편지입니다. 내일이면 못 부칠지도 몰라서요."], ["QS2", "우편 행낭이 곧 떠납니다! 저는 자리를 못 비웁니다. 부탁드립니다!"]],
+        "done": [["hero", "행낭에 넣었다. 이 편지는 꼭 집에 닿을 거다."], ["QS4", "…들리십니까? 고맙습니다. 정말 고맙습니다."]],
+        "fail": [["QS4", "…괜찮습니다. 다음 행낭 편에 부치면 됩니다."]]
+      },
+      "reward": [{"effect": "heal", "params": {"pct": 0.2}}, {"effect": "buff", "params": {"id": "quest_pace", "stat": "moveSpeed", "op": "mul", "value": 0.12, "ms": 40000}}]
+    },
+    "Q11": {
+      "name": "북으로 끌려가는 행렬",
+      "giver": "wife",
+      "limitSec": 55,
+      "story": "전쟁 첫해, 수만 명이 영문도 모른 채 북으로 끌려갔다. 남은 가족은 대문을 잠그지 못했다.",
+      "spots": {
+        "column": {"label": "끌려가는 행렬", "dist": [560, 640], "move": 44, "join": ["farmer", "woman", "farmer"], "rope": true, "voice": "살려 주세요…"}
+      },
+      "steps": [
+        {"at": ["column"], "hold": 7000, "radius": 78, "text": "행렬을 따라잡아 곁에서 포박을 푸세요"},
+        {"at": ["giver"], "hold": 0, "radius": 56, "give": true, "text": "풀려난 사람들을 이끌고 가족에게 돌아가세요"}
+      ],
+      "hazards": [
+        {"type": "ambush", "at": "column", "radius": 280, "count": 12, "everyMs": 5500, "steps": [0]},
+        {"type": "ambush", "steps": [1], "count": 8, "everyMs": 7000},
+        {"type": "sniper", "steps": [1], "everyMs": 3200}
+      ],
+      "lines": {
+        "accept": [["QM4", "남편이… 남편이 북으로 끌려가고 있어요!"], ["QM3", "아무 죄도 없는 사람들이에요. 제발 더 멀어지기 전에…!"]],
+        "take": [["hero", "포승은 풀었다. 모두 내 뒤를 따라와라!"]],
+        "done": [["QM1", "여보…! 살아 돌아와 줘서 고마워요."]],
+        "fail": [["QM5", "…다른 부대가 길목을 막아 보겠대요. 기다려 볼게요."]]
+      },
+      "reward": [{"effect": "heal", "params": {"pct": 0.3}}]
+    },
+    "Q12": {
+      "name": "다리가 끊기기 전에",
+      "giver": "engineer",
+      "limitSec": 45,
+      "story": "다리가 끊어지던 날, 강가에는 아직 건너지 못한 사람들이 있었다.",
+      "bridge": true,
+      "strike": {"at": "bridge", "radius": 20, "shells": 3, "mult": 6, "delayMs": 2800, "blast": 46},
+      "spots": {
+        "r1": {"label": "어머니와 아기", "dist": [520, 600], "angle": -42, "join": ["mother"], "voice": "같이 가요!"},
+        "r2": {"label": "할아버지", "dist": [770, 850], "angle": 0, "join": ["elder"], "voice": "여기, 여기 있소!"},
+        "r3": {"label": "남매", "dist": [520, 600], "angle": 42, "join": ["siblings"], "voice": "여기예요!"}
+      },
+      "steps": [
+        {"at": ["r1", "r2", "r3"], "hold": 900, "radius": 46, "text": "폭파 전에 뒤처진 피난민 셋을 모두 찾으세요"},
+        {"at": ["giver"], "hold": 0, "radius": 60, "give": true, "text": "피난민을 이끌고 다리로 돌아가세요"}
+      ],
+      "hazards": [
+        {"type": "barrage", "at": "r2", "radius": 230, "steps": [0]},
+        {"type": "ambush", "at": "r1", "radius": 190, "count": 8, "everyMs": 9000, "steps": [0]},
+        {"type": "ambush", "at": "r3", "radius": 190, "count": 8, "everyMs": 9000, "steps": [0]},
+        {"type": "sniper", "steps": [1], "everyMs": 2600}
+      ],
+      "lines": {
+        "accept": [["QK3", "곧 다리를 끊어야 한다! 적 전차가 코앞이야!"], ["QK4", "그런데 저쪽에 아직 사람들이 있소… 내 손으로는 못 누르겠소."]],
+        "take": [["hero", "다리까지만 가면 됩니다. 제 뒤를 따라오세요!"]],
+        "done": [["QK4", "모두 건넜소… 이제 됐소. 고맙소, 정말 고맙소."]],
+        "fail": [["QK1", "…폭파를 미루고 나룻배를 띄우기로 했소. 다음은 내가 가겠소."]]
+      },
+      "reward": [{"effect": "heal", "params": {"pct": 0.3}}, {"effect": "buff", "params": {"id": "quest_pace", "stat": "moveSpeed", "op": "mul", "value": 0.12, "ms": 40000}}]
+    }
+  },
+  "stages": {
+    "S11": ["Q08", "Q01", "Q09"],
+    "S1": ["Q12", "Q08", "Q09"],
+    "S12": ["Q02", "Q10", "Q09"],
+    "S13": ["Q10", "Q02", "Q03"],
+    "S5": ["Q01", "Q03", "Q02"],
+    "S6": ["Q11", "Q01", "Q03"],
+    "S3": ["Q03", "Q11", "Q10"],
+    "S2": ["Q01", "Q03", "Q08"],
+    "S7": ["Q09", "Q11", "Q03"],
+    "S4": ["Q08", "Q09", "Q02"],
+    "S14": ["Q11", "Q10", "Q09"],
+    "S15": ["Q05", "Q06", "Q12"],
+    "S9": ["Q12", "Q06", "Q11"],
+    "S8": ["Q04", "Q05", "Q06"],
+    "S10": ["Q07", "Q04", "Q05"]
+  }
+}

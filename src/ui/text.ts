@@ -18,6 +18,12 @@ export function setTextResolution(zoom: number): boolean {
 }
 export const textResolution = (): number => res;
 
+/** 색이 바뀔 때만 다시 그림(setColor는 같은 색이어도 글자 텍스처를 새로 만들어, 매 프레임 부르면 느림) */
+export function recolor(tx: Phaser.GameObjects.Text, color: string): Phaser.GameObjects.Text {
+  if (tx.style.color !== color) tx.setColor(color);
+  return tx;
+}
+
 /** 메뉴·지도·HUD 공용 글자 스타일 */
 export const uiText = (size: number, color = '#e8dcc0'): Phaser.Types.GameObjects.Text.TextStyle => ({
   fontFamily: fontFor(size),

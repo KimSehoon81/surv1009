@@ -20,6 +20,7 @@ interface CritterDef {
   light: string;
 }
 type Mode = 'walk' | 'idle' | 'flee';
+export type CritterAnims = Record<'walk' | 'idle' | 'run', string> & { art: boolean };
 const CFG = ambientData as unknown as AmbientCfg & {
   critters: Record<string, CritterDef>;
   stages: Record<string, string[]>;
@@ -145,13 +146,19 @@ export class AmbientSystem {
   }
 }
 
+/** 주민의 애니메이션(사연 퀘스트에서 줄지어 따라오는 사람도 같은 그림). 모르는 id면 null */
+export function folkAnims(scene: Phaser.Scene, id: string): CritterAnims | null {
+  const def = CFG.critters[id];
+  return def ? critterAnims(scene, id, def) : null;
+}
+
 function viewOf(cam: Phaser.Cameras.Scene2D.Camera): View {
   const w = cam.worldView;
   return { x: w.x, y: w.y, w: w.width, h: w.height };
 }
 
 /** 그림이 있으면 그 애니메이션, 없으면 단순 도트(걷기·쉬기·뛰기 4프레임씩) */
-function critterAnims(scene: Phaser.Scene, id: string, def: CritterDef): Record<'walk' | 'idle' | 'run', string> & { art: boolean } {
+function critterAnims(scene: Phaser.Scene, id: string, def: CritterDef): CritterAnims {
   const sheets = manifest.unitSheets(id);
   if (sheets.every((s) => s.path !== null && scene.textures.exists(s.key))) {
     const a = registerUnitAnims(scene, id);

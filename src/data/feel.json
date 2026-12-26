@@ -418,6 +418,37 @@
         0.5,
         0.6
       ]
+    },
+    "quest_step": {
+      "shakePx": 1,
+      "shakeMs": 90,
+      "zoomPunch": 0.01,
+      "emit": {
+        "ring_gold": 1,
+        "glow_gold": 1,
+        "mote_gold": 8
+      },
+      "sfx": "buff_up",
+      "lod": 100
+    },
+    "quest_done": {
+      "hitstopFrames": 4,
+      "shakePx": 2,
+      "shakeMs": 200,
+      "zoomPunch": 0.04,
+      "emit": {
+        "ring_gold": 2,
+        "ring_gold_in": 1,
+        "glow_gold": 2,
+        "streak_gold": 16,
+        "mote_gold": 30
+      },
+      "lod": 100,
+      "rumble": [
+        200,
+        0.4,
+        0.7
+      ]
     }
   },
   "killPresetByTier": {
@@ -1397,6 +1428,15 @@
       "rayLen": 420,
       "streak": 640,
       "ms": 820
+    },
+    "quest": {
+      "color": "#ffe2a0",
+      "veil": 0.24,
+      "core": 420,
+      "rays": 14,
+      "rayLen": 340,
+      "streak": 0,
+      "ms": 900
     }
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import terrainData from '../src/data/terrain.json';
-import { chunkSpots, inStream, streamAt, streamsNear, type TerrainCfg } from '../src/core/terrain';
+import { chunkSpots, inStream, nearestStream, streamAt, streamsNear, type TerrainCfg } from '../src/core/terrain';
 
 const S: TerrainCfg['streams'] = { spacing: 1400, amp: 90, wavelength: 700, width: [14, 22] };
 const stream = S as NonNullable<typeof S>;
@@ -8,6 +8,19 @@ const stream = S as NonNullable<typeof S>;
 describe('바닥 지형: 개울·풀숲·눈', () => {
   it('출정 자리(원점) 근처에는 개울이 없음', () => {
     for (const seed of [1, 2, 3, 99]) for (let x = -400; x <= 400; x += 20) for (let y = -300; y <= 300; y += 20) expect(inStream(stream, seed, x, y)).toBe(false);
+  });
+
+  it('가장 가까운 물: 어디서든 개울 한가운데를 돌려주고, 간격의 절반 + 굽이보다 멀지 않음(남북으로 흘러도)', () => {
+    for (const dir of ['h', 'v'] as const) {
+      const s = { ...stream, dir };
+      for (let i = 0; i < 40; i++) {
+        const [x, y] = [i * 613 - 9000, i * -377 + 5000];
+        const p = nearestStream(s, 5, x, y);
+        expect(inStream(s, 5, p.x, p.y)).toBe(true);
+        expect(p.half).toBeGreaterThan(0);
+        expect(Math.hypot(p.x - x, p.y - y)).toBeLessThanOrEqual(s.spacing / 2 + s.amp + 1);
+      }
+    }
   });
 
   it('중심선 위는 물, 멀리 떨어지면 물이 아님', () => {

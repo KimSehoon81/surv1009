@@ -1,5 +1,5 @@
 {
-  "$comment": "레트로 전투 음악(2026-11-14 사용자 요청, core/chiptune이 렌더). 파일이 없을 때 쓰는 합성 곡: bgm.tracks 이름 → 곡. bpm·steps(마디 칸 수, 8 = 8분음표)·vol(전체, tanh로 부드럽게 제한), melody=[{wave square|triangle|noise|saw, duty, vol, env{a,d,s,r 초}, gate(음 길이 중 소리 비율), vibrato[반음, Hz, 지연 초], bars[마디마다 칸 토큰: A4·C#5 음, '.' 이어서, '-' 쉼]}], drums={vol, bars[K 큰북·S 작은북·H 하이햇·R 롤(반 칸 두 번)·'.', 'K+H' 겹침]}. 직접 작곡: 전투 = A단조 행진곡 144BPM 16마디(4마디마다 작은북 롤), 보스 = E단조 160BPM 8마디(몰아붙이는 베이스), 메뉴 = D단조 96BPM 나팔풍 8마디.",
+  "$comment": "레트로 전투 음악(2026-11-14 사용자 요청, core/chiptune이 렌더). 파일이 없을 때 쓰는 합성 곡: bgm.tracks 이름 → 곡. bpm·steps(마디 칸 수, 8 = 8분음표)·vol(전체, tanh로 부드럽게 제한), melody=[{wave square|triangle|noise|saw, duty, vol, env{a,d,s,r 초}, gate(음 길이 중 소리 비율), vibrato[반음, Hz, 지연 초], bars[마디마다 칸 토큰: A4·C#5 음, '.' 이어서, '-' 쉼]}], drums={vol, bars[K 큰북·S 작은북·H 하이햇·R 롤(반 칸 두 번)·'.', 'K+H' 겹침]}. 직접 작곡: 전투 = A단조 행진곡 144BPM 16마디(4마디마다 작은북 롤), 보스 = E단조 160BPM 8마디(몰아붙이는 베이스), 메뉴 = D단조 96BPM 나팔풍 8마디. bgm_quest(2026-12-26)=사연 퀘스트를 맡은 동안: A단조 5음 가락 100BPM 12마디, 큰북은 심장 박동(재촉).",
   "songs": {
     "bgm_stage01": {
       "bpm": 144,
@@ -3903,6 +3903,111 @@
           "K H K K S H K K",
           "K H K K S H K K",
           "K H K K S R R R"
+        ]
+      }
+    },
+    "bgm_quest": {
+      "bpm": 100,
+      "steps": 8,
+      "vol": 1.35,
+      "melody": [
+        {
+          "wave": "square",
+          "duty": 0.5,
+          "vol": 0.16,
+          "env": {
+            "a": 0.03,
+            "d": 0.12,
+            "s": 0.7,
+            "r": 0.22
+          },
+          "gate": 0.96,
+          "vibrato": [
+            0.35,
+            5,
+            0.22
+          ],
+          "bars": [
+            "E5 . . D5 C5 . A4 .",
+            "C5 . . . . . - -",
+            "D5 . . C5 A4 . G4 .",
+            "A4 . . . . . - -",
+            "A4 . C5 . D5 . E5 .",
+            "G5 . . E5 D5 . . .",
+            "E5 . D5 C5 A4 . C5 .",
+            "A4 . . . . . - -",
+            "A5 . . G5 E5 . D5 .",
+            "E5 . . . . . D5 C5",
+            "D5 . E5 . C5 . A4 G4",
+            "A4 . . . . . - -"
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.13,
+          "env": {
+            "a": 0.002,
+            "d": 0.09,
+            "s": 0.35,
+            "r": 0.06
+          },
+          "gate": 0.7,
+          "bars": [
+            "A3 E4 A4 E4 C5 E4 A4 E4",
+            "F3 C4 F4 C4 A4 C4 F4 C4",
+            "G3 D4 G4 D4 B3 D4 G4 D4",
+            "A3 E4 A4 E4 C5 E4 A4 E4",
+            "F3 C4 F4 C4 A4 C4 F4 C4",
+            "C4 G4 C5 G4 E4 G4 C5 G4",
+            "F3 C4 F4 C4 A4 C4 F4 C4",
+            "A3 E4 A4 E4 C5 E4 A4 E4",
+            "F3 C4 F4 C4 A4 C4 F4 C4",
+            "C4 G4 C5 G4 E4 G4 C5 G4",
+            "G3 D4 G4 D4 B3 D4 G4 D4",
+            "A3 E4 A4 E4 C5 E4 A4 E4"
+          ]
+        },
+        {
+          "wave": "triangle",
+          "vol": 0.4,
+          "env": {
+            "a": 0.004,
+            "d": 0.08,
+            "s": 0.75,
+            "r": 0.06
+          },
+          "gate": 0.92,
+          "bars": [
+            "A2 . . . . . E3 .",
+            "F2 . . . . . C3 .",
+            "G2 . . . . . D3 .",
+            "A2 . . . . . E3 .",
+            "F2 . . . . . C3 .",
+            "C3 . . . . . G3 .",
+            "F2 . . . . . C3 .",
+            "A2 . . . . . E3 .",
+            "F2 . . . . . C3 .",
+            "C3 . . . . . G3 .",
+            "G2 . . . . . D3 .",
+            "A2 . . . . . E3 ."
+          ]
+        }
+      ],
+      "drums": {
+        "vol": 0.36,
+        "bars": [
+          "K . K . . . . .",
+          "K . K . . . . .",
+          "K . K . . . . .",
+          "K . K . . . R R",
+          "K . K . . . . .",
+          "K . K . . . . .",
+          "K . K . . . . .",
+          "K . K . S . R R",
+          "K . K . S . . .",
+          "K . K . S . . .",
+          "K . K . S . . .",
+          "K . K . R R R R"
         ]
       }
     }

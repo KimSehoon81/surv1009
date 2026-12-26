@@ -16,6 +16,7 @@ import { galleryUnitIds } from './GalleryScene';
 import cardsData from '../data/cards.json';
 import { cardAssetSpecs } from '../ui/cardFace';
 import portraitsData from '../data/portraits.json';
+import questsData from '../data/quests.json';
 import { CUES } from '../systems/timeline';
 import skillsData from '../data/skills.json';
 
@@ -57,7 +58,9 @@ function commonAssets(): AssetSpec[] {
     .map((n) => manifest.sprite(n))
     .filter((s) => s.path !== null);
   // 대사 초상화·도트 폭발 그림(작은 한 장짜리, 있는 것만)
-  const faces = [...new Set([...Object.values(portraitsData.bosses), ...Object.values(portraitsData.npcs), portraitsData.hq, portraitsData.hero, portraitsData.bossFallback, portraitsData.npcFallback])].map((n) => manifest.image('portraits', n, portraitsData.size, portraitsData.size));
+  // 사연 퀘스트의 대사 얼굴(표정마다 한 장)
+  const questFaces = Object.values(questsData.quests).flatMap((q) => Object.values(q.lines).flat().map(([face]) => face ?? '')).filter((f) => f !== 'hero');
+  const faces = [...new Set([...Object.values(portraitsData.bosses), ...Object.values(portraitsData.npcs), portraitsData.hq, portraitsData.hero, portraitsData.bossFallback, portraitsData.npcFallback, ...questFaces])].map((n) => manifest.image('portraits', n, portraitsData.size, portraitsData.size));
   const bursts = Array.from({ length: 8 }, (_, i) => manifest.image('fx_burst', `burst_${i + 1}`, 64, 64));
   const extras = [...faces, ...bursts].filter((s) => s.path !== null);
   return [...sprites, ...ui, ...fx, ...skillIcons, ...cards, ...props, ...extras, ...floorTiles()];

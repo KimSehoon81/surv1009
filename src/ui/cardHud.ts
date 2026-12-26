@@ -15,7 +15,7 @@ const COL = Object.fromEntries(Object.entries(cardUi.colors).map(([k, v]) => [k,
 const FLIP = cardUi.flipMs;
 import { prefs } from '../systems/prefs';
 import { t } from '../i18n';
-import { uiText } from './text';
+import { recolor, uiText } from './text';
 import { lastDevice } from '../systems/pad';
 import { buttonLabel } from './buttons';
 import { CardTip } from './cardTip';
@@ -87,7 +87,8 @@ export class CardHud {
     // 포연(방해 a): 카드 위를 덮되 태그 아이콘·테두리는 가리지 않는다(PRD §5.4 v0.2)
     this.smokeGfx = scene.add.graphics().setDepth(5);
     this.crack = scene.add.image(0, 0, overlayKey(scene, 'overlay_crack')).setVisible(false).setAlpha(0.85);
-    this.info = text(scene, 12).setOrigin(0.5, 1);
+    // 눈밭·물 위에서도 읽히게 어두운 테두리
+    this.info = text(scene, 12).setOrigin(0.5, 1).setStroke('#0a0604', 3);
     this.opLabel = scene.add.text(0, 0, t('hud.opLabel'), { ...uiText(11, '#ffe8b0'), stroke: '#0a0604', strokeThickness: 3 }).setOrigin(0, 0.5);
     const sealKey = manifest.image('ui', 'seal', 32, 32).key;
     for (let i = 0; i < CARD_DATA.rules.maxSeals; i++) this.seals.push(scene.add.image(0, 0, sealKey).setScale(0.75));
@@ -319,10 +320,11 @@ export class CardHud {
     // 안내 줄: 고른 카드 → 조합·성공률 하나 / 아무것도 안 고르면 추천
     // 들린 카드 위 번호(약 15px) 위에 안내 줄
     const top = baseY - FACE_H / 2 - H.lift - 18;
-    this.info.setPosition(H.centerX, top).setColor('#ffffff');
     const rej = this.cards.lastReject;
-    if (rej && time - rej.atReal < 1000) {
-      this.info.setText(rejectText(rej.reason)).setColor(cardUi.colors.minus);
+    const refused = rej && time - rej.atReal < 1000;
+    recolor(this.info, refused ? cardUi.colors.minus : '#ffffff').setPosition(H.centerX, top);
+    if (refused) {
+      this.info.setText(rejectText(rej.reason));
     } else if (this.cards.judging) {
       this.info.setText(t('card.judgingDots'));
     } else if (pv) {

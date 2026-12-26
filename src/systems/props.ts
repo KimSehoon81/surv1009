@@ -17,6 +17,8 @@ interface Live {
 export class PropSystem {
   private readonly chunks = new Map<string, Live[]>();
   private readonly pool: Phaser.GameObjects.Sprite[] = [];
+  /** 가리면 안 되는 자리(사연 퀘스트의 사람·목표): 그 앞에 선 나무·소품은 비쳐 보이게 */
+  clearings: readonly { x: number; y: number }[] = [];
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -63,6 +65,8 @@ export class PropSystem {
         const trampled = k.grass === true && (prop.x - player.x) ** 2 + (prop.y - player.y) ** 2 <= r2;
         const f = trampled ? (Math.floor(timeMs / 120) % 2 === 0 ? ta : tb) : propFrame(k.anim, prop.phase, timeMs, FPS[k.anim] ?? 8);
         if (sprite.frame.name !== String(f)) sprite.setFrame(f);
+        const covers = !k.grass && this.clearings.some((c) => Math.abs(prop.x - c.x) < sprite.displayWidth / 2 + 30 && prop.y > c.y - 6 && prop.y - sprite.displayHeight < c.y);
+        sprite.setAlpha(covers ? 0.25 : 1);
         sprite.setDepth((k.grass ? Depth.Decal + 1 : Depth.Unit) + (prop.y - cam.scrollY) * 0.001);
       }
     }

@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import cfg from '../data/callout.json';
 import { LOGICAL_WIDTH } from '../config/display';
+import type { Box } from '../core/hudLayout';
 import { uiText } from './text';
 import portraits from '../data/portraits.json';
 import { manifest } from '../assets/manifest';
@@ -38,11 +39,30 @@ function sparkTexture(scene: Phaser.Scene): string {
 export class DialogueLane {
   private queue: { speaker: string; text: string; side: Side; portrait?: string }[] = [];
   private box: Phaser.GameObjects.Container | null = null;
+  private minY = 0;
+  private size = { w: 0, h: 0 };
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly sfx: (cue: string) => void = () => undefined,
   ) {}
+
+  /** 대사 상자를 이 높이 아래로(사연 퀘스트 목표 판이 위에 있을 때). 0이면 원래 자리 */
+  set top(y: number) {
+    if (y === this.minY) return;
+    this.minY = y;
+    const box = this.box;
+    if (box) this.scene.tweens.add({ targets: box, y: this.y, duration: 160, ease: 'Quad.Out' });
+  }
+
+  private get y(): number {
+    return Math.max(cfg.dialogue.y, this.minY);
+  }
+
+  /** 지금 떠 있는 상자가 덮는 자리(없으면 null): 화면 밖 화살표가 비켜 감 */
+  get bounds(): Box | null {
+    return this.box ? { l: 0, t: 0, r: cfg.dialogue.x + this.size.w, b: this.y + this.size.h } : null;
+  }
 
   /** now = 지금 것을 끊고 바로(쓰러질 때 대사 등) */
   say(speaker: string, text: string, side: Side, now = false, portrait?: string): void {
@@ -89,6 +109,7 @@ export class DialogueLane {
     const W = Math.round(Math.min(C.width, Math.max(body.width, probe.width + 10) + 30 + ox));
     probe.destroy();
     const h = Math.round(Math.max(body.height + 34, face ? P + 12 : 0));
+    this.size = { w: W, h };
     body.setText('');
     const g = s.add.graphics();
     g.fillStyle(0x080604, 0.8).fillRect(0, 0, W, h);
@@ -113,10 +134,9 @@ export class DialogueLane {
       s.tweens.add({ targets: pic, scaleX: { from: pic.scaleX * 1.25, to: pic.scaleX }, scaleY: { from: pic.scaleY * 1.25, to: pic.scaleY }, duration: 200, ease: 'Back.Out' });
     }
     parts.push(scan);
-    const box = s.add.container(C.x - 40, C.y, parts).setDepth(DEPTH).setAlpha(0);
+    const box = s.add.container(C.x - 40, this.y, parts).setDepth(DEPTH).setAlpha(0);
     this.box = box;
     s.tweens.add({ targets: box, x: C.x, alpha: 1, duration: 160, ease: 'Back.Out' });
-    // 띠: 하얗게 번쩍 → 제 색
     // 띠: 하얗게 번쩍 → 제 색
     s.time.delayedCall(140, () => bar.active && bar.setFillStyle(color));
     s.tweens.add({ targets: scan, y: h - 2, alpha: 0, duration: 320, ease: 'Sine.In' });

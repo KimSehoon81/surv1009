@@ -60,6 +60,8 @@ export function defeatTip(r: RunRecord, tips: Readonly<Record<string, string>>):
   if (r.lastHitBy.startsWith('boss')) return pick('boss');
   if (r.lastHitBy === 'lob') return pick('lob');
   if (r.lastHitBy === 'dash') return pick('dash');
+  if (r.lastHitBy === 'aim') return pick('sniper');
+  if (r.lastHitBy === 'mine') return pick('mine');
   if (r.level <= 3) return pick('early');
   if (r.sealsHeld > 0) return pick('seals');
   if (r.submits < 5) return pick('fewSubmits');

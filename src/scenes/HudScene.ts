@@ -30,20 +30,25 @@ import hudData from '../data/hud.json';
 import type { Enemy } from '../entities/Enemy';
 import { SkillHud } from '../ui/skillHud';
 import type { CardEvent } from '../core/cards';
-import type { BattleScene } from './BattleScene';
+import type { BattleScene, OffscreenPoint } from './BattleScene';
+import { QuestHud } from '../ui/questHud';
+import { QUESTS } from '../systems/quests';
 import { SceneKey } from './keys';
 import { globalStep } from '../core/scaling';
 import shopData from '../data/shop.json';
 import { canBuy, remaining, type ShopItem } from '../core/shop';
 import { panel, UI } from '../ui/widgets';
-import { uiText } from '../ui/text';
+import { recolor, uiText } from '../ui/text';
+import { clipRay, type Box } from '../core/hudLayout';
 import { t } from '../i18n';
 import { lastDevice } from '../systems/pad';
 import { buttonLabel, hintVars, sealLabel } from '../ui/buttons';
 
 const RARITY = upgradesData.rarity;
 /** 화면 밖 관심 지점 화살표 색·크기 */
-const POI: Record<'supply' | 'airdrop' | 'chest' | 'npc' | 'boss' | 'rush' | 'outpost', { color: number; size: number }> = {
+const POI: Record<OffscreenPoint['kind'], { color: number; size: number }> = {
+  quest: { color: 0xffae42, size: 17 },
+  fire: { color: 0xff7a30, size: 13 },
   outpost: { color: 0x7fd8ff, size: 14 },
   rush: { color: 0xff5a30, size: 16 },
   supply: { color: 0x6fd06f, size: 12 },
@@ -139,7 +144,8 @@ export class HudScene extends Phaser.Scene {
 
   /** 스킬 이름표(컷인 없는 스킬): 왼쪽에서 미끄러져 들어오는 청색 판 + 아이콘·이름, 0.9초 */
   private readonly onSkillCast = (ev: { name: string; icon: string; key: string }) => {
-    const y = 150;
+    // 사연 퀘스트 중에는 목표 판·대사 상자 아래로
+    const y = this.battle.quests?.active ? hudData.quest.skillY : 150;
     const root = this.add.container(-260, y).setDepth(1090);
     const label = this.add.text(52, 0, ev.name, { ...uiText(20, '#ffffff'), stroke: '#06202c', strokeThickness: 4 }).setOrigin(0, 0.5);
     const w = Math.round(label.width) + 70;
@@ -257,6 +263,25 @@ export class HudScene extends Phaser.Scene {
     this.items?.show(d.title, d.desc ?? '', d.color);
   };
 
+  /** 사연 퀘스트 표시(목표 판·제목 띠·성에) */
+  private questHud: QuestHud | null = null;
+  private tipWrap = 0;
+  /** 이때까지 안내 문구를 띄우지 않음(완수 도장과 겹치지 않게) */
+  private hushUntil = 0;
+  private readonly onQuest = (phase: 'accept' | 'complete' | 'fail' | 'end', id: string) => {
+    const q = QUESTS.quests[id];
+    if (!q) return;
+    if (phase === 'accept') this.questHud?.accept(q.name, q.limitSec, QUESTS.points);
+    else if (phase === 'complete') {
+      this.questHud?.medal();
+      // 도장과 훈장이 떠 있는 동안 안내 문구는 잠시 물러남
+      this.hushUntil = this.time.now + hudData.quest.medal.holdMs + 600;
+      // 도장이 걷힌 뒤 이야기 한 줄
+      this.time.delayedCall(hudData.quest.medal.holdMs, () => !this.battle.result && this.questHud?.story(q.story));
+    }
+    else if (phase === 'fail') this.questHud?.hideBand(200);
+  };
+
   private chainText: Phaser.GameObjects.Text | null = null;
   /** 연계 표시(손패 왼쪽, 인장 조각 위): 2단계부터 */
   private readonly onChain = (n: number, pct: number) => {
@@ -341,6 +366,7 @@ export class HudScene extends Phaser.Scene {
     this.xpNum = this.add.bitmapText(st.barX + st.barW + 4, st.xp.y + 1, PIXEL_FONT, '', 7).setLetterSpacing(-1).setTint(0xb8c8d0);
     this.xpBar = this.add.graphics();
 
+    this.questHud = new QuestHud(this);
     const panel = { ...textStyle(16), align: 'center', backgroundColor: '#000000b0', padding: { x: 12, y: 8 } };
     this.bannerText = this.add.text(LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2, '', panel).setOrigin(0.5).setVisible(false);
 
@@ -392,6 +418,7 @@ export class HudScene extends Phaser.Scene {
     this.battle.events.on('shop:open', this.onShopOpen);
     this.battle.events.on('chest:open', this.onChestOpen);
     this.battle.events.on('stamp', this.onStamp);
+    this.battle.events.on('quest', this.onQuest);
     this.battle.events.on('boss:judged', this.onBossJudged);
     this.battle.events.on('result', this.onResult);
     this.skillHud = new SkillHud(this, this.battle.skills, () => this.battle.clock.timeMs);
@@ -420,6 +447,9 @@ export class HudScene extends Phaser.Scene {
       this.battle.events.off('shop:open', this.onShopOpen);
       this.battle.events.off('chest:open', this.onChestOpen);
       this.battle.events.off('stamp', this.onStamp);
+      this.battle.events.off('quest', this.onQuest);
+      this.questHud?.destroy();
+      this.questHud = null;
       this.chest = null;
       this.battle.events.off('guide', this.onGuide);
       this.battle.events.off('boss:judged', this.onBossJudged);
@@ -447,6 +477,7 @@ export class HudScene extends Phaser.Scene {
     this.skillHud.update();
     this.drawHp();
     this.drawLowHp(time);
+    this.drawQuest(time);
     this.drawGuide(time);
     this.drawWarn(time);
     this.drawBoss(time);
@@ -577,7 +608,7 @@ export class HudScene extends Phaser.Scene {
     // 화면 밖 관심 지점: 보급품·보물 상자·NPC·보스 — 색 + 짧은 글자로 무엇인지
     for (const p of this.battle.pointsOffscreen()) {
       const k = POI[p.kind];
-      list.push({ x: p.x, y: p.y, color: k.color, s: k.size, label: t(`hud.poi.${p.kind}`) });
+      list.push({ x: p.x, y: p.y, color: k.color, s: k.size, label: p.label ?? t(`hud.poi.${p.kind}`) });
     }
     let used = 0;
     if (list.length === 0) {
@@ -588,10 +619,13 @@ export class HudScene extends Phaser.Scene {
     const box = { l: 20, r: LOGICAL_WIDTH - 20, t: 66, b: LOGICAL_HEIGHT - 132 };
     const cx = (box.l + box.r) / 2;
     const cy = (box.t + box.b) / 2;
+    const boxes = this.textBoxes();
     for (const p of list) {
       const { color, s } = p;
       const a = Math.atan2(p.y - LOGICAL_HEIGHT / 2, p.x - LOGICAL_WIDTH / 2);
-      const k = Math.min((box.r - cx) / Math.abs(Math.cos(a) || 1e-6), (box.b - cy) / Math.abs(Math.sin(a) || 1e-6));
+      const edge = Math.min((box.r - cx) / Math.abs(Math.cos(a) || 1e-6), (box.b - cy) / Math.abs(Math.sin(a) || 1e-6));
+      // 사연 목표 판·대사·안내 문구·제목 띠와 글자가 겹치지 않게 그 앞까지 당김
+      const k = clipRay(cx, cy, Math.cos(a), Math.sin(a), edge, boxes, p.label ? 46 : 18, 20);
       const x = cx + Math.cos(a) * k;
       const y = cy + Math.sin(a) * k;
       g.fillStyle(0x0a0604, 0.6).fillTriangle(
@@ -614,8 +648,9 @@ export class HudScene extends Phaser.Scene {
       // 화살표 안쪽에 무엇인지 글자(보급·상자·NPC·보스)
       const tx = this.poiLabels[used] ?? this.poiLabels[this.poiLabels.push(this.add.text(0, 0, '', { ...uiText(11, '#ffffff'), stroke: '#0a0604', strokeThickness: 3 }).setOrigin(0.5)) - 1];
       used++;
-      tx?.setText(p.label)
-        .setColor(`#${color.toString(16).padStart(6, '0')}`)
+      if (!tx) continue;
+      recolor(tx, `#${color.toString(16).padStart(6, '0')}`)
+        .setText(p.label)
         .setPosition(Math.round(x - Math.cos(a) * (s + 14)), Math.round(y - Math.sin(a) * (s + 10)))
         .setVisible(true);
     }
@@ -623,6 +658,23 @@ export class HudScene extends Phaser.Scene {
   }
 
   private readonly poiLabels: Phaser.GameObjects.Text[] = [];
+
+  /** 지금 떠 있는 글 판들이 덮는 자리(화살표가 비켜 갈 곳). 위쪽 판은 화면 위 끝까지, 띠는 아래 끝까지 */
+  private textBoxes(): Box[] {
+    const S = hudData.skills;
+    // 오른쪽 위 고급 스킬 칸 넷
+    const out: Box[] = [{ l: LOGICAL_WIDTH - S.right - 4 * (S.box + S.gap), t: 0, r: LOGICAL_WIDTH, b: S.top + S.box }];
+    const q = this.questHud;
+    if (q && q.bottom > 0) out.push({ l: 0, t: 0, r: q.right, b: q.bottom });
+    if (q?.bandBox) out.push(q.bandBox);
+    const d = this.dialogue?.bounds;
+    if (d) out.push(d);
+    // 손패 위 안내 줄(추천 작전)
+    out.push({ l: LOGICAL_WIDTH / 2 - 150, t: LOGICAL_HEIGHT - 136, r: LOGICAL_WIDTH / 2 + 150, b: LOGICAL_HEIGHT });
+    const g = this.guideText;
+    if (g.visible) out.push({ l: g.x - g.width / 2, t: 0, r: g.x + g.width / 2, b: g.y + g.height / 2 });
+    return out;
+  }
 
   /** 보물 상자 열기(뱀서식): 빛살·금화·뚜껑 → 슬롯 아이콘이 돌다 하나씩 멈춤 → 계속 */
   private chest: {
@@ -831,7 +883,7 @@ export class HudScene extends Phaser.Scene {
 
   /** 가이드 팁 한 줄씩(대기열) */
   private drawGuide(time: number): void {
-    if (this.battle.progression.isOpen) {
+    if (this.battle.progression.isOpen || time < this.hushUntil) {
       if (this.guideText.visible && time < this.guideUntil) this.guideQueue.unshift(this.guideText.text.replace(/^▶ /, ''));
       this.guideText.setVisible(false);
       this.guideUntil = 0;
@@ -932,6 +984,7 @@ export class HudScene extends Phaser.Scene {
       `${t('hud.result.summary', { time: `${mm}:${ss}`, level: rec.level, step: r.step, kills: rec.kills })}${rec.eliteKills > 0 ? t('hud.result.elite', { n: rec.eliteKills }) : ''}${rec.recruit ? `    ${t('hud.result.recruit')}` : ''}${r.threat > 0 ? `    ${t('hud.result.threat', { n: r.threat })}` : ''}`,
       `${t('hud.result.merit', { n: r.merit })}${rec.victory ? '' : `  ${t('hud.result.meritHalf')}`}`,
       this.masteryLine(),
+      ...this.questLines(),
       '',
       t('hud.result.opsLog'),
       t('hud.result.opsLine', { submits: rec.submits, rate: r.rate, streak: rec.longestFailStreak, seals: rec.sealsUsed, residue: rec.residueDamage }),
@@ -999,6 +1052,7 @@ export class HudScene extends Phaser.Scene {
       t('hud.result.summary', { time: `${mm}:${ss}`, level: rec.level, step: r.step, kills: rec.kills }) + (rec.eliteKills > 0 ? t('hud.result.elite', { n: rec.eliteKills }) : ''),
       t('hud.result.merit', { n: r.merit }),
       this.masteryLine(),
+      ...this.questLines(),
       '',
       t('hud.result.opsLog'),
       t('hud.result.opsLine', { submits: rec.submits, rate: r.rate, streak: rec.longestFailStreak, seals: rec.sealsUsed, residue: rec.residueDamage }),
@@ -1166,6 +1220,12 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** 결과: 이 캐릭터 숙련(성장 지도) 경험치와 진급 */
+  /** 이번 판에 완수한 사연(없으면 빈 줄 없이) */
+  private questLines(): string[] {
+    const ids = this.battle.result?.quests ?? [];
+    return ids.length > 0 ? [t('hud.result.quests', { names: ids.map((id) => QUESTS.quests[id]?.name ?? '').join(' · '), n: ids.length * QUESTS.points })] : [];
+  }
+
   private masteryLine(): string {
     const m = this.battle.result?.mastery;
     if (!m) return '';
@@ -1315,6 +1375,24 @@ export class HudScene extends Phaser.Scene {
     const d = this.battle.doctrine;
     if (!d || d.mods.length + (d.tp ?? 0) + (d.seals ?? 0) === 0) return;
     this.items?.show(t('hud.doctrine', { name: d.name }), d.desc, '#7fd8ff');
+  }
+
+  /** 사연 퀘스트: 목표 판을 그리고, 대사 상자와 안내 문구를 그만큼 비켜 놓음 */
+  private drawQuest(time: number): void {
+    const b = this.battle;
+    const hud = this.questHud;
+    if (!hud) return;
+    const v = b.result || b.run.defeated ? null : b.quests.view(b.clock.timeMs);
+    const cam = b.cameras.main;
+    hud.update(v, time, { x: cam.scrollX, y: cam.scrollY });
+    if (this.dialogue) this.dialogue.top = hud.bottom > 0 ? hud.bottom + 6 : 0;
+    const Q = hudData.quest;
+    const g = this.guideText;
+    if (v) g.setPosition(Q.tipX, Q.tipY);
+    else g.setPosition(LOGICAL_WIDTH / 2, this.dialogue?.busy ? 158 : 120);
+    // 줄 너비는 바뀔 때만(매번 글자를 다시 그리지 않게)
+    const wrap = v ? Q.tipW : 0;
+    if (wrap !== this.tipWrap) g.setWordWrapWidth((this.tipWrap = wrap));
   }
 
   private drawObjective(): void {

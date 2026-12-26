@@ -315,6 +315,12 @@ export class EnemyAttackSystem {
   }
 
   /** 매 프레임: 예고 마커·포탄·방어 고리 그리기 */
+  /** 화면 밖에서 날아오는 포격(사연 퀘스트): 붉은 예고 원 + 날아오는 포탄 그림. 피해는 부른 쪽이 untilMs에 */
+  incoming(x: number, y: number, r: number, fromX: number, fromY: number, nowMs: number, untilMs: number): void {
+    this.threats.push({ shape: { kind: 'circle', x, y, r }, startMs: nowMs, untilMs });
+    this.shells.push({ fromX, fromY, tx: x, ty: y, startMs: nowMs, untilMs });
+  }
+
   update(nowMs: number, enemies: readonly Enemy[]): void {
     this.threats = this.threats.filter((t) => t.untilMs > nowMs);
     this.shells = this.shells.filter((s) => s.untilMs > nowMs);

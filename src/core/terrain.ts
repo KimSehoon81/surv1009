@@ -68,6 +68,25 @@ export function inStream(s: StreamCfg, seed: number, x: number, y: number): bool
   return false;
 }
 
+/** (x, y)에서 가장 가까운 개울 중심선 위의 점(흐르는 쪽으로 ±reach px 안에서). half = 거기 물의 반폭 */
+export function nearestStream(s: StreamCfg, seed: number, x: number, y: number, reach = 480, step = 12): { x: number; y: number; half: number } {
+  const v = s.dir === 'v';
+  const along = v ? y : x;
+  const across = v ? x : y;
+  let best = { x, y, half: 0 };
+  let far = Infinity;
+  for (const k of streamsNear(s, across - s.spacing / 2, across + s.spacing / 2)) {
+    for (let d = -reach; d <= reach; d += step) {
+      const { center, half } = streamAt(s, seed, k, along + d);
+      const r = Math.hypot(d, center - across);
+      if (r >= far) continue;
+      far = r;
+      best = v ? { x: center, y: along + d, half } : { x: along + d, y: center, half };
+    }
+  }
+  return best;
+}
+
 export interface Spot {
   x: number;
   y: number;

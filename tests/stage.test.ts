@@ -249,6 +249,8 @@ describe('정산', () => {
     const t = metaData.tips;
     expect(defeatTip(rec({ lastHitBy: 'boss:card' }), t)).toBe(t.boss);
     expect(defeatTip(rec({ lastHitBy: 'lob' }), t)).toBe(t.lob);
+    expect(defeatTip(rec({ lastHitBy: 'aim' }), t)).toBe(t.sniper);
+    expect(defeatTip(rec({ lastHitBy: 'mine' }), t)).toBe(t.mine);
     expect(defeatTip(rec({ level: 2 }), t)).toBe(t.early);
     expect(defeatTip(rec({ sealsHeld: 2 }), t)).toBe(t.seals);
     expect(defeatTip(rec(), t)).toBe(t.default);

@@ -43,7 +43,8 @@
       "next": "{key}  Deploy to next region ▶",
       "retry": "{key}  Replay this region",
       "mastery": "{name} mastery +{gain} · Lv {level}",
-      "masteryUp": "{name} mastery +{gain} · Lv {from} → {to} promoted!  points +{points}"
+      "masteryUp": "{name} mastery +{gain} · Lv {from} → {to} promoted!  points +{points}",
+      "quests": "Stories completed: {names} — growth points +{n}"
     },
     "unlock": {
       "title": "Unlocked",
@@ -77,7 +78,9 @@
       "npc": "NPC",
       "boss": "Boss",
       "rush": "Assault",
-      "outpost": "Hill"
+      "outpost": "Hill",
+      "quest": "Help!",
+      "fire": "Fire"
     },
     "chest": {
       "title": "TREASURE CHEST!",
@@ -102,7 +105,20 @@
     "dialogHq": "HQ radio",
     "introLabel": "OPERATION {n} / {total}  ·  {region}",
     "introGoal": "Goal: survive and grow → defeat the boss (Lv {lv} or {time})",
-    "doctrine": "Doctrine: {name}"
+    "doctrine": "Doctrine: {name}",
+    "quest": {
+      "accept": "Time limit {sec}s · growth point +{n} on success",
+      "danger": "Danger: {list}",
+      "warmth": "Warmth",
+      "hazard": {
+        "barrage": "shelling",
+        "sniper": "sniper",
+        "ambush": "ambush",
+        "cold": "deep cold",
+        "mines": "minefield",
+        "slow": "ice"
+      }
+    }
   },
   "card": {
     "reject": {
@@ -229,7 +245,24 @@
     "desperate": "Last stand! Card damage +{pct}%",
     "failTp": "Lesson learned — TP +{n}",
     "echo": "Follow-up barrage!",
-    "hiddenSupplyGotDesc": "HP +20% · TP +20 · 1 operation card"
+    "hiddenSupplyGotDesc": "HP +20% · TP +20 · 1 operation card",
+    "quest": {
+      "offer": "{name} is asking for help (growth point +{n} on success)",
+      "offerLabel": "{name} — come closer",
+      "left": "{name} left to find another way",
+      "ambush": "Enemy reinforcements incoming!",
+      "freezing": "You are freezing — find a campfire!",
+      "far": "{name} {m}m",
+      "fire": "Campfire",
+      "join": "{name}: following you",
+      "take": "Got: {name}",
+      "takeSlow": "{name} — too heavy to sprint",
+      "noSprint": "Cannot sprint while carrying: {name}",
+      "hold": "{sec}s",
+      "done": "PROMISE KEPT!",
+      "doneSub": "Growth point +{n}",
+      "fail": "Out of time — {name}"
+    }
   },
   "prep": {
     "deckErr": {

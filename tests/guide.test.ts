@@ -21,8 +21,8 @@ const hand = (ids: string[]) => {
 };
 
 describe('첫 플레이 가이드', () => {
-  it('PRD §5.2의 팁 8개 + 질주 안내 1개 + 연계 안내 1개(2026-11-28), 상황마다 처음 한 번만, 저장으로 넘김', () => {
-    expect(Object.keys(guideData.tips)).toHaveLength(10);
+  it('PRD §5.2의 팁 8개 + 질주 안내 1개 + 연계 안내 1개(2026-11-28) + 사연 퀘스트 위험 6개(2026-12-26), 상황마다 처음 한 번만, 저장으로 넘김', () => {
+    expect(Object.keys(guideData.tips)).toHaveLength(16);
     let saved: GuideState | null = null;
     const g = new Guide(guideData.tips, { enabled: true, seen: [] }, (s) => (saved = s));
     expect(g.trigger('move')).toBe(guideData.tips.move);
@@ -30,7 +30,7 @@ describe('첫 플레이 가이드', () => {
     expect(saved).toEqual({ enabled: true, seen: ['move'] });
     const again = new Guide(guideData.tips, saved as unknown as GuideState, () => undefined);
     expect(again.trigger('move')).toBeNull();
-    expect(again.progress).toEqual({ seen: 1, total: 10 });
+    expect(again.progress).toEqual({ seen: 1, total: 16 });
   });
 
   it('이미 스스로 한 행동은 팁 없이 본 것으로(뒤늦은 안내 없음)', () => {

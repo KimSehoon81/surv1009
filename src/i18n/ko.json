@@ -43,7 +43,8 @@
       "next": "{key}  다음 지역 출정 ▶",
       "retry": "{key}  같은 지역 다시",
       "mastery": "{name} 숙련 +{gain} · Lv {level}",
-      "masteryUp": "{name} 숙련 +{gain} · Lv {from} → {to} 진급!  성장 포인트 +{points}"
+      "masteryUp": "{name} 숙련 +{gain} · Lv {from} → {to} 진급!  성장 포인트 +{points}",
+      "quests": "사연 완수: {names} — 성장 포인트 +{n}"
     },
     "unlock": {
       "title": "새로 해금됨",
@@ -77,7 +78,9 @@
       "npc": "NPC",
       "boss": "보스",
       "rush": "돌격대",
-      "outpost": "고지"
+      "outpost": "고지",
+      "quest": "도움 요청",
+      "fire": "모닥불"
     },
     "chest": {
       "title": "보물 상자!",
@@ -102,7 +105,20 @@
     "dialogHq": "본부 무전",
     "introLabel": "작전 {n} / {total}  ·  {region}",
     "introGoal": "목표: 살아남아 성장 → 보스 격파 (레벨 {lv} 또는 {time}에 등장)",
-    "doctrine": "작전 방침: {name}"
+    "doctrine": "작전 방침: {name}",
+    "quest": {
+      "accept": "제한 시간 {sec}초 · 완수하면 성장 포인트 +{n}",
+      "danger": "위험: {list}",
+      "warmth": "체온",
+      "hazard": {
+        "barrage": "포격",
+        "sniper": "저격",
+        "ambush": "적 증원",
+        "cold": "혹한",
+        "mines": "지뢰밭",
+        "slow": "빙판"
+      }
+    }
   },
   "card": {
     "reject": {
@@ -229,7 +245,24 @@
     "desperate": "배수진! 카드 피해 +{pct}%",
     "failTp": "실패도 경험 — 스킬 게이지 +{n}",
     "echo": "연쇄 포격!",
-    "hiddenSupplyGotDesc": "체력 20% 회복 · 스킬 게이지 +20 · 작전 카드 1장"
+    "hiddenSupplyGotDesc": "체력 20% 회복 · 스킬 게이지 +20 · 작전 카드 1장",
+    "quest": {
+      "offer": "{name}: 도움을 청하고 있다 (완수하면 성장 포인트 +{n})",
+      "offerLabel": "{name} — 곁으로",
+      "left": "{name}: 다른 길을 찾아 떠났다",
+      "ambush": "적 증원이 몰려온다!",
+      "freezing": "몸이 얼어붙는다 — 모닥불을 찾으세요!",
+      "far": "{name} {m}m",
+      "fire": "모닥불",
+      "join": "{name}: 뒤를 따라온다",
+      "take": "{name} 챙김",
+      "takeSlow": "{name} — 무거워서 질주할 수 없음",
+      "noSprint": "{name} 때문에 질주할 수 없음",
+      "hold": "{sec}초",
+      "done": "사연 완수!",
+      "doneSub": "성장 포인트 +{n}",
+      "fail": "시간이 다 됐다 — {name}"
+    }
   },
   "prep": {
     "deckErr": {

@@ -21,6 +21,8 @@ export const params = {
   autoSec: Number(q.get('autoSec') ?? 30),
   /** 전투 시계 배율(자동 QA, ?speed=8) */
   speed: Number(q.get('speed') ?? 1),
+  /** 사연 퀘스트 시험: ?quest=Q05면 전투 시작 3초 뒤 그 사연을 냄 */
+  quest: q.get('quest'),
   /** 저장 초기화(첫 실행 흐름 확인용, ?reset=1) */
   reset: q.has('reset'),
   /** 바닥 무늬 등 시드 */

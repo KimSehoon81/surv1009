@@ -79,6 +79,8 @@ export interface CharWeb {
   xp: number;
   nodes: string[];
   v?: number;
+  /** 숙련 레벨과 별개로 받은 포인트(사연 퀘스트 완수, 2026-12-26). 규칙 판이 바뀌어도 유지 */
+  bonus?: number;
 }
 
 /** 고유 갈래 id(내용은 캐릭터 계열마다 다름) */
@@ -182,7 +184,7 @@ export function masteryLevel(xp: number, m: MasteryCurve): { level: number; into
 }
 
 export function points(g: WebGraph, cw: CharWeb | undefined, m: MasteryCurve): { total: number; spent: number; free: number } {
-  const total = masteryLevel(cw?.xp ?? 0, m).level * m.pointsPerLevel;
+  const total = masteryLevel(cw?.xp ?? 0, m).level * m.pointsPerLevel + Math.max(0, cw?.bonus ?? 0);
   // 데이터에서 사라진 칸은 비용 0(포인트 자동 환급)
   const spent = ownedNodes(g, cw).reduce((s, id) => s + (g.nodes.find((n) => n.id === id)?.cost ?? 0), 0);
   return { total, spent, free: total - spent };
@@ -210,19 +212,28 @@ export function checkUnlock(g: WebGraph, cw: CharWeb | undefined, m: MasteryCurv
 
 /** 칸 열기(못 열면 그대로 돌려줌). 예전 규칙 판의 칸은 이때 정리됨 */
 export function unlockNode(g: WebGraph, cw: CharWeb | undefined, m: MasteryCurve, id: string): CharWeb {
-  const base: CharWeb = { xp: cw?.xp ?? 0, nodes: [...ownedNodes(g, cw)], v: g.version };
+  const base: CharWeb = { xp: cw?.xp ?? 0, nodes: [...ownedNodes(g, cw)], v: g.version, ...keepBonus(cw) };
   if (checkUnlock(g, cw, m, id) !== 'ok') return base;
   return { ...base, nodes: [...base.nodes, id] };
 }
 
 /** 초기화: 연 칸을 모두 되돌림(포인트 전부 환급, 경험치 유지) */
 export function resetWeb(g: WebGraph, cw: CharWeb | undefined): CharWeb {
-  return { xp: cw?.xp ?? 0, nodes: [], v: g.version };
+  return { xp: cw?.xp ?? 0, nodes: [], v: g.version, ...keepBonus(cw) };
 }
 
 /** 한 판 정산: 그 캐릭터의 숙련 경험치 += 이번 판 전공(칸과 규칙 판은 그대로) */
 export function addMasteryXp(cw: CharWeb | undefined, xp: number): CharWeb {
-  return { xp: (cw?.xp ?? 0) + Math.max(0, Math.round(xp)), nodes: [...(cw?.nodes ?? [])], ...(cw?.v !== undefined ? { v: cw.v } : {}) };
+  return { xp: (cw?.xp ?? 0) + Math.max(0, Math.round(xp)), nodes: [...(cw?.nodes ?? [])], ...(cw?.v !== undefined ? { v: cw.v } : {}), ...keepBonus(cw) };
+}
+
+/** 사연 퀘스트 완수: 그 캐릭터의 포인트 += n(칸·경험치는 그대로) */
+export function addWebBonus(cw: CharWeb | undefined, n: number): CharWeb {
+  return { xp: cw?.xp ?? 0, nodes: [...(cw?.nodes ?? [])], ...(cw?.v !== undefined ? { v: cw.v } : {}), bonus: Math.max(0, cw?.bonus ?? 0) + Math.max(0, Math.round(n)) };
+}
+
+function keepBonus(cw: CharWeb | undefined): { bonus?: number } {
+  return cw?.bonus ? { bonus: cw.bonus } : {};
 }
 
 export interface WebEffects {
