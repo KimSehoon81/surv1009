@@ -451,6 +451,7 @@ export class HudScene extends Phaser.Scene {
       this.questHud?.destroy();
       this.questHud = null;
       this.chest = null;
+      this.stageIntro = null;
       this.battle.events.off('guide', this.onGuide);
       this.battle.events.off('boss:judged', this.onBossJudged);
       this.battle.events.off('result', this.onResult);
@@ -738,6 +739,8 @@ export class HudScene extends Phaser.Scene {
       const pic = this.add.image(cx, 214, closedKey).setOrigin(0.5, 1).setScale(2);
       root.add(pic);
       this.time.delayedCall(150, () => {
+        // 연타로 뚜껑이 열리기 전에 닫혔으면 이미 사라진 그림
+        if (!pic.active) return;
         pic.setTexture(openKey);
         this.tweens.add({ targets: pic, scaleX: 2.3, scaleY: 1.8, duration: 90, yoyo: true });
       });

@@ -193,6 +193,8 @@ export class StageIntro {
         duration: 420,
         ease: 'Cubic.Out',
         onUpdate: () => {
+          // 사라지는 중이거나 정리된 뒤(화면이 버벅여 트윈이 늦게 끝남)면 건드리지 않음
+          if (this.outStarted) return;
           burn.width = head.w;
           glow.width = head.w;
           if (Math.random() < 0.6) this.burst.explode(2, W / 2 - tw / 2 + head.w, cy + 26);

@@ -14,6 +14,7 @@ import {
   pushTrail,
   startQuest,
   stepQuest,
+  tierEase,
   timeLeft,
   trailPoint,
   type Point,
@@ -24,6 +25,8 @@ import {
   type QuestHazardType,
   type QuestRun,
 } from '../core/quest';
+import { slideDir } from '../core/obstacles';
+import { createRng } from '../core/rng';
 import { t } from '../i18n';
 import { recolor, uiText } from '../ui/text';
 import { folkAnims } from './ambient';
@@ -39,11 +42,13 @@ const CATCH_UP = 270;
 
 export interface QuestHooks extends HazardHooks {
   stage: string;
+  /** 지역 단계(1~10, 적의 세기) */
+  tier: number;
   player(): Point & { facing: number; moving: boolean };
   /** 사연을 낼 수 있는가(보스전·결과·레벨업 중에는 아님) */
   canOffer(): boolean;
-  /** 장애물 안이면 밖으로 밀어낸 자리 */
-  place(x: number, y: number): Point;
+  /** 건물에서 r px 떨어진 자리로 밀어냄(nx·ny = 벽이 미는 쪽, 0이면 막히지 않음) */
+  place(x: number, y: number, r: number): Point & { nx: number; ny: number };
   /** 가장 가까운 강줄기 위의 점(half = 물의 반폭, vertical = 남북으로 흐름). 강이 없는 지역은 null */
   river(x: number, y: number): River | null;
   /** 사연을 완수한 횟수(많이 들은 것일수록 덜 나옴) */
@@ -55,6 +60,8 @@ export interface QuestHooks extends HazardHooks {
   /** 대사. face가 hero면 주인공 */
   say(speaker: string, text: string, face: string): void;
   slowmo(scale: number, ms: number): void;
+  /** 우방군 엄호 분대가 달려와 ms 동안 함께 싸움 */
+  cover(ms: number): void;
   /** 전투 시계로 delayMs 뒤 */
   schedule(delayMs: number, fn: () => void): void;
   /** 장면 바뀜: 수락·완수·실패·정리(음악과 HUD 띠) */
@@ -182,6 +189,9 @@ interface Live {
   beepAt: number;
 }
 
+/** 사람과 목표가 건물에서 떨어지는 거리: 건물 그림 뒤에 가려지지 않을 만큼 */
+const ROOM = 56;
+
 /** 다리: 폭, 양쪽 둑으로 걸치는 길이, 사람이 서는 자리(물가에서 떨어진 거리), 다리에서 옆으로 비킨 거리 */
 const BRIDGE = { width: 52, bank: 22, stand: 78, aside: 30 };
 
@@ -245,6 +255,31 @@ function drawBridge(g: Phaser.GameObjects.Graphics, r: River, broken: boolean): 
   }
 }
 
+/** 발자국 길 바닥: 가운데가 짙고 가장자리로 흩어지는 가루눈(2px 도트) 몇 가지를 번갈아 이어 깖 */
+const DUSTS = 4;
+const dustKey = (i: number): string => `quest_dust_${i}`;
+
+function ensureDust(scene: Phaser.Scene): void {
+  const W = 52;
+  const H = 34;
+  for (let i = 0; i < DUSTS; i++) {
+    if (scene.textures.exists(dustKey(i))) continue;
+    const tex = scene.textures.createCanvas(dustKey(i), W, H);
+    if (!tex) continue;
+    const ctx = tex.getContext();
+    const rng = createRng(`dust${i}`);
+    for (let y = 0; y < H; y += 2) {
+      for (let x = 0; x < W; x += 2) {
+        const r = Math.hypot((x + 1 - W / 2) / (W / 2), (y + 1 - H / 2) / (H / 2));
+        if (rng.next() > 0.62 * (1 - r ** 1.4)) continue;
+        ctx.fillStyle = r < 0.45 ? '#e9f0f8' : rng.next() < 0.5 ? '#cddae9' : '#aebfd4';
+        ctx.fillRect(x, y, 2, 2);
+      }
+    }
+    tex.refresh();
+  }
+}
+
 export class QuestSystem {
   private readonly at: { fromSec: number; bySec: number }[];
   private used: string[] = [];
@@ -289,6 +324,11 @@ export class QuestSystem {
     if (!q || q.phase !== 'active') return 1;
     const it = q.run?.carrying ? QUESTS.items[q.run.carrying] : undefined;
     return (it?.speed ?? 1) * QUESTS.joinSpeed ** q.joined * (q.haz?.speedMul ?? 1);
+  }
+
+  /** 평소 적이 나오는 빠르기 배율: 사연을 푸는 동안은 사연의 증원이 대신 옴 */
+  get spawnMul(): number {
+    return this.active ? (this.cur?.def.calm ?? QUESTS.calm) * tierEase(this.h.tier, QUESTS.ease) : 1;
   }
 
   /** 질주를 막는 물건의 이름(없으면 null) */
@@ -389,7 +429,7 @@ export class QuestSystem {
     const want = { x: p.x + side * Math.sqrt(d * d - rise * rise), y: p.y + rise };
     const river = def.bridge ? this.h.river(want.x, want.y) : null;
     const start = river ? bridgehead(river, p, side) : { at: want, base: undefined };
-    const at = this.h.place(start.at.x, start.at.y);
+    const at = this.h.place(start.at.x, start.at.y, ROOM);
     const s = this.scene;
     const decals: Phaser.GameObjects.GameObject[] = [];
     if (def.snow) decals.push(this.snow(at.x, at.y + 6, 5, 60));
@@ -447,7 +487,11 @@ export class QuestSystem {
   private accept(q: Live, now: number): void {
     const gp = q.spots.giver as Point;
     const spots = placeSpots(q.def, gp, this.h.rng, QUESTS.squash, { base: q.base, water: (p) => this.h.river(p.x, p.y) });
-    for (const [id, p] of Object.entries(spots)) if (id !== 'giver') spots[id] = this.h.place(p.x, p.y);
+    for (const [id, p] of Object.entries(spots)) {
+      if (id === 'giver') continue;
+      const at = this.h.place(p.x, p.y, ROOM);
+      spots[id] = { x: at.x, y: at.y };
+    }
     q.spots = spots;
     q.phase = 'active';
     q.run = startQuest(q.id, q.def, now);
@@ -460,6 +504,7 @@ export class QuestSystem {
     this.h.slowmo(QUESTS.slowmo.scale, QUESTS.slowmo.ms);
     this.h.audio('quest_start');
     this.lines(q, 'accept');
+    if (q.def.cover) this.h.cover(q.def.cover);
     this.h.onPhase('accept', q.id);
   }
 
@@ -493,11 +538,18 @@ export class QuestSystem {
       const def = q.def.spots[id];
       const s = q.spots[id] as Point;
       if (def?.move && !a.done) {
-        s.x += (a.dir.x * def.move * dt) / 1000;
-        s.y += (a.dir.y * def.move * dt) / 1000;
+        const step = (def.move * dt) / 1000;
+        let at = this.h.place(s.x + a.dir.x * step, s.y + a.dir.y * step, ROOM);
+        if (at.nx !== 0 || at.ny !== 0) {
+          // 건물에 막히면 벽을 따라 비켜 감
+          const d = slideDir(a.dir.x, a.dir.y, at.nx, at.ny, a.dir.x, a.dir.y);
+          at = this.h.place(at.x + d.x * step, at.y + d.y * step, ROOM);
+        }
+        s.x = at.x;
+        s.y = at.y;
       } else if (!a.settled && Math.abs(s.x - p.x) < 660 && Math.abs(s.y - p.y) < 440) {
         a.settled = true;
-        const at = this.h.place(s.x, s.y);
+        const at = this.h.place(s.x, s.y, ROOM);
         if (at.x !== s.x || at.y !== s.y) this.shift(q, id, at);
       }
     }
@@ -515,7 +567,10 @@ export class QuestSystem {
       if (e.type === 'target') this.targetDone(q, st?.at[e.index] ?? '', Boolean(st?.take));
       else if (e.type === 'take') this.take(q, e.item);
       else if (e.type === 'give') this.give(q);
-      else if (e.type === 'step') this.h.audio('select');
+      else if (e.type === 'step') {
+        this.h.audio('select');
+        if (st?.cover) this.h.cover(st.cover);
+      }
       else if (e.type === 'complete') this.finish(q, true, now);
       else if (e.type === 'fail') this.finish(q, false, now);
     }
@@ -809,14 +864,22 @@ export class QuestSystem {
   private footprints(q: Live): void {
     const path = q.haz?.path ?? [];
     if (path.length < 2) return;
+    ensureDust(this.scene);
     let odd = 1;
     let carry = 20;
+    let dust = 0;
+    let n = 0;
     for (let i = 1; i < path.length; i++) {
       const a = path[i - 1] as Point;
       const b = path[i] as Point;
       const len = Math.hypot(b.x - a.x, b.y - a.y);
       const ang = Math.atan2(b.y - a.y, b.x - a.x);
-      for (let s = 0; s < len; s += 34) q.decals.push(this.snow(a.x + ((b.x - a.x) * s) / len, a.y + ((b.y - a.y) * s) / len + 8, 1, 10));
+      for (; dust < len; dust += 13) {
+        const img = this.scene.add.image(Math.round(a.x + ((b.x - a.x) * dust) / len), Math.round(a.y + ((b.y - a.y) * dust) / len), dustKey(n++ % DUSTS)).setDepth(Depth.Decal + 1).setAlpha(0);
+        this.scene.tweens.add({ targets: img, alpha: 0.85, duration: 500 });
+        q.decals.push(img);
+      }
+      dust -= len;
       for (; carry < len; carry += 27) {
         const x = a.x + ((b.x - a.x) * carry) / len - Math.sin(ang) * 4 * odd;
         const y = a.y + ((b.y - a.y) * carry) / len + Math.cos(ang) * 4 * odd;

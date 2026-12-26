@@ -13,6 +13,8 @@ export interface QuestStepDef {
   take?: string;
   /** 이 단계를 마치면 든 물건을 건넴 */
   give?: boolean;
+  /** 이 단계를 마치면 우방군 엄호 분대가 달려와 이 시간(ms) 동안 함께 싸움(느린 사람들을 데리고 갈 때) */
+  cover?: number;
   text: string;
 }
 
@@ -81,6 +83,10 @@ export interface QuestDef {
   prints?: { from: string; to: string; n: number; amp: number; clear: number };
   /** 전화선을 잇는 순서 */
   wire?: string[];
+  /** 사연을 푸는 동안 평소 적이 나오는 빠르기 배율(없으면 QuestFile.calm) */
+  calm?: number;
+  /** 수락하면 우방군 엄호 분대가 달려와 이 시간(ms) 동안 함께 싸움 */
+  cover?: number;
   /** 강가 다리 앞에서 시작(강이 있는 지역): 다리를 그리고, 목표는 모두 강 건너에 */
   bridge?: boolean;
   reward?: QuestEffect[];
@@ -130,6 +136,10 @@ export interface QuestFile {
   points: number;
   squash: number;
   joinSpeed: number;
+  /** 사연을 푸는 동안 평소 적이 나오는 빠르기 배율(대신 사연의 증원이 옴) */
+  calm: number;
+  /** 평소 적의 빠르기와 증원 수를 지역 단계마다 줄이는 비율 */
+  ease: number;
   follow: { gap: number; first: number; spacing: number; max: number };
   slowmo: { scale: number; ms: number };
   beepSec: number;
@@ -178,6 +188,16 @@ export function pickQuest(stages: Record<string, readonly string[]>, stage: stri
     if (r < 0) return id;
   }
   return list[list.length - 1] ?? null;
+}
+
+/** 뒤쪽 지역(tier)일수록 적 하나하나가 강하므로 수를 줄이는 배율: 단계마다 ease씩 */
+export function tierEase(tier: number, ease: number): number {
+  return Math.max(0.3, 1 - ease * Math.max(0, tier - 1));
+}
+
+/** 증원 수(뒤쪽 지역일수록 적게, 셋은 나옴) */
+export function waveCount(count: number, tier: number, ease: number): number {
+  return Math.max(Math.min(3, count), Math.round(count * tierEase(tier, ease)));
 }
 
 /** 위험의 수치 하나: 사연에 적은 값이 먼저, 없으면 종류별 기본값 */
@@ -346,12 +366,39 @@ export function windingPath(rng: Rng, a: Point, b: Point, n: number, amp: number
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const len = Math.hypot(dx, dy) || 1;
-  const out: Point[] = [{ x: a.x, y: a.y }];
+  let out: Point[] = [{ x: a.x, y: a.y }];
   for (let i = 1; i < n; i++) {
-    const side = (i % 2 === 0 ? 1 : -1) * amp * (0.45 + 0.55 * rng.next());
+    const side = (i % 2 === 0 ? 1 : -1) * amp * (0.7 + 0.3 * rng.next());
     out.push({ x: a.x + (dx * i) / n + (-dy / len) * side, y: a.y + (dy * i) / n + (dx / len) * side });
   }
   out.push({ x: b.x, y: b.y });
+  // 모서리를 두 번 깎아 사람이 걸은 듯 부드럽게(양 끝은 그대로)
+  for (let pass = 0; pass < 2; pass++) {
+    const cut: Point[] = [out[0] as Point];
+    for (let i = 1; i < out.length; i++) {
+      const p = out[i - 1] as Point;
+      const q = out[i] as Point;
+      if (i > 1) cut.push({ x: p.x * 0.75 + q.x * 0.25, y: p.y * 0.75 + q.y * 0.25 });
+      if (i < out.length - 1) cut.push({ x: p.x * 0.25 + q.x * 0.75, y: p.y * 0.25 + q.y * 0.75 });
+    }
+    cut.push(out[out.length - 1] as Point);
+    out = cut;
+  }
+  return out;
+}
+
+/** 발자국을 버리고 곧장 질러가면 밟게 되는 지뢰 자리: 길의 두 끝을 잇는 곧은 선 위에서 발자국과 clear px 넘게 벌어진 곳에 every px마다 */
+export function shortcutMines(rng: Rng, path: readonly Point[], clear: number, every: number): Point[] {
+  const a = path[0];
+  const b = path[path.length - 1];
+  if (!a || !b || path.length < 3) return [];
+  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const out: Point[] = [];
+  for (let d = every; d < len; d += every) {
+    const off = (rng.next() * 2 - 1) * 8;
+    const p = { x: a.x + ((b.x - a.x) * d - (b.y - a.y) * off) / len, y: a.y + ((b.y - a.y) * d + (b.x - a.x) * off) / len };
+    if (distToPath(p, path) >= clear) out.push(p);
+  }
   return out;
 }
 
@@ -373,6 +420,15 @@ export function distToPath(p: Point, path: readonly Point[]): number {
 /** 점에서 직선(한 점 + 각)까지 거리 — 저격 사선 판정 */
 export function distToLine(px: number, py: number, lx: number, ly: number, angle: number): number {
   return Math.abs(-Math.sin(angle) * (px - lx) + Math.cos(angle) * (py - ly));
+}
+
+/**
+ * 저격수가 쏘는 방향(라디안). 달리는 중이면 lead 확률로 앞쪽(±spreadDeg도)에서 마주 쏨 — 곧장 달리면 맞으니 옆으로 비켜야 함.
+ * 서 있으면(heading null) 아무 방향
+ */
+export function sniperAngle(rng: Rng, heading: number | null, lead: number, spreadDeg: number): number {
+  if (heading !== null && rng.next() < lead) return heading + Math.PI + ((rng.next() * 2 - 1) * spreadDeg * Math.PI) / 180;
+  return rng.next() * Math.PI * 2;
 }
 
 /** 체온: 따뜻한 곳(모닥불 곁)이면 오르고 아니면 내려감(0~max) */

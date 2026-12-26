@@ -12,11 +12,15 @@ import {
   placeSpots,
   pushTrail,
   scatter,
+  shortcutMines,
+  sniperAngle,
   startQuest,
   stepCold,
   stepQuest,
+  tierEase,
   timeLeft,
   trailPoint,
+  waveCount,
   windingPath,
   type QuestDef,
   type QuestFile,
@@ -172,8 +176,20 @@ describe('사연 퀘스트 자리·고르기', () => {
   it('흩뿌리기: 구역 안, 서로 떨어지고, 목표와 발자국 길에서 비켜남', () => {
     const rng = createRng('mines');
     const c = { x: 0, y: 0 };
-    const path = windingPath(rng, { x: -900, y: 0 }, c, 9, 60);
-    expect(path).toHaveLength(10);
+    const path = windingPath(rng, { x: -900, y: 0 }, c, 5, 130);
+    expect(path[0]).toEqual({ x: -900, y: 0 });
+    expect(path[path.length - 1]).toEqual(c);
+    // 부드럽게 굽음: 한 마디에 40도 넘게 꺾이지 않고, 곧은 길보다 조금만 멂
+    let long = 0;
+    for (let i = 1; i < path.length; i++) {
+      const [p, q, r] = [path[i - 1]!, path[i]!, path[i + 1]];
+      long += Math.hypot(q.x - p.x, q.y - p.y);
+      if (!r) continue;
+      const turn = Math.abs(Math.atan2(r.y - q.y, r.x - q.x) - Math.atan2(q.y - p.y, q.x - p.x));
+      expect((turn * 180) / Math.PI).toBeLessThan(40);
+    }
+    expect(long).toBeGreaterThan(930);
+    expect(long).toBeLessThan(1250);
     const list = scatter(rng, c, 420, 26, [{ x: 0, y: 0, r: 66 }], 46, path, 46);
     expect(list.length).toBeGreaterThan(20);
     list.forEach((p, i) => {
@@ -182,6 +198,43 @@ describe('사연 퀘스트 자리·고르기', () => {
       expect(distToPath(p, path)).toBeGreaterThanOrEqual(46);
       list.slice(i + 1).forEach((q) => expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThanOrEqual(46));
     });
+  });
+
+  it('발자국을 버리고 질러가면 지뢰를 밟음(발자국 위에는 없음)', () => {
+    let least = Infinity;
+    for (let seed = 1; seed <= 40; seed++) {
+      const rng = createRng(`short${seed}`);
+      const path = windingPath(rng, { x: 0, y: 0 }, { x: 900, y: 0 }, 5, 130);
+      const list = shortcutMines(rng, path, 42, 40);
+      least = Math.min(least, list.length);
+      for (const p of list) {
+        expect(Math.abs(p.y)).toBeLessThanOrEqual(8);
+        expect(distToPath(p, path)).toBeGreaterThanOrEqual(42);
+      }
+    }
+    expect(least).toBeGreaterThanOrEqual(3);
+    expect(shortcutMines(createRng('x'), [], 42, 40)).toEqual([]);
+  });
+
+  it('증원은 뒤쪽 지역일수록 적게(적 하나하나가 강하므로), 적어도 셋', () => {
+    expect(waveCount(8, 1, 0.05)).toBe(8);
+    expect(waveCount(8, 7, 0.05)).toBe(6);
+    expect(waveCount(10, 10, 0.05)).toBe(6);
+    expect(waveCount(4, 10, 0.1)).toBe(3);
+    expect(waveCount(2, 10, 0.1)).toBe(2);
+    expect(tierEase(1, 0.05)).toBe(1);
+    expect(tierEase(7, 0.05)).toBeCloseTo(0.7);
+    expect(tierEase(10, 0.2)).toBe(0.3);
+  });
+
+  it('저격은 달리는 앞쪽에서 노리고(lead), 서 있으면 아무 방향', () => {
+    const rng = createRng('aim');
+    const off = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+    for (let i = 0; i < 60; i++) expect(off(sniperAngle(rng, 1, 1, 20), 1 + Math.PI)).toBeLessThanOrEqual((20 * Math.PI) / 180 + 1e-9);
+    let front = 0;
+    for (let i = 0; i < 2000; i++) if (off(sniperAngle(rng, null, 1, 20), 0) < Math.PI / 4) front++;
+    expect(front / 2000).toBeGreaterThan(0.2);
+    expect(front / 2000).toBeLessThan(0.3);
   });
 
   it('거리·난수 계산', () => {
@@ -329,7 +382,12 @@ describe('사연 데이터(quests.json)', () => {
     let worst = 0;
     let best = Infinity;
     for (let i = 0; i < 40; i++) {
-      const spots = placeSpots(q, { x: 0, y: 0 }, createRng(`t${i}`), DATA.squash);
+      const rng = createRng(`t${i}`);
+      const spots = placeSpots(q, { x: 0, y: 0 }, rng, DATA.squash);
+      // 발자국을 따라가는 사연은 굽은 길을 걷는 만큼
+      const pr = q.prints;
+      const path = pr ? windingPath(rng, spots[pr.from]!, spots[pr.to]!, pr.n, pr.amp) : [];
+      const walk = path.slice(1).reduce((a, p, k) => a + Math.hypot(p.x - path[k]!.x, p.y - path[k]!.y), 0);
       let pos = { x: 0, y: 0 };
       let mul = 1;
       let joined = 0;
@@ -338,7 +396,7 @@ describe('사연 데이터(quests.json)', () => {
         for (const a of st.at) {
           const p = { ...spots[a]! };
           const move = q.spots[a]?.move ?? 0;
-          sec += Math.max(0, Math.hypot(p.x - pos.x, p.y - pos.y) - st.radius) / (speed * mul * DATA.joinSpeed ** joined - move);
+          sec += Math.max(0, (walk || Math.hypot(p.x - pos.x, p.y - pos.y)) - st.radius) / (speed * mul * DATA.joinSpeed ** joined - move);
           sec += st.hold / 1000;
           if (move) {
             const len = Math.hypot(p.x, p.y);

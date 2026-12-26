@@ -90,7 +90,8 @@ import enemyData from '../data/enemies.json';
 import { manifest, type SheetSpec } from '../assets/manifest';
 import { battleUnitIds, finishUnits, prepareUnits } from '../systems/unitAssets';
 import { OutpostSystem } from '../systems/outposts';
-import { QuestSystem } from '../systems/quests';
+import { waveCount } from '../core/quest';
+import { QuestSystem, QUESTS } from '../systems/quests';
 import cardTactics from '../data/cardTactics.json';
 import { cardDamageMul, emptyChain, stepChain, type CardTacticsCfg, type ChainState } from '../core/cardTactics';
 import { resolveLethal } from '../core/lastStand';
@@ -249,10 +250,11 @@ export class BattleScene extends Phaser.Scene {
       this,
       {
         stage: this.payload.stage,
+        tier: stageNumber(this.payload.stage),
         rng,
         player: () => ({ x: this.player.x, y: this.player.y, facing: this.player.facing, moving: this.player.isMoving }),
         canOffer: () => free() && !this.boss?.alive && this.director.bossAt === null && !this.rush?.live,
-        place: (x, y) => this.obstacles.resolve(x, y, 24),
+        place: (x, y, r) => this.obstacles.resolve(x, y, r),
         river: (x, y) => {
           const s = this.terrain?.streams;
           return s ? { ...nearestStream(s, this.terrainSeed, x, y), vertical: s.dir === 'v' } : null;
@@ -267,7 +269,7 @@ export class BattleScene extends Phaser.Scene {
           // 지금 이 지역에 나오는 보병 가운데 가장 흔한 적으로
           const foot = [...this.enemies.spawns].filter((sp) => footSoldier(sp.enemy)).sort((a, b) => b.perSec - a.perSec)[0];
           const id = foot?.enemy ?? this.stage.phases.flatMap((ph) => ph.spawns).find((sp) => footSoldier(sp.enemy))?.enemy;
-          if (id && isEnemyId(id)) this.enemies.burst(id, count, 300);
+          if (id && isEnemyId(id)) this.enemies.burst(id, waveCount(count, this.enemies.stage, QUESTS.ease), 300);
         },
         runEffects: (list) => {
           for (const fx of list) runEffect(fx.effect, this.effects, fx.params as unknown as Params, 1);
@@ -280,6 +282,7 @@ export class BattleScene extends Phaser.Scene {
           this.events.emit('dialog', { speaker: hero ? this.heroName : speaker, text, side: hero ? 'hero' : 'npc', portrait: hero ? PORTRAITS.hero : face });
         },
         slowmo: (scale, ms) => this.clock.setScale('quest', scale, ms),
+        cover: (ms) => this.support.callSquad(this.clock.timeMs, ms),
         schedule: (ms, fn) => this.effects.schedule(ms, fn),
         audio: (cue, x, y) => this.audio.play(cue, x, y),
         toast: (msg, color) => this.toast(msg, color),
@@ -1531,7 +1534,7 @@ export class BattleScene extends Phaser.Scene {
     // 돌격대를 clearSec 안에 못 치우면 보상 없이 끝
     if (this.rush?.live && now > this.rush.untilMs) this.rush = null;
     const sp = this.director.spawnsAt(sec);
-    this.enemies.setSpawns(sp.spawns, sp.mult);
+    this.enemies.setSpawns(sp.spawns, sp.mult * this.quests.spawnMul);
     this.disruptorTick();
     for (const d of this.disruptions.update(sec)) this.toast(t('battle.disruptEnded', { name: DISRUPTION_NAMES[d.type] ?? d.type }), '#b0a890');
   }

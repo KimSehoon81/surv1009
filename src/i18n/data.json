@@ -993,7 +993,7 @@
       "quests.Q08.lines.fail.0.1": "...I'll climb up again after dark.",
       "quests.Q09.name": "The Hill That Kept Changing Hands",
       "quests.Q09.story": "One hill changed hands fifteen times, sometimes more than once in a single night.",
-      "quests.Q09.steps.0.text": "Hold the hilltop post for 30s (it drops if you leave)",
+      "quests.Q09.steps.0.text": "Hold the hilltop post for 25s (it drops if you leave)",
       "quests.Q09.spots.hill.label": "Hill",
       "quests.Q09.lines.accept.0.1": "They're coming for the hill again! Hold it with me!",
       "quests.Q09.lines.accept.1.1": "Just stay inside the post. If we fall back, it's over.",

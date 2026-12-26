@@ -181,8 +181,14 @@ export class SupportSystem {
     c.sprite.destroy();
   }
 
-  /** 우방군 지원 분대: 화면 밖에서 뛰어 들어와 플레이어 곁에서 lifeMs 동안 사격, 끝나면 경례하듯 떠남 */
-  callSquad(nowMs: number): void {
+  /** 우방군 지원 분대: 화면 밖에서 뛰어 들어와 플레이어 곁에서 lifeMs 동안 사격, 끝나면 경례하듯 떠남. 이미 곁에 있으면 그만큼 더 머무름 */
+  callSquad(nowMs: number, lifeMs: number = SQ.lifeMs): void {
+    if (this.squad.length > 0) {
+      this.squadUntil = Math.max(this.squadUntil, nowMs + lifeMs);
+      this.leaving = false;
+      for (const s of this.squad) s.sprite.setAlpha(1);
+      return;
+    }
     const p = this.h.player();
     const units = SQ.units.filter((id) => manifest.sheet(id, 'move_slow').path !== null);
     if (units.length === 0) return;
@@ -195,9 +201,9 @@ export class SupportSystem {
         .setScale(0.9);
       this.squad.push({ sprite, slot: i, nextShot: nowMs + 600 + i * 200, anims: { idle: anims.keys.idle, move: anims.keys.move_fast ?? anims.keys.move_slow } });
     });
-    this.squadUntil = nowMs + SQ.lifeMs;
+    this.squadUntil = nowMs + lifeMs;
     this.leaving = false;
-    this.h.toast(t('support.squadArrive', { sec: Math.round(SQ.lifeMs / 1000) }), '#7fd8ff');
+    this.h.toast(t('support.squadArrive', { sec: Math.round(lifeMs / 1000) }), '#7fd8ff');
     this.h.audio('buff_up');
   }
 

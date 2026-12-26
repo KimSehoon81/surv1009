@@ -161,7 +161,9 @@ export class EnemySystem {
 
     // 1) 이동
     for (let i = list.length - 1; i >= 0; i--) {
-      const e = list[i] as Enemy;
+      const e = list[i];
+      // 앞서 처리한 적의 공격이 구사일생 폭발처럼 여럿을 한꺼번에 처치하면 목록이 줄어 빈 칸일 수 있음
+      if (!e) continue;
       const frozen = nowMs < e.freezeUntilMs;
       if (e.kb.ms > 0 && !frozen) {
         const k = stepKnockback(e.kb, dtMs);
@@ -174,6 +176,8 @@ export class EnemySystem {
         if (e.attacks.length > 0) {
           const evs = stepAttack(e.atk, e.attacks, dtMs, { x: e.x, y: e.y, targetX: target.x, targetY: target.y, sinceHurtMs: nowMs - e.lastHurtMs, rand: this.rand, rate: hooks?.attackRate?.(e) ?? 1 }, minTelegraphMs);
           for (const ev of evs) hooks?.onAttack(e, ev, nowMs);
+          // 제 공격 때문에 처치됨(구사일생 폭발)
+          if (!e.alive) continue;
           mode = moveMode(e.atk, e.attacks);
         }
         const dir = mode === 'free' ? steer(e, e.behaviors, ctx) : mode === 'dash' ? { x: e.atk.dirX, y: e.atk.dirY } : { x: 0, y: 0 };

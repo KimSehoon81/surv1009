@@ -3,7 +3,7 @@
 import type * as Phaser from 'phaser';
 import { Depth } from '../config/depth';
 import { manifest } from '../assets/manifest';
-import { activeHazards, barragePoint, distToLine, hazardValue, scatter, stepCold, windingPath, type Point, type QuestDef, type QuestFile, type QuestHazardDef } from '../core/quest';
+import { activeHazards, barragePoint, distToLine, hazardValue, scatter, shortcutMines, sniperAngle, stepCold, windingPath, type Point, type QuestDef, type QuestFile, type QuestHazardDef } from '../core/quest';
 import type { Rng } from '../core/rng';
 import { ENEMY_COLOR, enemyMark } from '../ui/factionMark';
 import { t } from '../i18n';
@@ -77,6 +77,9 @@ export class QuestHazards {
   private coldValue: number | null = null;
   private coldTickAt = 0;
   private coldWarned = false;
+  /** 플레이어가 달리는 방향(최근 0.2초쯤의 평균 속도, px/초) */
+  private readonly vel = { x: 0, y: 0 };
+  private last: Point | null = null;
   /** 발자국 길(지뢰 없는 길) */
   path: Point[] = [];
 
@@ -102,7 +105,11 @@ export class QuestHazards {
       if (h.type === 'mines') {
         this.mineCfg = { trigger: v('trigger'), armMs: v('armMs'), blast: v('blast'), pct: v('dmgPct'), mult: v('enemyMult') };
         const out = Object.values(spots).map((p) => ({ ...p, r: v('keepOut') }));
-        const at = scatter(this.h.rng, c, v('radius'), v('count'), out, v('gap'), this.path, pr?.clear ?? 0);
+        const clear = pr?.clear ?? 0;
+        // 발자국을 버리고 질러가는 길목부터, 나머지는 흩뿌림
+        const short = shortcutMines(this.h.rng, this.path, clear, v('gap')).filter((p) => Math.hypot(p.x - c.x, p.y - c.y) <= v('radius') && !out.some((k) => Math.hypot(p.x - k.x, p.y - k.y) < k.r));
+        const keep = [...out, ...short.map((p) => ({ ...p, r: v('gap') }))];
+        const at = [...short, ...scatter(this.h.rng, c, v('radius'), v('count') - short.length, keep, v('gap'), this.path, clear)];
         for (const p of at) this.mines.push({ ...p, boomMs: null, sprite: this.image('q_mine', p.x, p.y + 6, Depth.Decal + 3) });
         // 표지판: 지뢰밭이 시작되는 길목 양쪽
         const gate = this.path.find((p) => Math.hypot(p.x - c.x, p.y - c.y) < v('radius')) ?? { x: c.x - v('radius'), y: c.y };
@@ -128,6 +135,7 @@ export class QuestHazards {
 
   update(def: QuestDef, step: number, spots: Record<string, Point>, nowMs: number, dtMs: number): void {
     const p = this.h.player();
+    this.track(p, dtMs);
     this.speedMul = 1;
     this.warmSpots = [];
     const g = this.ground.clear();
@@ -154,6 +162,15 @@ export class QuestHazards {
     this.tickShells(p, nowMs);
     this.tickAims(p, nowMs);
     this.tickMines(g, p, nowMs);
+  }
+
+  private track(p: Point, dtMs: number): void {
+    if (this.last && dtMs > 0) {
+      const k = Math.min(1, dtMs / 200);
+      this.vel.x += (((p.x - this.last.x) * 1000) / dtMs - this.vel.x) * k;
+      this.vel.y += (((p.y - this.last.y) * 1000) / dtMs - this.vel.y) * k;
+    }
+    this.last = { x: p.x, y: p.y };
   }
 
   /** 포격 구역: 붉은 테두리 안에 포탄이 예고 뒤 떨어짐(가까이 가야 시작 — 화면에 보일 때) */
@@ -190,7 +207,7 @@ export class QuestHazards {
     }
   }
 
-  /** 저격: 붉은 선이 몸을 따라오다(조준) 굳은 뒤(철컥) 발사 — 굳으면 옆으로 비켜야 함. 건물 뒤면 안 맞음 */
+  /** 저격: 달리는 앞쪽에서 붉은 선이 몸을 따라오다(조준) 굳은 뒤(철컥) 발사 — 옆으로 비켜야 함. 건물 뒤면 안 맞음 */
   private sniper(h: QuestHazardDef, p: Point, v: (k: string) => number, now: number): void {
     const next = this.next.get(h) ?? now + 1400;
     if (now < next) {
@@ -199,7 +216,8 @@ export class QuestHazards {
     }
     this.next.set(h, now + v('everyMs') * (0.85 + 0.3 * this.h.rng.next()));
     const warn = v('warnMs');
-    this.aims.push({ x: p.x, y: p.y, angle: this.h.rng.next() * Math.PI * 2, bornMs: now, lockMs: now + warn * v('lockFrac'), fireMs: now + warn, width: v('width'), pct: v('dmgPct'), locked: false });
+    const run = Math.hypot(this.vel.x, this.vel.y) > 25 ? Math.atan2(this.vel.y, this.vel.x) : null;
+    this.aims.push({ x: p.x, y: p.y, angle: sniperAngle(this.h.rng, run, v('lead'), v('spread')), bornMs: now, lockMs: now + warn * v('lockFrac'), fireMs: now + warn, width: v('width'), pct: v('dmgPct'), locked: false });
     this.h.audio('select', p.x, p.y);
     this.h.tip('questSniper');
   }

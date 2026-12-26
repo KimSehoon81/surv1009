@@ -95,7 +95,9 @@ export class MineSystem {
     const list = this.pool.active;
     this.marks.clear();
     for (let i = list.length - 1; i >= 0; i--) {
-      const m = list[i] as Mine;
+      const m = list[i];
+      // 앞 지뢰의 폭발이 둘레 지뢰까지 걷어내면 목록이 줄어 빈 칸일 수 있음
+      if (!m) continue;
       const age = nowMs - m.bornMs;
       if (age >= m.spec.lifeMs) {
         this.release(m);
